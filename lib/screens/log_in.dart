@@ -187,10 +187,10 @@ class LogInScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 30),
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
+                  const Text(
                     "Don't have an account?",
                     style: TextStyle(
                       color: Color.fromARGB(255, 199, 199, 199),
@@ -198,10 +198,13 @@ class LogInScreen extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.only(left: 8.0),
-                    child: Text(
-                      'Create one',
-                      style: TextStyle(color: Color(0xFF4ADE9F)),
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: GestureDetector(
+                      onTap: () => Navigator.pushNamed(context, '/signup'),
+                      child: const Text(
+                        'Create one',
+                        style: TextStyle(color: Color(0xFF4ADE9F)),
+                      ),
                     ),
                   ),
                 ],

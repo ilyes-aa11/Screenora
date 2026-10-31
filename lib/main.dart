@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:screenora/screens/log_in.dart';
 import 'package:screenora/screens/sign_up.dart';
-import 'package:screenora/widgets/app_bars.dart';
 
 void main() {
   runApp(const MyApp());
@@ -16,6 +15,10 @@ class MyApp extends StatelessWidget {
       title: 'Screenora',
       home: LogInScreen(),
       debugShowCheckedModeBanner: false,
+      routes: {
+        '/login': (context) => const LogInScreen(),
+        '/signup': (context) => const SignUpScreen(),
+      },
     );
   }
 }

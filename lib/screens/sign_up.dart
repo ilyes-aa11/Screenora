@@ -63,7 +63,10 @@ class SignUpScreen extends StatelessWidget {
                 children: [
                   Icon(Icons.shield_outlined, color: accent, size: 12),
                   SizedBox(width: 4),
-                  Text('Private', style: TextStyle(color: accent, fontSize: 11)),
+                  Text(
+                    'Private',
+                    style: TextStyle(color: accent, fontSize: 11),
+                  ),
                 ],
               ),
             ],
@@ -197,8 +200,7 @@ class SignUpScreen extends StatelessWidget {
                                 style: TextStyle(color: accent),
                               ),
                               TextSpan(
-                                text:
-                                    ' and confirm adherence to mindful screen safety protocols.',
+                                text: ' and confirm adherence to mindful screen safety protocols.',
                               ),
                             ],
                           ),
@@ -269,7 +271,7 @@ class SignUpScreen extends StatelessWidget {
               // Footer
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
+                children: [
                   Text(
                     'Already have a Screenora account?',
                     style: TextStyle(
@@ -279,7 +281,13 @@ class SignUpScreen extends StatelessWidget {
                   ),
                   Padding(
                     padding: EdgeInsets.only(left: 8.0),
-                    child: Text('Log in', style: TextStyle(color: accent)),
+                    child: GestureDetector(
+                      onTap: () => Navigator.pushNamed(context, '/login'),
+                      child: const Text(
+                        'Log in',
+                        style: TextStyle(color: accent),
+                      ),
+                    ),
                   ),
                 ],
               ),
