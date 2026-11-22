@@ -1,7 +1,22 @@
 {
-  "name": "screenora-server",
+  "name": "screenora-backend-server",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
-  "scripts": { "start": "node server.js", "test": "node --test" }
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "version": "1.0.0",
+  "description": "The backend server is responsible for account management (login/signup) and storing users data on the mysql database and managing connections and links between child and parent accounts",
+  "main": "main.js",
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3"
+  }
 }
