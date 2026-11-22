@@ -1,15 +1,58 @@
 import 'package:flutter/material.dart';
 
-abstract final class DarkTheme {
-  static const background = Color(0xFF0E1726);
-  static const defaultNarrowButtonColor = Color(0xFF111A2B);
-  static const inputBackground = Color(0xFF050B18);
-  static const darkCircle = Color(0xFF232B3E);
-  static const accent = Color(0xFF4ADE9F);
+const background = Color(0xff0b1326);
+const surface = Color(0xff171f33);
+const raised = Color(0xff222a3d);
+const ink = Color(0xffdae2fd);
+const muted = Color(0xffa9b8c9);
+const mint = Color(0xff4edea3);
+const emerald = Color(0xff10b981);
+const violet = Color(0xffd0bcff);
+const amber = Color(0xffffb95f);
+const coral = Color(0xffffb4ab);
 
-  static const metaBlue = Color(0xFF0081FB);
-  static const googleBlue = Color(0xFF4285F4);
-  static const googleGreen = Color(0xFF34A853);
-  static const googleYellow = Color(0xFFFBBC05);
-  static const googleRed = Color(0xFFEA4335);
+ThemeData screenoraTheme() {
+  final base = ThemeData(
+    brightness: Brightness.dark,
+    fontFamily: 'Inter',
+    scaffoldBackgroundColor: background,
+    colorScheme: const ColorScheme.dark(
+      primary: mint,
+      onPrimary: Color(0xff003824),
+      secondary: violet,
+      surface: surface,
+      onSurface: ink,
+      error: coral,
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: background,
+      foregroundColor: ink,
+    ),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: Color(0xff10192c),
+      indicatorColor: raised,
+      height: 66,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: const Color(0xff060e20),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+    ),
+    dividerColor: raised,
+  );
+  return base.copyWith(
+    textTheme: base.textTheme.copyWith(
+      titleLarge: base.textTheme.titleLarge!.copyWith(
+        fontFamily: 'Plus Jakarta Sans',
+        fontWeight: FontWeight.w700,
+      ),
+      headlineMedium: base.textTheme.headlineMedium!.copyWith(
+        fontFamily: 'Plus Jakarta Sans',
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
 }
