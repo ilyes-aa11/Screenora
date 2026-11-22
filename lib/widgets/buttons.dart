@@ -9,7 +9,7 @@ class PillButton extends StatelessWidget {
   const PillButton({
     super.key,
     required this.text,
-    this.color = const Color(0xFF4ADE9F),
+    this.color = DarkTheme.accent,
     this.textColor = Colors.black
   });
 
@@ -41,18 +41,22 @@ class PillButton extends StatelessWidget {
 class NarrowButton extends StatelessWidget {
   final Widget child;
   final Color color;
+  final double width;
+  final double height;
 
   NarrowButton({
     super.key,
     required this.child,
-    this.color = const Color(0xFF111A2B)
+    this.color = DarkTheme.defaultNarrowButtonColor,
+    this.width = 150,
+    this.height = 50,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 150,
-      height: 50,
+      width: this.width,
+      height: this.height,
       child: ElevatedButton(
         onPressed: () {}, 
         style: ElevatedButton.styleFrom(

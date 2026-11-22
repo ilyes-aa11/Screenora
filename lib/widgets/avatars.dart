@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:screenora/colors.dart';
 
 class CircularIcon extends StatelessWidget {
   final IconData icon;
@@ -12,10 +13,10 @@ class CircularIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Color(0xFF232B3E),
+        color: DarkTheme.darkCircle,
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, color: Color(0xFF3DDC97),size: size * 0.6,)
+      child: Icon(icon, color: DarkTheme.accent,size: size * 0.6,)
     );
   }
 }
