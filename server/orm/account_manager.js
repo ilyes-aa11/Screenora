@@ -28,6 +28,34 @@ class AccountManager {
             return null;
         }
     }
+
+    async getAccountModeByEmail(email) {
+        try {
+            const [rows] = await database.execute(
+                'SELECT parental_mode_enabled FROM account WHERE email = ?',
+                [email]
+            );
+            return rows[0] ? rows[0].parental_mode_enabled : null;
+        }
+        catch (error) {
+            console.error('Error fetching account mode by email:', error);
+            return null;
+        }
+    }
+
+    async updateAccountMode(accountId, mode) {
+        try {
+            const [result] = await database.execute(
+                'UPDATE account SET parental_mode_enabled = ? WHERE account_id = ?',
+                [mode === 'parental' ? 1 : 0, accountId]
+            );
+            return result.affectedRows;
+        }
+        catch (error) {
+            console.error('Error updating account mode:', error);
+            return -1;
+        }
+    }
 }
 
-module.exports = AccountManager();
+module.exports = new AccountManager();

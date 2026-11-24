@@ -2,32 +2,18 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const accountManager = require('../orm/account_manager');
+const { authenticateToken } = require('../middlewares/authentication');
+const { ValidateSignUpBody } = require('../middlewares/data_validation');
 const router = express.Router();
 
-router.post('/register', async (req, res) => {
+router.post('/register', ValidateSignUpBody, async (req, res) => {
     const { username, email, password } = req.body;
-    // check that username has no special characters
-    if (!/^[a-zA-Z0-9_ ]+$/.test(username)) {
-        res.status(400).json({ message: 'Username must not contain special characters' });
-        return;
-    }
-    // check that email is valid
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        res.status(400).json({ message: 'Email is not valid' });
-        return;
-    }
-    // check that password is at least 8 characters long
-    if (password.length < 8) {
-        res.status(400).json({ message: 'Password must be at least 8 characters long' });
-        return;
-    }
-    
     // hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
-    const result = accountManager.createAccount(username, email, hashedPassword);
+    const result = await accountManager.createAccount(username, email, hashedPassword);
 
     if (result === -1) {
-        res.status(500).json({ message: 'Error creating account' });
+        return res.status(500).json({ message: 'Error creating account' });
     }
     if (result >= 0) {
         res.status(201).json({ message: 'Account created successfully' });
@@ -35,7 +21,7 @@ router.post('/register', async (req, res) => {
 });
 
 router.post('/login', async (req, res) => {
-    const { email, password, mode } = req.body;
+    const { email, password } = req.body;
     // check that email is valid
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         res.status(400).json({ message: 'Email is not valid' });
@@ -53,6 +39,9 @@ router.post('/login', async (req, res) => {
         return;
     }
 
+    let mode = await accountManager.getAccountModeByEmail(email);
+    mode = mode === 1 ? 'parental' : 'personal';
+
     // compare the provided password with the stored hash
     const passwordMatch = await bcrypt.compare(password, account.password_hash);
     if (!passwordMatch) {
@@ -61,8 +50,26 @@ router.post('/login', async (req, res) => {
     }
 
     // generate a JWT token
-    const token = jwt.sign({ id: account.id, mode: mode }, process.env.JWT_SECRET || 'default_secret',);
+    const token = jwt.sign({ id: account.account_id, mode: mode }, process.env.JWT_SECRET || 'default_secret',);
     res.status(200).json({ message: 'Login successful', token });
+});
+
+router.put('/update-mode', authenticateToken, async (req, res) => {
+    const { mode } = req.body;
+    if (mode !== 'personal' && mode !== 'parental') {
+        res.status(400).json({ message: 'Mode must be either "personal" or "parental"' });
+        return;
+    }
+
+    const result = await accountManager.updateAccountMode(req.userId, mode);
+    if (result === -1) {
+        return res.status(500).json({ message: 'Error updating account mode' });
+    }
+    else if (result === 0) {
+        return res.status(404).json({ message: 'Account not found' });
+    }
+    const token = jwt.sign({ id: req.userId, mode: mode }, process.env.JWT_SECRET || 'default_secret');
+    res.status(200).json({ message: 'Account mode updated successfully', token });
 });
 
 

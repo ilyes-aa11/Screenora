@@ -1,3 +1,5 @@
+const jwt = require('jsonwebtoken');
+
 // Check if the user is authenticated and get the user id from the JWT token
 export function authenticateToken(req, res, next) {
     const authHeader = req.headers['authorization'];
@@ -18,4 +20,11 @@ export function authenticateToken(req, res, next) {
     catch (err) {
         return res.status(403).json({ message: 'Forbidden' });
     }
+}
+
+export function authenticateMode(req,res,next) {
+    if (req.mode !== 'parental') {
+        return res.status(403).json({ message: 'Forbidden' });
+    }
+    next();
 }
