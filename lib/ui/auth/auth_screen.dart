@@ -34,8 +34,10 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   void dispose() {
+    _username.dispose();
     _email.dispose();
     _password.dispose();
+    _passwordConfirm.dispose();
     super.dispose();
   }
 
@@ -44,7 +46,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final session = context.read<SessionController>();
     await _attempt(
       () => _isSignUp
-          ? session.signUp(_email.text, _password.text)
+          ? session.signUp(_username.text, _email.text, _password.text)
           : session.signIn(_email.text, _password.text),
     );
   }
@@ -105,8 +107,18 @@ class _AuthScreenState extends State<AuthScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (_isSignUp) ...[
+                    const _FieldLabel('Username'),
+                    TextFormField(
+                      controller: _username,
+                      textInputAction: TextInputAction.next,
+                      autocorrect: false,
+                      decoration: const InputDecoration(hintText: 'Your name'),
+                      validator: _validateUsername,
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   const _FieldLabel('Email'),
-                  // email textField
                   TextFormField(
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
@@ -116,16 +128,28 @@ class _AuthScreenState extends State<AuthScreen> {
                     validator: _validateEmail,
                   ),
                   const SizedBox(height: 14),
+                  // password textField
                   const _FieldLabel('Password'),
                   TextFormField(
                     controller: _password,
                     obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _submit(),
+                    textInputAction: _isSignUp ? TextInputAction.next : TextInputAction.done,
+                    onFieldSubmitted: _isSignUp ? null : (_) => _submit(),
                     decoration: const InputDecoration(hintText: 'Enter any demo password'),
-                    validator: (value) =>
-                        (value == null || value.isEmpty) ? 'Enter a password' : null,
+                    validator: _validatePassword
                   ),
+                  if (_isSignUp) ...[
+                    const SizedBox(height: 14),
+                    const _FieldLabel('Confirm password'),
+                    TextFormField(
+                      controller: _passwordConfirm,
+                      obscureText: true,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _submit(),
+                      decoration: const InputDecoration(hintText: 'Re-enter your password'),
+                      validator: _validatePasswordConfirm
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -188,10 +212,37 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  static String? _validateUsername(String? value) {
+    final username = value ?? '';
+    if (username.isEmpty) return 'Enter a username';
+    if (username.length < 4) return 'Username must be at least 4 characters';
+    if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(username)) {
+      return 'Username can only contain letters, numbers, underscores, or hyphens';
+    }
+    return null;
+  }
+
   static String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) return 'Enter your email';
     if (!email.contains('@')) return 'Enter a valid email';
+    return null;
+  }
+
+  static String? _validatePassword(String? value) {
+    final password = value ?? '';
+    if (password.isEmpty) return 'Enter a password';
+    if (password.length < 6) return 'Password must be at least 6 characters';
+    if (!RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)').hasMatch(password)) {
+      return 'Password must contain at least one uppercase letter, one lowercase letter, and one number';
+    }
+    return null;
+  }
+
+  String? _validatePasswordConfirm(String? value) {
+    final passwordConfirm = value ?? '';
+    if (passwordConfirm.isEmpty) return 'Confirm your password';
+    if (passwordConfirm != _password.text) return 'Passwords do not match';
     return null;
   }
 }

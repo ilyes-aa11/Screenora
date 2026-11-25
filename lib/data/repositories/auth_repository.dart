@@ -11,7 +11,7 @@ abstract interface class AuthRepository {
 
   Future<PersonalSession> signIn({required String email, required String password});
 
-  Future<PersonalSession> signUp({required String email, required String password});
+  Future<PersonalSession> signUp({required String username, required String email, required String password});
 
   Future<PersonalSession> signInWithGoogle();
 

@@ -52,8 +52,8 @@ class SessionController extends ChangeNotifier {
     return _run(() => _auth.signIn(email: email, password: password));
   }
 
-  Future<void> signUp(String email, String password) {
-    return _run(() => _auth.signUp(email: email, password: password));
+  Future<void> signUp(String username, String email, String password) {
+    return _run(() => _auth.signUp(username: username, email: email, password: password));
   }
 
   Future<void> signInWithGoogle() => _run(_auth.signInWithGoogle);

@@ -26,7 +26,7 @@ class LocalAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<PersonalSession> signUp({required String email, required String password}) {
+  Future<PersonalSession> signUp({required String username, required String email, required String password}) {
     return _startPersonalSession(email);
   }
 
