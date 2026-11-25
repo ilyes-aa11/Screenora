@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+
+import '../../core/icons/app_icon.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/formatters.dart';
+import '../../state/active_profile.dart';
+import '../widgets/common.dart';
+import '../widgets/page_intro.dart';
+import 'widgets/focus_card.dart';
+import 'widgets/schedule_strip.dart';
+import 'widgets/screen_time_card.dart';
+import 'widgets/top_apps_card.dart';
+import 'widgets/weekly_activity_card.dart';
+
+class OverviewScreen extends StatelessWidget {
+  const OverviewScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final profile = ActiveProfile.watch(context);
+    final now = DateTime.now();
+    final firstName = profile.name.split(' ').first;
+    final schedule = profile.featuredSchedule;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
+      children: [
+        PageIntro(
+          eyebrowIcon: AppIcon.sun,
+          eyebrow: profile.isChild
+              ? 'Hello, ${profile.name}'
+              : '${Formatters.greeting(now)}, $firstName',
+          title: 'A little more balance.',
+          description: 'Keep track of your screen time and make more room for what matters.',
+          trailing: StatusChip(
+            label: Formatters.longDate(now),
+            icon: AppIcon.calendar,
+            foreground: colors.muted,
+            background: colors.paper,
+          ),
+        ),
+        ScreenTimeCard(totalMinutes: profile.totalMinutes, dailyGoal: profile.dailyGoal),
+        const SizedBox(height: 16),
+        WeeklyActivityCard(totalMinutes: profile.totalMinutes, dailyGoal: profile.dailyGoal),
+        const SizedBox(height: 16),
+        TopAppsCard(apps: profile.apps, readOnly: profile.isChild),
+        if (profile.canEdit) ...[
+          const SizedBox(height: 16),
+          const FocusCard(),
+        ],
+        if (schedule != null) ...[
+          const SizedBox(height: 16),
+          ScheduleStrip(schedule: schedule, readOnly: profile.isChild),
+        ],
+      ],
+    );
+  }
+}

@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/icons/app_icon.dart';
+import '../../core/utils/toast.dart';
+import '../../data/models/child_profile.dart';
+import '../../state/family_controller.dart';
+import '../../state/screen_time_controller.dart';
+import '../app_limits/app_limits_screen.dart';
+import '../app_limits/widgets/app_limits_view.dart';
+import '../schedules/widgets/schedules_section.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_card.dart';
+import '../widgets/common.dart';
+import '../widgets/dialogs.dart';
+import 'widgets/pairing_card.dart';
+
+/// Everything a parent manages for one child: pairing, alerts, limits, schedules.
+class ChildDetailScreen extends StatefulWidget {
+  const ChildDetailScreen({super.key, required this.code});
+
+  final String code;
+
+  @override
+  State<ChildDetailScreen> createState() => _ChildDetailScreenState();
+}
+
+class _ChildDetailScreenState extends State<ChildDetailScreen> {
+  /// Kept in state because signing the child out issues a new code.
+  late String _code = widget.code;
+
+  Future<void> _signChildOut(ChildProfile child) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Sign ${child.name} out?',
+      message: 'Their device will be unlinked and a new pairing code will be created.',
+      confirmLabel: 'Sign child out',
+    );
+    if (!confirmed || !mounted) return;
+    final updated = await context.read<FamilyController>().signChildOut(child.code);
+    if (mounted) setState(() => _code = updated.code);
+  }
+
+  Future<void> _removeChild(ChildProfile child) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Remove ${child.name}?',
+      message: 'This deletes ${child.name}’s profile and all their rules.',
+      confirmLabel: 'Remove child',
+    );
+    if (!confirmed || !mounted) return;
+    final family = context.read<FamilyController>();
+    Navigator.of(context).pop();
+    await family.removeChild(child.code);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final family = context.watch<FamilyController>();
+    final child = family.findChild(_code);
+
+    if (child == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text('This child profile no longer exists.')),
+      );
+    }
+
+    final usage = context.watch<ScreenTimeController>().apps;
+    final childApps = [for (final app in usage) app.withLimit(child.limits[app.name])];
+    final total = usage.fold<int>(0, (sum, app) => sum + app.minutesUsed);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(child.name, style: Theme.of(context).textTheme.titleLarge),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          PairingCard(child: child),
+          const SizedBox(height: 16),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SectionHeader(title: 'Device controls'),
+                SwitchRow(
+                  icon: AppIcon.bell,
+                  title: 'Device alerts',
+                  subtitle: 'Alert me if ${child.name}’s device connection is lost.',
+                  value: child.alertsEnabled,
+                  onChanged: (value) => family.updateChild(child.copyWith(alertsEnabled: value)),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppButton(
+                        label: 'Sign child out',
+                        variant: AppButtonVariant.secondary,
+                        onPressed: () => _signChildOut(child),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: AppButton(
+                        label: 'Remove child',
+                        variant: AppButtonVariant.danger,
+                        onPressed: () => _removeChild(child),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          AppLimitsView(
+            apps: childApps,
+            totalMinutes: total,
+            dailyGoal: child.dailyGoal,
+            onGoalChanged: (goal) => family.updateChild(child.copyWith(dailyGoal: goal)),
+            onLimitChanged: (appName, limit) {
+              family.updateChild(child.withAppLimit(appName, limit));
+              Toast.show(limitSavedMessage(appName, limit));
+            },
+          ),
+          const SizedBox(height: 16),
+          SchedulesSection(
+            title: '${child.name}’s schedules',
+            schedules: child.schedules,
+            apps: usage,
+            onChanged: (schedules) => family.updateChild(child.copyWith(schedules: schedules)),
+          ),
+        ],
+      ),
+    );
+  }
+}

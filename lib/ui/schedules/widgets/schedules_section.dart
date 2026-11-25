@@ -1,0 +1,167 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/icons/app_icon.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/schedule.dart';
+import '../../../data/models/tracked_app.dart';
+import '../../widgets/app_badge.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/common.dart';
+import '../../widgets/feature_icon.dart';
+import '../../widgets/weekday_selector.dart';
+import 'schedule_form_sheet.dart';
+
+/// A card listing schedules, with add / edit / toggle when [onChanged] is set.
+///
+/// Used for the parent's schedules and for each child's.
+class SchedulesSection extends StatelessWidget {
+  const SchedulesSection({
+    super.key,
+    required this.title,
+    required this.schedules,
+    required this.apps,
+    this.onChanged,
+  });
+
+  final String title;
+  final List<Schedule> schedules;
+  final List<TrackedApp> apps;
+
+  /// Receives the full updated list. `null` makes the section read-only.
+  final ValueChanged<List<Schedule>>? onChanged;
+
+  bool get _editable => onChanged != null;
+
+  void _replace(Schedule updated) {
+    onChanged?.call([for (final s in schedules) s.id == updated.id ? updated : s]);
+  }
+
+  void _add(BuildContext context) {
+    ScheduleFormSheet.show(
+      context,
+      apps: apps,
+      onSave: (schedule) => onChanged?.call([...schedules, schedule]),
+    );
+  }
+
+  void _edit(BuildContext context, Schedule schedule) {
+    ScheduleFormSheet.show(
+      context,
+      apps: apps,
+      schedule: schedule,
+      onSave: _replace,
+      onRemove: () => onChanged?.call(schedules.where((s) => s.id != schedule.id).toList()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: title,
+            trailing: _editable
+                ? AppButton(
+                    label: 'New',
+                    icon: AppIcon.plus,
+                    onPressed: () => _add(context),
+                  )
+                : null,
+          ),
+          const SizedBox(height: 8),
+          if (schedules.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Footnote('No schedules yet.'),
+            ),
+          for (var i = 0; i < schedules.length; i++) ...[
+            if (i > 0) const CardDivider(),
+            _ScheduleTile(
+              schedule: schedules[i],
+              onToggle: _editable
+                  ? () => _replace(schedules[i].copyWith(enabled: !schedules[i].enabled))
+                  : null,
+              onToggleDay: _editable ? (day) => _replace(schedules[i].toggleDay(day)) : null,
+              onEdit: _editable ? () => _edit(context, schedules[i]) : null,
+            ),
+          ],
+          const SizedBox(height: 8),
+          const Footnote('Schedules are saved here. They don’t block apps on your device.'),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScheduleTile extends StatelessWidget {
+  const _ScheduleTile({
+    required this.schedule,
+    required this.onToggle,
+    required this.onToggleDay,
+    required this.onEdit,
+  });
+
+  final Schedule schedule;
+  final VoidCallback? onToggle;
+  final ValueChanged<int>? onToggleDay;
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Opacity(
+      opacity: schedule.enabled ? 1 : 0.7,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DetailRow(
+              leading: const FeatureIcon(AppIcon.calendar),
+              title: schedule.name,
+              subtitle: '${schedule.timeLabel} · ${schedule.daysLabel}',
+              trailing: onToggle == null
+                  ? null
+                  : Switch(value: schedule.enabled, onChanged: (_) => onToggle!()),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: WeekdaySelector(selected: schedule.weekdays, onToggle: onToggleDay),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final name in schedule.apps)
+                        Tooltip(message: name, child: AppBadge(name, size: 28)),
+                    ],
+                  ),
+                ),
+                if (onEdit != null)
+                  TextButton(onPressed: onEdit, child: const Text('Edit'))
+                else
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      schedule.isActive ? 'Active' : 'Paused',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: schedule.isActive ? colors.sage : colors.muted,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

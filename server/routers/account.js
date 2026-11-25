@@ -69,7 +69,7 @@ router.put('/update-mode', authenticateToken, async (req, res) => {
         return res.status(404).json({ message: 'Account not found' });
     }
     const token = jwt.sign({ id: req.userId, mode: mode }, process.env.JWT_SECRET || 'default_secret');
-    res.status(200).json({ message: 'Account mode updated successfully', token });
+    res.status(200).json({ token });
 });
 
 

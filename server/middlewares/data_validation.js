@@ -1,4 +1,4 @@
-export function ValidateSignUpBody(req, res, next) {
+function ValidateSignUpBody(req, res, next) {
     const { username, email, password } = req.body;
     // check that username has no special characters
     if (!/^[a-zA-Z0-9_ ]+$/.test(username)) {
@@ -18,7 +18,7 @@ export function ValidateSignUpBody(req, res, next) {
     next();
 }
 
-export function ValidateScheduledWindowBody(req, res, next) {
+function ValidateScheduledWindowBody(req, res, next) {
     const { label, startTime, endTime, weekdays } = req.body;
 
     if (!label || !startTime || !endTime || !weekdays) {
@@ -41,3 +41,5 @@ export function ValidateScheduledWindowBody(req, res, next) {
 
     next();
 }
+
+module.exports = { ValidateSignUpBody, ValidateScheduledWindowBody };

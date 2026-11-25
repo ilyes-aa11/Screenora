@@ -1,29 +1,34 @@
 name: screenora
-description: Screen time and family app limits for Android.
-publish_to: none
+description: Screenora — a personal and family digital-wellbeing app for Android.
+publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.13.5
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  font_awesome_flutter: ^11.0.0
-  mobile_scanner: ^7.1.4
+
+  # State management
+  provider: ^6.1.2
+
+  # Local persistence (swap for your backend later — see README)
+  shared_preferences: ^2.3.2
+
+  # UI
+  google_fonts: ^6.2.1
+  flutter_svg: ^2.0.10+1
+
+  # Child-device pairing
   qr_flutter: ^4.1.0
+  mobile_scanner: ^6.0.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
+  flutter_lints: ^4.0.0
 
 flutter:
   uses-material-design: true
-  fonts:
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/Inter.ttf
-    - family: Plus Jakarta Sans
-      fonts:
-        - asset: assets/fonts/PlusJakartaSans.ttf
