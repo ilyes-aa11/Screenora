@@ -74,65 +74,68 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
       appBar: AppBar(
         title: Text(child.name, style: Theme.of(context).textTheme.titleLarge),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
-          PairingCard(child: child),
-          const SizedBox(height: 16),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SectionHeader(title: 'Device controls'),
-                SwitchRow(
-                  icon: AppIcon.bell,
-                  title: 'Device alerts',
-                  subtitle: 'Alert me if ${child.name}’s device connection is lost.',
-                  value: child.alertsEnabled,
-                  onChanged: (value) => family.updateChild(child.copyWith(alertsEnabled: value)),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppButton(
-                        label: 'Sign child out',
-                        variant: AppButtonVariant.secondary,
-                        onPressed: () => _signChildOut(child),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            PairingCard(child: child),
+            const SizedBox(height: 16),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SectionHeader(title: 'Device controls'),
+                  SwitchRow(
+                    icon: AppIcon.bell,
+                    title: 'Device alerts',
+                    subtitle: 'Alert me if ${child.name}’s device connection is lost.',
+                    value: child.alertsEnabled,
+                    onChanged: (value) => family.updateChild(child.copyWith(alertsEnabled: value)),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: 'Sign child out',
+                          variant: AppButtonVariant.secondary,
+                          onPressed: () => _signChildOut(child),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: AppButton(
-                        label: 'Remove child',
-                        variant: AppButtonVariant.danger,
-                        onPressed: () => _removeChild(child),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: AppButton(
+                          label: 'Remove child',
+                          variant: AppButtonVariant.danger,
+                          onPressed: () => _removeChild(child),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          AppLimitsView(
-            apps: childApps,
-            totalMinutes: total,
-            dailyGoal: child.dailyGoal,
-            onGoalChanged: (goal) => family.updateChild(child.copyWith(dailyGoal: goal)),
-            onLimitChanged: (appName, limit) {
-              family.updateChild(child.withAppLimit(appName, limit));
-              Toast.show(limitSavedMessage(appName, limit));
-            },
-          ),
-          const SizedBox(height: 16),
-          SchedulesSection(
-            title: '${child.name}’s schedules',
-            schedules: child.schedules,
-            apps: usage,
-            onChanged: (schedules) => family.updateChild(child.copyWith(schedules: schedules)),
-          ),
-        ],
+            const SizedBox(height: 16),
+            AppLimitsView(
+              apps: childApps,
+              totalMinutes: total,
+              dailyGoal: child.dailyGoal,
+              onGoalChanged: (goal) => family.updateChild(child.copyWith(dailyGoal: goal)),
+              onLimitChanged: (app, limit) {
+                family.updateChild(child.withAppLimit(app.name, limit));
+                Toast.show(limitSavedMessage(app.name, limit));
+              },
+            ),
+            const SizedBox(height: 16),
+            SchedulesSection(
+              title: '${child.name}’s schedules',
+              schedules: child.schedules,
+              apps: usage,
+              onChanged: (schedules) => family.updateChild(child.copyWith(schedules: schedules)),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -46,9 +46,8 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
         ? activity.currentWeekWithToday(widget.totalMinutes, now)
         : activity.previousWeek;
     final recorded = days.whereType<int>().toList();
-    final average = recorded.isEmpty
-        ? 0
-        : (recorded.reduce((a, b) => a + b) / recorded.length).round();
+    final average =
+        recorded.isEmpty ? 0 : (recorded.reduce((a, b) => a + b) / recorded.length).round();
 
     final selectedDate = activity.weekStart.add(
       Duration(days: _selectedDay - (_period == _Period.lastWeek ? 7 : 0)),
@@ -117,7 +116,8 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
                   decoration: BoxDecoration(color: colors.chartActive, shape: BoxShape.circle),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: Text(Formatters.longDate(selectedDate), style: textTheme.bodyMedium)),
+                Expanded(
+                    child: Text(Formatters.longDate(selectedDate), style: textTheme.bodyMedium)),
                 Text(
                   selectedMinutes == null
                       ? 'No activity yet'

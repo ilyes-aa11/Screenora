@@ -38,7 +38,11 @@ class TopAppsCard extends StatelessWidget {
                 onPressed: () => navigation.go(AppTab.appLimits),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: [Text('All apps'), SizedBox(width: 4), SvgIcon(AppIcon.arrow, size: 16)],
+                  children: [
+                    Text('All apps'),
+                    SizedBox(width: 4),
+                    SvgIcon(AppIcon.arrow, size: 16)
+                  ],
                 ),
               ),
             ],
@@ -75,7 +79,7 @@ class _AppRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
         child: Row(
           children: [
-            AppBadge(app.name),
+            AppBadge(app.appId),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

@@ -57,6 +57,8 @@ class SchedulesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Schedules store app names; look up each one's ID to show its icon.
+    final appIds = {for (final app in apps) app.name: app.appId};
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,6 +83,7 @@ class SchedulesSection extends StatelessWidget {
             if (i > 0) const CardDivider(),
             _ScheduleTile(
               schedule: schedules[i],
+              appIds: appIds,
               onToggle: _editable
                   ? () => _replace(schedules[i].copyWith(enabled: !schedules[i].enabled))
                   : null,
@@ -99,12 +102,16 @@ class SchedulesSection extends StatelessWidget {
 class _ScheduleTile extends StatelessWidget {
   const _ScheduleTile({
     required this.schedule,
+    required this.appIds,
     required this.onToggle,
     required this.onToggleDay,
     required this.onEdit,
   });
 
   final Schedule schedule;
+
+  /// App name → app ID. Names missing here (e.g. uninstalled apps) get a generic icon.
+  final Map<String, String> appIds;
   final VoidCallback? onToggle;
   final ValueChanged<int>? onToggleDay;
   final VoidCallback? onEdit;
@@ -140,7 +147,7 @@ class _ScheduleTile extends StatelessWidget {
                     runSpacing: 6,
                     children: [
                       for (final name in schedule.apps)
-                        Tooltip(message: name, child: AppBadge(name, size: 28)),
+                        Tooltip(message: name, child: AppBadge(appIds[name], size: 28)),
                     ],
                   ),
                 ),

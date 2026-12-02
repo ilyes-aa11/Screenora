@@ -72,75 +72,78 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
 
     return Scaffold(
       appBar: AppBar(),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-        children: [
-          const Align(alignment: Alignment.centerLeft, child: FeatureIcon(AppIcon.scan)),
-          const SizedBox(height: 14),
-          Text('CHILD ACCESS', style: textTheme.labelSmall),
-          const SizedBox(height: 6),
-          Text('Link your device', style: textTheme.headlineSmall),
-          const SizedBox(height: 6),
-          Text(
-            'Scan the QR code your parent shows you, or enter their pairing code below.',
-            style: textTheme.bodyMedium?.copyWith(color: colors.muted),
-          ),
-          const SizedBox(height: 20),
-          _ScannerWindow(
-            cameraOpen: _cameraOpen,
-            onDetect: _onDetect,
-            onToggle: _toggleCamera,
-          ),
-          const SizedBox(height: 20),
-          const Text('Pairing code', style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _code,
-            maxLength: 32,
-            autocorrect: false,
-            textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(
-              hintText: 'e.g. ${DemoData.demoChildCode}',
-              counterText: '',
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+          children: [
+            const Align(alignment: Alignment.centerLeft, child: FeatureIcon(AppIcon.scan)),
+            const SizedBox(height: 14),
+            Text('CHILD ACCESS', style: textTheme.labelSmall),
+            const SizedBox(height: 6),
+            Text('Link your device', style: textTheme.headlineSmall),
+            const SizedBox(height: 6),
+            Text(
+              'Scan the QR code your parent shows you, or enter their pairing code below.',
+              style: textTheme.bodyMedium?.copyWith(color: colors.muted),
             ),
-            onChanged: (_) => setState(() => _error = null),
-            onSubmitted: (value) => _pair(
-              value,
-              notFoundMessage: 'That code wasn’t found. Check it with your parent.',
+            const SizedBox(height: 20),
+            _ScannerWindow(
+              cameraOpen: _cameraOpen,
+              onDetect: _onDetect,
+              onToggle: _toggleCamera,
             ),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            Text(_error!, style: TextStyle(color: colors.alert, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 20),
+            const Text('Pairing code', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _code,
+              maxLength: 32,
+              autocorrect: false,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(
+                hintText: 'e.g. ${DemoData.demoChildCode}',
+                counterText: '',
+              ),
+              onChanged: (_) => setState(() => _error = null),
+              onSubmitted: (value) => _pair(
+                value,
+                notFoundMessage: 'That code wasn’t found. Check it with your parent.',
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
+              Text(_error!, style: TextStyle(color: colors.alert, fontWeight: FontWeight.w600)),
+            ],
+            const SizedBox(height: 16),
+            AppButton(
+              label: 'Link device',
+              trailingIcon: AppIcon.arrow,
+              expand: true,
+              onPressed: () => _pair(
+                _code.text,
+                notFoundMessage: 'That code wasn’t found. Check it with your parent.',
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text.rich(
+              TextSpan(
+                style: textTheme.bodySmall,
+                children: const [
+                  TextSpan(text: 'Try '),
+                  TextSpan(
+                    text: DemoData.demoChildCode,
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  TextSpan(
+                    text: ' to preview a child account. Until a backend is connected, '
+                        'family pairing only works on this device.',
+                  ),
+                ],
+              ),
+            ),
           ],
-          const SizedBox(height: 16),
-          AppButton(
-            label: 'Link device',
-            trailingIcon: AppIcon.arrow,
-            expand: true,
-            onPressed: () => _pair(
-              _code.text,
-              notFoundMessage: 'That code wasn’t found. Check it with your parent.',
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text.rich(
-            TextSpan(
-              style: textTheme.bodySmall,
-              children: const [
-                TextSpan(text: 'Try '),
-                TextSpan(
-                  text: DemoData.demoChildCode,
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-                TextSpan(
-                  text: ' to preview a child account. Until a backend is connected, '
-                      'family pairing only works on this device.',
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -35,7 +35,7 @@ class AppLimitsView extends StatefulWidget {
   final ValueChanged<int>? onGoalChanged;
 
   /// Called with `null` to remove a rule and `0` to block the app.
-  final void Function(String appName, int? limit)? onLimitChanged;
+  final void Function(TrackedApp app, int? limit)? onLimitChanged;
   final List<String> focusBlockedApps;
 
   /// Opens this app's editor as soon as the view appears.
@@ -75,7 +75,7 @@ class _AppLimitsViewState extends State<AppLimitsView> {
     LimitEditorSheet.show(
       context,
       app: app,
-      onChanged: (limit) => widget.onLimitChanged?.call(app.name, limit),
+      onChanged: (limit) => widget.onLimitChanged?.call(app, limit),
     );
   }
 
@@ -184,7 +184,8 @@ class _AppLimitsViewState extends State<AppLimitsView> {
               ],
               const SizedBox(height: 8),
               const Footnote(
-                'Limits and blocks are shown in Screenora only. They don’t restrict device access.',
+                'When an app’s limit or your daily limit is used up, Screenora covers the app '
+                'until tomorrow. This needs usage access and “Display over other apps”.',
               ),
             ],
           ),
@@ -261,7 +262,7 @@ class _AppLimitRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              AppBadge(app.name),
+              AppBadge(app.appId),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

@@ -21,7 +21,20 @@ class ScreenTimeController extends ChangeNotifier {
   FocusSettings _focusSettings = const FocusSettings();
   WeeklyActivity? _weeklyActivity;
 
+  bool _usageAccessGranted = true;
+  bool _overlayAccessGranted = true;
+  bool _refreshing = false;
+
+  /// The rules last sent to the device, so unchanged rules aren't resent.
+  String? _syncedRules;
+
   List<TrackedApp> get apps => _apps;
+
+  /// False when Android hasn't given Screenora usage access, so minutes show as 0.
+  bool get usageAccessGranted => _usageAccessGranted;
+
+  /// False when Screenora may not draw over other apps, so limits can't block anything.
+  bool get overlayAccessGranted => _overlayAccessGranted;
   int get dailyGoal => _dailyGoal;
   List<Schedule> get schedules => _schedules;
   FocusSettings get focusSettings => _focusSettings;
@@ -35,13 +48,72 @@ class ScreenTimeController extends ChangeNotifier {
       _repository.fetchSchedules(userId),
       _repository.fetchFocusSettings(userId),
       _repository.fetchWeeklyActivity(userId),
+      _repository.hasUsageAccess(),
+      _repository.hasOverlayAccess(),
     ]);
     _apps = results[0] as List<TrackedApp>;
     _dailyGoal = results[1] as int;
     _schedules = results[2] as List<Schedule>;
     _focusSettings = results[3] as FocusSettings;
     _weeklyActivity = results[4] as WeeklyActivity;
+    _usageAccessGranted = results[5] as bool;
+    _overlayAccessGranted = results[6] as bool;
+    _syncedRules = null; // a new user: always send their rules
     notifyListeners();
+  }
+
+  /// Re-reads installed apps and today's usage, e.g. when the app is resumed.
+  /// Keeps the current data if the read fails.
+  Future<void> refreshUsage() async {
+    if (_userId.isEmpty || _refreshing) return;
+    _refreshing = true;
+    try {
+      final results = await Future.wait([
+        _repository.fetchApps(_userId),
+        _repository.hasUsageAccess(),
+        _repository.hasOverlayAccess(),
+      ]);
+      _apps = results[0] as List<TrackedApp>;
+      _usageAccessGranted = results[1] as bool;
+      _overlayAccessGranted = results[2] as bool;
+      notifyListeners();
+    } catch (error) {
+      debugPrint('Usage refresh failed: $error');
+    } finally {
+      _refreshing = false;
+    }
+  }
+
+  Future<void> openUsageAccessSettings() => _repository.openUsageAccessSettings();
+
+  Future<void> openOverlaySettings() => _repository.openOverlaySettings();
+
+  /// Sends the rules that apply right now to the device's blocker.
+  ///
+  /// [apps] should be the effective list (a child's parent-set limits, or
+  /// focus-blocked apps shown as blocked), and [dailyGoal] the daily screen
+  /// limit. Does nothing if the rules haven't changed since the last call.
+  Future<void> syncBlocking(List<TrackedApp> apps, int dailyGoal) async {
+    final limits = {
+      for (final app in apps)
+        if (app.limit != null) app.appId: app.limit!,
+    };
+    final key =
+        '$dailyGoal|${(limits.entries.map((e) => '${e.key}=${e.value}').toList()..sort()).join(',')}';
+    if (key == _syncedRules) return;
+    _syncedRules = key;
+    try {
+      await _repository.applyBlockingRules(limits, dailyGoal);
+    } catch (error) {
+      _syncedRules = null; // try again next time
+      debugPrint('Blocking rules sync failed: $error');
+    }
+  }
+
+  /// Stops blocking on this device (sign-out).
+  Future<void> stopBlocking() async {
+    _syncedRules = null;
+    await _repository.stopBlocking();
   }
 
   Future<void> setDailyGoal(int minutes) async {
@@ -51,12 +123,12 @@ class ScreenTimeController extends ChangeNotifier {
   }
 
   /// `null` removes the rule, `0` blocks the app.
-  Future<void> setAppLimit(String appName, int? limit) async {
+  Future<void> setAppLimit(TrackedApp target, int? limit) async {
     _apps = [
-      for (final app in _apps) app.name == appName ? app.withLimit(limit) : app,
+      for (final app in _apps) app.appId == target.appId ? app.withLimit(limit) : app,
     ];
     notifyListeners();
-    await _repository.saveAppLimit(_userId, appName, limit);
+    await _repository.saveAppLimit(_userId, target.appId, limit);
   }
 
   Future<void> saveSchedules(List<Schedule> schedules) async {

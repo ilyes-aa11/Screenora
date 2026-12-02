@@ -19,22 +19,62 @@ abstract final class DemoData {
   static const demoChildCode = 'DEMO-KIDS';
 
   static const apps = <TrackedApp>[
-    TrackedApp(name: 'Instagram', category: 'Social', minutesUsed: 75, limit: 90),
-    TrackedApp(name: 'YouTube', category: 'Entertainment', minutesUsed: 54, limit: 60),
-    TrackedApp(name: 'TikTok', category: 'Social', minutesUsed: 45, limit: 45),
-    TrackedApp(name: 'Spotify', category: 'Music', minutesUsed: 28, limit: 60),
-    TrackedApp(name: 'Notion', category: 'Productivity', minutesUsed: 20, limit: 60),
-    TrackedApp(name: 'Netflix', category: 'Entertainment'),
-    TrackedApp(name: 'Discord', category: 'Social'),
-    TrackedApp(name: 'Roblox', category: 'Games'),
-    TrackedApp(name: 'Steam', category: 'Games'),
-    TrackedApp(name: 'Duolingo', category: 'Education'),
-    TrackedApp(name: 'Google Maps', category: 'Travel'),
-    TrackedApp(name: 'WhatsApp', category: 'Messaging'),
-    TrackedApp(name: 'Telegram', category: 'Messaging'),
-    TrackedApp(name: 'Reddit', category: 'Social'),
-    TrackedApp(name: 'Pinterest', category: 'Lifestyle'),
-    TrackedApp(name: 'Chrome', category: 'Utilities'),
+    TrackedApp(
+        name: 'Instagram',
+        appId: 'com.instagram.android',
+        category: 'Social',
+        minutesUsed: 75,
+        limit: 90),
+    TrackedApp(
+        name: 'YouTube',
+        appId: 'com.google.android.youtube',
+        category: 'Entertainment',
+        minutesUsed: 54,
+        limit: 60),
+    TrackedApp(
+        name: 'TikTok',
+        appId: 'com.zhiliaoapp.musically',
+        category: 'Social',
+        minutesUsed: 45,
+        limit: 45),
+    TrackedApp(
+        name: 'Spotify',
+        appId: 'com.spotify.music',
+        category: 'Music',
+        minutesUsed: 28,
+        limit: 60),
+    TrackedApp(
+        name: 'Notion',
+        appId: 'notion.id',
+        category: 'Productivity',
+        minutesUsed: 20,
+        limit: 60),
+    TrackedApp(
+        name: 'Netflix',
+        appId: 'com.netflix.mediaclient',
+        category: 'Entertainment'),
+    TrackedApp(name: 'Discord', appId: 'com.discord', category: 'Social'),
+    TrackedApp(name: 'Roblox', appId: 'com.roblox.client', category: 'Games'),
+    TrackedApp(
+        name: 'Steam',
+        appId: 'com.valvesoftware.android.steam.community',
+        category: 'Games'),
+    TrackedApp(name: 'Duolingo', appId: 'com.duolingo', category: 'Education'),
+    TrackedApp(
+        name: 'Google Maps',
+        appId: 'com.google.android.apps.maps',
+        category: 'Travel'),
+    TrackedApp(name: 'WhatsApp', appId: 'com.whatsapp', category: 'Messaging'),
+    TrackedApp(
+        name: 'Telegram',
+        appId: 'org.telegram.messenger',
+        category: 'Messaging'),
+    TrackedApp(
+        name: 'Reddit', appId: 'com.reddit.frontpage', category: 'Social'),
+    TrackedApp(
+        name: 'Pinterest', appId: 'com.pinterest', category: 'Lifestyle'),
+    TrackedApp(
+        name: 'Chrome', appId: 'com.android.chrome', category: 'Utilities'),
   ];
 
   static const schedules = <Schedule>[

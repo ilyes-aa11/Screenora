@@ -38,9 +38,9 @@ class AppLimitsScreen extends StatelessWidget {
           initialEditApp: profile.canEdit ? navigation.appToEdit : null,
           onGoalChanged: profile.canEdit ? screenTime.setDailyGoal : null,
           onLimitChanged: profile.canEdit
-              ? (appName, limit) {
-                  screenTime.setAppLimit(appName, limit);
-                  Toast.show(limitSavedMessage(appName, limit));
+              ? (app, limit) {
+                  screenTime.setAppLimit(app, limit);
+                  Toast.show(limitSavedMessage(app.name, limit));
                 }
               : null,
         ),

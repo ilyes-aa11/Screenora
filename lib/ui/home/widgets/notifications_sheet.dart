@@ -18,7 +18,7 @@ class NotificationsSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => const NotificationsSheet(),
+      builder: (_) => const SafeArea(top: false, child: NotificationsSheet()),
     );
   }
 
@@ -75,9 +75,8 @@ class NotificationsSheet extends StatelessWidget {
                 TextButton(
                   onPressed: unread == 0
                       ? null
-                      : () => context
-                          .read<NotificationController>()
-                          .markRead(items.map((n) => n.id)),
+                      : () =>
+                          context.read<NotificationController>().markRead(items.map((n) => n.id)),
                   child: const Text('Mark all read'),
                 ),
               ],

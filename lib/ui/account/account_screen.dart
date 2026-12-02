@@ -67,88 +67,91 @@ class _AccountScreenState extends State<AccountScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text('Profile', style: textTheme.titleLarge)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SectionHeader(title: child != null ? 'Your child profile' : 'Account details'),
-                const SizedBox(height: 8),
-                _DetailLine(label: 'Name', value: profile.name),
-                if (child != null)
-                  _DetailLine(label: 'Parent’s email', value: child.parentEmail)
-                else if (account != null) ...[
-                  _DetailLine(label: 'Email', value: account.email),
-                  _DetailLine(
-                    label: 'Password',
-                    value: '••••••••',
-                    action: TextButton(
-                      onPressed: () => setState(() => _changingPassword = !_changingPassword),
-                      child: Text(_changingPassword ? 'Cancel' : 'Change password'),
-                    ),
-                  ),
-                ],
-                if (_changingPassword) ...[
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SectionHeader(title: child != null ? 'Your child profile' : 'Account details'),
                   const SizedBox(height: 8),
-                  TextField(
-                    controller: _newPassword,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'New demo password',
-                      hintText: 'Use a placeholder password',
+                  _DetailLine(label: 'Name', value: profile.name),
+                  if (child != null)
+                    _DetailLine(label: 'Parent’s email', value: child.parentEmail)
+                  else if (account != null) ...[
+                    _DetailLine(label: 'Email', value: account.email),
+                    _DetailLine(
+                      label: 'Password',
+                      value: '••••••••',
+                      action: TextButton(
+                        onPressed: () => setState(() => _changingPassword = !_changingPassword),
+                        child: Text(_changingPassword ? 'Cancel' : 'Change password'),
+                      ),
                     ),
-                    onSubmitted: (_) => _savePassword(),
-                  ),
+                  ],
+                  if (_changingPassword) ...[
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _newPassword,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'New demo password',
+                        hintText: 'Use a placeholder password',
+                      ),
+                      onSubmitted: (_) => _savePassword(),
+                    ),
+                    const SizedBox(height: 12),
+                    AppButton(label: 'Save demo password', onPressed: _savePassword),
+                  ],
+                  if (child != null) ...[
+                    const SizedBox(height: 8),
+                    const Footnote('Your parent manages your profile and screen-time settings.'),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SectionHeader(title: 'Account actions'),
                   const SizedBox(height: 12),
-                  AppButton(label: 'Save demo password', onPressed: _savePassword),
-                ],
-                if (child != null) ...[
-                  const SizedBox(height: 8),
-                  const Footnote('Your parent manages your profile and screen-time settings.'),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SectionHeader(title: 'Account actions'),
-                const SizedBox(height: 12),
-                if (account != null)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          label: 'Sign out',
-                          variant: AppButtonVariant.secondary,
-                          onPressed: () => SessionActions.signOut(context),
+                  if (account != null)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppButton(
+                            label: 'Sign out',
+                            variant: AppButtonVariant.secondary,
+                            onPressed: () => SessionActions.signOut(context),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: AppButton(
-                          label: 'Delete account',
-                          variant: AppButtonVariant.danger,
-                          onPressed: _confirmDelete,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: AppButton(
+                            label: 'Delete account',
+                            variant: AppButtonVariant.danger,
+                            onPressed: _confirmDelete,
+                          ),
                         ),
-                      ),
-                    ],
-                  )
-                else
-                  AppButton(
-                    label: 'Unlink this device',
-                    variant: AppButtonVariant.secondary,
-                    expand: true,
-                    onPressed: _confirmUnlink,
-                  ),
-              ],
+                      ],
+                    )
+                  else
+                    AppButton(
+                      label: 'Unlink this device',
+                      variant: AppButtonVariant.secondary,
+                      expand: true,
+                      onPressed: _confirmUnlink,
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

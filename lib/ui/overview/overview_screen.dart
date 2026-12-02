@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/active_profile.dart';
+import '../../state/screen_time_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/page_intro.dart';
 import 'widgets/focus_card.dart';
 import 'widgets/schedule_strip.dart';
 import 'widgets/screen_time_card.dart';
 import 'widgets/top_apps_card.dart';
+import 'widgets/permissions_card.dart';
 import 'widgets/weekly_activity_card.dart';
 
 class OverviewScreen extends StatelessWidget {
@@ -22,6 +25,10 @@ class OverviewScreen extends StatelessWidget {
     final now = DateTime.now();
     final firstName = profile.name.split(' ').first;
     final schedule = profile.featuredSchedule;
+    final usageAccessGranted =
+        context.select<ScreenTimeController, bool>((s) => s.usageAccessGranted);
+    final overlayAccessGranted =
+        context.select<ScreenTimeController, bool>((s) => s.overlayAccessGranted);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
@@ -40,6 +47,13 @@ class OverviewScreen extends StatelessWidget {
             background: colors.paper,
           ),
         ),
+        if (!usageAccessGranted || !overlayAccessGranted) ...[
+          PermissionsCard(
+            usageAccessGranted: usageAccessGranted,
+            overlayAccessGranted: overlayAccessGranted,
+          ),
+          const SizedBox(height: 16),
+        ],
         ScreenTimeCard(totalMinutes: profile.totalMinutes, dailyGoal: profile.dailyGoal),
         const SizedBox(height: 16),
         WeeklyActivityCard(totalMinutes: profile.totalMinutes, dailyGoal: profile.dailyGoal),

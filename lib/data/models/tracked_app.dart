@@ -7,12 +7,14 @@
 class TrackedApp {
   const TrackedApp({
     required this.name,
+    required this.appId,
     required this.category,
     this.minutesUsed = 0,
     this.limit,
   });
 
   final String name;
+  final String appId;
   final String category;
   final int minutesUsed;
   final int? limit;
@@ -26,6 +28,7 @@ class TrackedApp {
   TrackedApp withLimit(int? limit) {
     return TrackedApp(
       name: name,
+      appId: appId,
       category: category,
       minutesUsed: minutesUsed,
       limit: limit,
@@ -35,6 +38,7 @@ class TrackedApp {
   TrackedApp withUsage(int minutesUsed) {
     return TrackedApp(
       name: name,
+      appId: appId,
       category: category,
       minutesUsed: minutesUsed,
       limit: limit,
@@ -44,6 +48,7 @@ class TrackedApp {
   factory TrackedApp.fromJson(Map<String, dynamic> json) {
     return TrackedApp(
       name: json['name'] as String,
+      appId: json['appId'],
       category: json['category'] as String,
       minutesUsed: (json['minutesUsed'] as num?)?.toInt() ?? 0,
       limit: (json['limit'] as num?)?.toInt(),
@@ -52,6 +57,7 @@ class TrackedApp {
 
   Map<String, dynamic> toJson() => {
         'name': name,
+        'appId': appId,
         'category': category,
         'minutesUsed': minutesUsed,
         'limit': limit,

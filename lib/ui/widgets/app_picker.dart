@@ -48,7 +48,7 @@ class AppPicker extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AppBadge(app.name, size: 26),
+                        AppBadge(app.appId, size: 26),
                         const SizedBox(width: 8),
                         Text(
                           app.name,

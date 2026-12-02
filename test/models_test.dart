@@ -28,7 +28,13 @@ void main() {
   });
 
   test('TrackedApp limit states', () {
-    const app = TrackedApp(name: 'TikTok', category: 'Social', minutesUsed: 45, limit: 45);
+    const app = TrackedApp(
+      name: 'TikTok',
+      appId: 'com.zhiliaoapp.musically',
+      category: 'Social',
+      minutesUsed: 45,
+      limit: 45,
+    );
     expect(app.limitReached, isTrue);
     expect(app.withLimit(0).isBlocked, isTrue);
     expect(app.withLimit(null).hasLimit, isFalse);
@@ -47,6 +53,7 @@ void main() {
     final restored = Session.fromJson(personal.toJson());
     expect(restored, isA<PersonalSession>());
     expect((restored! as PersonalSession).email, 'alex@example.com');
-    expect(Session.fromJson(const ChildSession(code: 'X').toJson()), isA<ChildSession>());
+    expect(Session.fromJson(const ChildSession(code: 'X').toJson()),
+        isA<ChildSession>());
   });
 }

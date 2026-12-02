@@ -71,7 +71,8 @@ class _FocusSettingsSheetState extends State<FocusSettingsSheet> {
         AppPicker(
           apps: apps,
           selected: _draft.blockedApps.toSet(),
-          onChanged: (names) => setState(() => _draft = _draft.copyWith(blockedApps: names.toList())),
+          onChanged: (names) =>
+              setState(() => _draft = _draft.copyWith(blockedApps: names.toList())),
         ),
         const SizedBox(height: 14),
         const Footnote('Demo only. Other apps and device notifications aren’t affected.'),

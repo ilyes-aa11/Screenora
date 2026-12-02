@@ -33,7 +33,7 @@ class DailyGoalCard extends StatefulWidget {
 
 class _DailyGoalCardState extends State<DailyGoalCard> {
   /// Value in the editor; also remembered while the goal is switched off.
-  late int _draft = widget.dailyGoal > 0 ? widget.dailyGoal : DemoData.defaultDailyGoal;
+  late int _draft = widget.dailyGoal;
 
   @override
   void didUpdateWidget(DailyGoalCard oldWidget) {

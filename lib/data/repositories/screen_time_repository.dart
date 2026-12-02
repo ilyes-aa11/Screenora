@@ -5,11 +5,32 @@ import '../models/weekly_activity.dart';
 
 /// Screen-time data and rules for a personal account.
 abstract interface class ScreenTimeRepository {
-  /// Today's usage for each tracked app, with the user's limits applied.
+  /// Today's usage for each installed app, with the user's limits applied.
+  ///
+  /// Without usage access the apps are still returned, with 0 minutes used.
   Future<List<TrackedApp>> fetchApps(String userId);
 
-  /// Sets the daily limit for one app. `null` removes it, `0` blocks the app.
-  Future<void> saveAppLimit(String userId, String appName, int? limit);
+  /// Sets the daily limit for the app with [appId]. `null` removes it, `0` blocks the app.
+  Future<void> saveAppLimit(String userId, String appId, int? limit);
+
+  /// Whether the device lets Screenora read per-app usage.
+  Future<bool> hasUsageAccess();
+
+  /// Opens the system page where the user grants usage access.
+  Future<void> openUsageAccessSettings();
+
+  /// Whether Screenora may draw its block screen over other apps.
+  Future<bool> hasOverlayAccess();
+
+  /// Opens the system page where the user allows drawing over other apps.
+  Future<void> openOverlaySettings();
+
+  /// Replaces the rules the device enforces: [limits] by app ID (`0` blocks
+  /// the app) and the daily screen limit [dailyGoal] (`0` for none).
+  Future<void> applyBlockingRules(Map<String, int> limits, int dailyGoal);
+
+  /// Stops enforcing any rules on this device.
+  Future<void> stopBlocking();
 
   /// Daily screen-time goal in minutes. `0` means unlimited.
   Future<int> fetchDailyGoal(String userId);

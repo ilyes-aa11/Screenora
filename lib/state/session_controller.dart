@@ -74,6 +74,7 @@ class SessionController extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    await _screenTime.stopBlocking();
     await _auth.signOut();
     _session = null;
     notifyListeners();
@@ -85,6 +86,7 @@ class SessionController extends ChangeNotifier {
     if (account == null) return;
     await _family.removeAllForParent(account.email);
     await _settings.saveFamilyEnabled(account.email, false);
+    await _screenTime.stopBlocking();
     await _screenTime.clear(account.storageKey);
     await _notifications.clear(account);
     await _auth.deleteAccount(account);

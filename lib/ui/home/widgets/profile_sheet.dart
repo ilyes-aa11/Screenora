@@ -20,7 +20,7 @@ class ProfileSheet extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
-      builder: (_) => ProfileSheet(profile: profile),
+      builder: (_) => SafeArea(top: false, child: ProfileSheet(profile: profile)),
     );
   }
 

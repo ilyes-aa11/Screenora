@@ -1,5 +1,107 @@
 package com.screenora.app
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    private val channelName = "screenora/screen_time"
+    private val executor = Executors.newSingleThreadExecutor()
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val helper = ScreenTimeHelper(applicationContext)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "hasUsagePermission" -> result.success(helper.hasUsagePermission())
+                    "openUsageSettings" -> {
+                        startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                        result.success(null)
+                    }
+                    "canDrawOverlays" -> result.success(helper.canDrawOverlays())
+                    "openOverlaySettings" -> {
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:$packageName"),
+                            ),
+                        )
+                        result.success(null)
+                    }
+                    "setBlockingRules" -> {
+                        val limits = call.argument<Map<String, Number>>("limits").orEmpty()
+                        val rules = BlockingRules(
+                            limits = limits.mapValues { it.value.toInt() },
+                            dailyGoal = call.argument<Number>("dailyGoal")?.toInt() ?: 0,
+                        )
+                        rules.save(applicationContext)
+                        if (rules.isEmpty) {
+                            BlockerService.stop(applicationContext)
+                        } else {
+                            BlockerService.start(applicationContext)
+                        }
+                        result.success(null)
+                    }
+                    "stopBlocking" -> {
+                        BlockingRules.clear(applicationContext)
+                        BlockerService.stop(applicationContext)
+                        result.success(null)
+                    }
+                    "getInstalledApps" -> runInBackground(result) { helper.getInstalledApps() }
+                    "getAppIcon" -> {
+                        val appId = call.argument<String>("appId")
+                        if (appId == null) {
+                            result.error("BAD_ARGS", "appId is required", null)
+                        } else {
+                            runInBackground(result) { helper.getAppIcon(appId) }
+                        }
+                    }
+                    "getTodayScreenTime" -> withUsagePermission(helper, result) {
+                        runInBackground(result) { helper.getTodayScreenTime() }
+                    }
+                    "getTodayUsageByApp" -> withUsagePermission(helper, result) {
+                        runInBackground(result) { helper.getTodayUsageByApp() }
+                    }
+                    "getInstalledAppsWithUsage" -> withUsagePermission(helper, result) {
+                        runInBackground(result) { helper.getInstalledAppsWithUsage() }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun withUsagePermission(
+        helper: ScreenTimeHelper,
+        result: MethodChannel.Result,
+        action: () -> Unit,
+    ) {
+        if (helper.hasUsagePermission()) {
+            action()
+        } else {
+            result.error("NO_PERMISSION", "Usage access not granted", null)
+        }
+    }
+
+    /** Reading packages and usage events can be slow, so keep it off the UI thread. */
+    private fun runInBackground(result: MethodChannel.Result, work: () -> Any?) {
+        executor.execute {
+            try {
+                val value = work()
+                runOnUiThread { result.success(value) }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("FAILED", e.message, null) }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        executor.shutdown()
+        super.onDestroy()
+    }
+}

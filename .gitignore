@@ -59,3 +59,4 @@ key.properties
 .vscode
 server/node_modules/
 server/.env
+android/build

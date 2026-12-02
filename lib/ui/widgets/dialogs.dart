@@ -49,9 +49,14 @@ Future<T?> showAppSheet<T>(
     useSafeArea: true,
     builder: (context) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: builder(context),
+      // `useSafeArea` only guards the top and sides; keep content above the
+      // system navigation buttons too.
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: builder(context),
+        ),
       ),
     ),
   );

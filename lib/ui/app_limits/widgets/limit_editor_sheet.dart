@@ -53,7 +53,7 @@ class _LimitEditorSheetState extends State<LimitEditorSheet> {
       children: [
         Row(
           children: [
-            AppBadge(app.name, size: 44),
+            AppBadge(app.appId, size: 44),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -27,20 +29,57 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
+  /// How often the numbers on screen are refreshed while Screenora is open.
+  /// (Blocking runs natively every few seconds, even when Screenora is closed.)
+  static const _refreshInterval = Duration(minutes: 1);
+
   late final FocusTimerController _timer;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
     _timer = context.read<FocusTimerController>();
     _timer.onCompleted = _onFocusCompleted;
+    WidgetsBinding.instance.addObserver(this);
+    _startRefreshing();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _refreshTimer?.cancel();
     _timer.onCompleted = null;
     super.dispose();
+  }
+
+  /// Picks up new usage, new installs, and permissions granted in Settings.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<ScreenTimeController>().refreshUsage();
+      _startRefreshing();
+    } else if (state == AppLifecycleState.paused) {
+      _refreshTimer?.cancel();
+    }
+  }
+
+  void _startRefreshing() {
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer.periodic(
+      _refreshInterval,
+      (_) => context.read<ScreenTimeController>().refreshUsage(),
+    );
+  }
+
+  /// Sends the rules that apply right now (own, a child's, or focus blocks)
+  /// to the device's blocker. Unchanged rules aren't resent.
+  void _syncBlocking(ActiveProfile profile) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ScreenTimeController>().syncBlocking(profile.apps, profile.dailyGoal);
+    });
   }
 
   void _onFocusCompleted() {
@@ -63,6 +102,7 @@ class _HomeShellState extends State<HomeShell> {
     final colors = context.colors;
     final profile = ActiveProfile.watch(context);
     final navigation = context.watch<NavigationController>();
+    _syncBlocking(profile);
 
     final tabs = [
       for (final tab in AppTab.values)
