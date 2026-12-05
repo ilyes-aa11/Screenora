@@ -6,6 +6,7 @@ import '../../../core/navigation/app_tab.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/tracked_app.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/navigation_controller.dart';
 import '../../widgets/app_badge.dart';
 import '../../widgets/app_card.dart';
@@ -31,17 +32,21 @@ class TopAppsCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
-                child: CardTitle(icon: AppIcon.apps, title: 'Top apps', tone: Tone.warm),
+              Expanded(
+                child: CardTitle(
+                  icon: AppIcon.apps,
+                  title: context.l10n.topAppsTitle,
+                  tone: Tone.warm,
+                ),
               ),
               TextButton(
                 onPressed: () => navigation.go(AppTab.appLimits),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('All apps'),
-                    SizedBox(width: 4),
-                    SvgIcon(AppIcon.arrow, size: 16)
+                    Text(context.l10n.topAppsAll),
+                    const SizedBox(width: 4),
+                    const SvgIcon(AppIcon.arrow, size: 16),
                   ],
                 ),
               ),
@@ -72,6 +77,7 @@ class _AppRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
@@ -86,7 +92,7 @@ class _AppRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(app.name, style: textTheme.titleSmall),
-                  Text(app.category, style: textTheme.bodySmall),
+                  Text(l.category(app.category), style: textTheme.bodySmall),
                 ],
               ),
             ),
@@ -99,7 +105,7 @@ class _AppRow extends StatelessWidget {
                 ),
                 if (app.limitReached)
                   Text(
-                    app.isBlocked ? 'Blocked' : 'Limit reached',
+                    app.isBlocked ? l.commonBlocked : l.commonLimitReached,
                     style: TextStyle(
                       color: colors.alert,
                       fontSize: 11.5,

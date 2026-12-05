@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/focus_settings.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/focus_timer_controller.dart';
 import '../../../state/screen_time_controller.dart';
 import '../../widgets/svg_icon.dart';
@@ -56,9 +57,10 @@ class _FocusCardState extends State<FocusCard> with SingleTickerProviderStateMix
     final settings = context.select<ScreenTimeController, FocusSettings>(
       (s) => s.focusSettings,
     );
+    final l = context.l10n;
     final statusParts = [
-      if (settings.muteNotifications) 'Screenora alerts hidden',
-      if (settings.blockedApps.isNotEmpty) '${settings.blockedApps.length} apps marked blocked',
+      if (settings.muteNotifications) l.focusAlertsHidden,
+      if (settings.blockedApps.isNotEmpty) l.focusAppsBlocked(settings.blockedApps.length),
     ];
 
     const lavender = Color(0xFFD9C6FF);
@@ -76,8 +78,8 @@ class _FocusCardState extends State<FocusCard> with SingleTickerProviderStateMix
       ),
       child: Stack(
         children: [
-          Positioned(
-            right: -70,
+          PositionedDirectional(
+            end: -70,
             top: -10,
             width: 280,
             height: 300,
@@ -97,30 +99,32 @@ class _FocusCardState extends State<FocusCard> with SingleTickerProviderStateMix
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    SvgIcon(AppIcon.spark, size: 16, color: lavender),
-                    SizedBox(width: 7),
-                    Text(
-                      'FOCUS SESSION',
-                      style: TextStyle(
-                        color: lavender,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.1,
+                    const SvgIcon(AppIcon.spark, size: 16, color: lavender),
+                    const SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        l.focusEyebrow,
+                        style: const TextStyle(
+                          color: lavender,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.1,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'One thing at a time.',
+                  l.focusTitle,
                   style: AppTheme.display(fontSize: 22, color: Colors.white),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Set a timer and give one thing\nyour full attention.',
-                  style: TextStyle(color: soft, height: 1.4),
+                Text(
+                  l.focusBody,
+                  style: const TextStyle(color: soft, height: 1.4),
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -136,7 +140,7 @@ class _FocusCardState extends State<FocusCard> with SingleTickerProviderStateMix
                     if (timer.canReset) ...[
                       const SizedBox(width: 8),
                       IconButton(
-                        tooltip: 'Reset focus timer',
+                        tooltip: l.focusReset,
                         onPressed: timer.reset,
                         style: IconButton.styleFrom(backgroundColor: Colors.white.withAlpha(30)),
                         icon: const SvgIcon(AppIcon.reset, size: 18, color: Colors.white),
@@ -162,10 +166,10 @@ class _FocusCardState extends State<FocusCard> with SingleTickerProviderStateMix
                       ),
                       label: Text(
                         timer.isRunning
-                            ? 'Pause session'
+                            ? l.focusPause
                             : timer.isPaused
-                                ? 'Resume session'
-                                : 'Start focus',
+                                ? l.focusResume
+                                : l.focusStart,
                       ),
                     ),
                     OutlinedButton.icon(
@@ -181,7 +185,7 @@ class _FocusCardState extends State<FocusCard> with SingleTickerProviderStateMix
                         size: 18,
                         color: timer.isRunning ? Colors.white54 : Colors.white,
                       ),
-                      label: const Text('Customize'),
+                      label: Text(l.focusCustomize),
                     ),
                   ],
                 ),

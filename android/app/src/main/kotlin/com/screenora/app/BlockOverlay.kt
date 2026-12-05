@@ -30,10 +30,12 @@ class BlockOverlay(private val context: Context, private val helper: ScreenTimeH
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var root: View? = null
     private var shown: BlockReason? = null
+    private var shownLanguage: String? = null
 
     private lateinit var icon: ImageView
     private lateinit var title: TextView
     private lateinit var detail: TextView
+    private lateinit var button: Button
 
     val isShowing: Boolean get() = root != null
 
@@ -44,34 +46,38 @@ class BlockOverlay(private val context: Context, private val helper: ScreenTimeH
             windowManager.addView(view, layoutParams())
             root = view
         }
-        if (reason != shown) bind(reason)
+        val strings = NativeStrings.load(context)
+        if (reason != shown || strings.code != shownLanguage) bind(reason, strings)
         shown = reason
+        shownLanguage = strings.code
     }
 
     fun hide() {
         root?.let { runCatching { windowManager.removeView(it) } }
         root = null
         shown = null
+        shownLanguage = null
     }
 
-    private fun bind(reason: BlockReason) {
-        val appName = appLabel(reason.packageName)
+    private fun bind(reason: BlockReason, strings: NativeStrings) {
+        val appName = appLabel(reason.packageName, strings)
         when (reason) {
             is BlockReason.AppBlocked -> {
-                title.text = "$appName is blocked"
-                detail.text = "You chose to block this app in Screenora."
+                title.text = strings.blockedTitle(appName)
+                detail.text = strings.blockedDetail
             }
             is BlockReason.AppLimit -> {
-                title.text = "$appName is done for today"
-                detail.text = "You used ${duration(reason.usedMinutes)} of your " +
-                    "${duration(reason.limitMinutes)} limit. It unlocks again tomorrow."
+                title.text = strings.limitTitle(appName)
+                detail.text = strings.limitDetail(reason.usedMinutes, reason.limitMinutes)
             }
             is BlockReason.DailyLimit -> {
-                title.text = "Daily screen limit reached"
-                detail.text = "You've spent ${duration(reason.usedMinutes)} on your phone today, " +
-                    "past your ${duration(reason.goalMinutes)} limit. Apps unlock again tomorrow."
+                title.text = strings.dailyTitle
+                detail.text = strings.dailyDetail(reason.usedMinutes, reason.goalMinutes)
             }
         }
+        button.text = strings.goHome
+        root?.layoutDirection =
+            if (strings.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         val png = helper.getAppIcon(reason.packageName)
         if (png != null) {
             icon.setImageBitmap(BitmapFactory.decodeByteArray(png, 0, png.size))
@@ -111,8 +117,7 @@ class BlockOverlay(private val context: Context, private val helper: ScreenTimeH
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = dp(12); bottomMargin = dp(32) }
         }
-        val button = Button(context).apply {
-            text = "Go to home screen"
+        button = Button(context).apply {
             isAllCaps = false
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
@@ -176,21 +181,11 @@ class BlockOverlay(private val context: Context, private val helper: ScreenTimeH
         ).apply { gravity = Gravity.CENTER }
     }
 
-    private fun appLabel(packageName: String): String = try {
+    private fun appLabel(packageName: String, strings: NativeStrings): String = try {
         val pm = context.packageManager
         pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
     } catch (e: Exception) {
-        "This app"
-    }
-
-    private fun duration(minutes: Int): String {
-        val h = minutes / 60
-        val m = minutes % 60
-        return when {
-            h == 0 -> "${m}m"
-            m == 0 -> "${h}h"
-            else -> "${h}h ${m.toString().padStart(2, '0')}m"
-        }
+        strings.thisApp
     }
 
     private fun dp(value: Int): Int =

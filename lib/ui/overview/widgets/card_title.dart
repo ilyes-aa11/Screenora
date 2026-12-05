@@ -18,7 +18,15 @@ class CardTitle extends StatelessWidget {
       children: [
         FeatureIcon(icon, tone: tone, size: 32),
         const SizedBox(width: 10),
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        // Shrinks with an ellipsis when a translation is too long for the row.
+        Flexible(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
   }

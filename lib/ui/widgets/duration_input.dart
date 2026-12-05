@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../l10n/l10n.dart';
 
 /// Two small fields for entering a duration: `[02] hr : [30] min`.
 ///
@@ -79,13 +80,14 @@ class _DurationInputState extends State<DurationInput> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         _UnitField(
           controller: _hours,
           focusNode: _hoursFocus,
-          suffix: 'hr',
+          suffix: l.hoursUnit,
           onChanged: (text) => _emit(hours: int.tryParse(text) ?? 0),
         ),
         Padding(
@@ -95,7 +97,7 @@ class _DurationInputState extends State<DurationInput> {
         _UnitField(
           controller: _minutes,
           focusNode: _minutesFocus,
-          suffix: 'min',
+          suffix: l.minutesUnit,
           onChanged: (text) => _emit(minutes: int.tryParse(text) ?? 0),
         ),
       ],

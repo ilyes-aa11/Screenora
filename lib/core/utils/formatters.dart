@@ -1,52 +1,97 @@
-/// Small, pure helpers for turning numbers into display text.
-abstract final class Formatters {
-  static const weekdayNames = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
+import '../../l10n/l10n.dart';
 
-  static const monthNames = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+/// Small, pure helpers for turning numbers into display text.
+///
+/// Text follows the language on screen ([L10n.current]).
+abstract final class Formatters {
+  static AppLocalizations get _l10n => L10n.current;
+
+  /// Full day name. [day] uses 0 = Monday … 6 = Sunday.
+  static String weekdayName(int day) {
+    final l = _l10n;
+    return [
+      l.weekdayMonday,
+      l.weekdayTuesday,
+      l.weekdayWednesday,
+      l.weekdayThursday,
+      l.weekdayFriday,
+      l.weekdaySaturday,
+      l.weekdaySunday,
+    ][day];
+  }
+
+  /// `Mon`, `Tue`… [day] uses 0 = Monday.
+  static String weekdayShort(int day) {
+    final l = _l10n;
+    return [
+      l.weekdayShortMonday,
+      l.weekdayShortTuesday,
+      l.weekdayShortWednesday,
+      l.weekdayShortThursday,
+      l.weekdayShortFriday,
+      l.weekdayShortSaturday,
+      l.weekdayShortSunday,
+    ][day];
+  }
+
+  /// `Mo`, `Tu`… for small day circles. [day] uses 0 = Monday.
+  static String weekdayMini(int day) {
+    final l = _l10n;
+    return [
+      l.weekdayMiniMonday,
+      l.weekdayMiniTuesday,
+      l.weekdayMiniWednesday,
+      l.weekdayMiniThursday,
+      l.weekdayMiniFriday,
+      l.weekdayMiniSaturday,
+      l.weekdayMiniSunday,
+    ][day];
+  }
+
+  /// Short month name. [month] is 1 = January … 12 = December.
+  static String monthShort(int month) {
+    final l = _l10n;
+    return [
+      l.monthJan,
+      l.monthFeb,
+      l.monthMar,
+      l.monthApr,
+      l.monthMay,
+      l.monthJun,
+      l.monthJul,
+      l.monthAug,
+      l.monthSep,
+      l.monthOct,
+      l.monthNov,
+      l.monthDec,
+    ][month - 1];
+  }
 
   /// `45` → `45m`, `90` → `1h 30m`, `120` → `2h`.
   static String duration(int minutes) {
-    if (minutes < 60) return '${minutes}m';
+    if (minutes < 60) return _l10n.durationMinutes(minutes);
     final hours = minutes ~/ 60;
     final rest = minutes % 60;
-    return rest == 0 ? '${hours}h' : '${hours}h ${rest}m';
+    return rest == 0 ? _l10n.durationHours(hours) : _l10n.durationHoursMinutes(hours, rest);
   }
 
   /// `270` → `04 hr 30 min`.
   static String longDuration(int minutes) {
     final hours = (minutes ~/ 60).toString().padLeft(2, '0');
     final rest = (minutes % 60).toString().padLeft(2, '0');
-    return '$hours hr $rest min';
+    return _l10n.longDuration(hours, rest);
   }
 
-  /// Minutes since midnight → `9:05 PM`.
+  /// Minutes since midnight → `9:05 PM` (or `21:05` where a 24-hour clock is usual).
   static String clockTime(int minutesOfDay) {
     final hours = minutesOfDay ~/ 60;
-    final minutes = minutesOfDay % 60;
+    final minutes = (minutesOfDay % 60).toString().padLeft(2, '0');
+    if (_l10n.use24HourClock == 'true') {
+      return '${hours.toString().padLeft(2, '0')}:$minutes';
+    }
     final hour12 = hours % 12 == 0 ? 12 : hours % 12;
-    final period = hours < 12 ? 'AM' : 'PM';
-    return '$hour12:${minutes.toString().padLeft(2, '0')} $period';
+    final period = hours < 12 ? _l10n.timeAm : _l10n.timePm;
+    return '$hour12:$minutes $period';
   }
 
   /// Seconds → `24:59`.
@@ -58,7 +103,7 @@ abstract final class Formatters {
 
   /// `Friday, Oct 24`.
   static String longDate(DateTime date) {
-    return '${weekdayNames[date.weekday - 1]}, ${monthNames[date.month - 1]} ${date.day}';
+    return _l10n.longDate(weekdayName(date.weekday - 1), monthShort(date.month), date.day);
   }
 
   /// `Alex Morgan` → `AM`.
@@ -69,8 +114,8 @@ abstract final class Formatters {
 
   /// A greeting that matches the time of day.
   static String greeting(DateTime now) {
-    if (now.hour < 12) return 'Good morning';
-    if (now.hour < 18) return 'Good afternoon';
-    return 'Good evening';
+    if (now.hour < 12) return _l10n.greetingMorning;
+    if (now.hour < 18) return _l10n.greetingAfternoon;
+    return _l10n.greetingEvening;
   }
 }

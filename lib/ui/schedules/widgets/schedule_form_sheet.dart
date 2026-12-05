@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/schedule.dart';
 import '../../../data/models/tracked_app.dart';
+import '../../../l10n/l10n.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_picker.dart';
 import '../../widgets/dialogs.dart';
@@ -92,7 +93,7 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
   void _save() {
     final name = _name.text.trim();
     if (name.isEmpty || _start == _end || _days.isEmpty) {
-      setState(() => _error = 'Enter a name, two different times, and at least one day.');
+      setState(() => _error = context.l10n.scheduleFormError);
       return;
     }
     final base = widget.schedule;
@@ -118,26 +119,27 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(_isNew ? 'New schedule' : 'Edit schedule', style: textTheme.titleLarge),
+        Text(_isNew ? l.scheduleNew : l.scheduleEdit, style: textTheme.titleLarge),
         const SizedBox(height: 18),
-        Text('Schedule name', style: textTheme.titleSmall),
+        Text(l.scheduleName, style: textTheme.titleSmall),
         const SizedBox(height: 6),
         TextField(
           controller: _name,
           maxLength: 60,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'e.g. Homework time', counterText: ''),
+          decoration: InputDecoration(hintText: l.scheduleNameHint, counterText: ''),
         ),
         const SizedBox(height: 14),
         Row(
           children: [
             Expanded(
               child: _TimeTile(
-                label: 'Starts at',
+                label: l.scheduleStartsAt,
                 minutes: _start,
                 onTap: () => _pickTime(isStart: true),
               ),
@@ -145,7 +147,7 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: _TimeTile(
-                label: 'Ends at',
+                label: l.scheduleEndsAt,
                 minutes: _end,
                 onTap: () => _pickTime(isStart: false),
               ),
@@ -153,15 +155,15 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
           ],
         ),
         const SizedBox(height: 16),
-        Text('Repeat on', style: textTheme.titleSmall),
+        Text(l.scheduleRepeatOn, style: textTheme.titleSmall),
         const SizedBox(height: 8),
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: WeekdaySelector(selected: _days, onToggle: _toggleDay),
         ),
         const SizedBox(height: 16),
-        Text('Apps in this schedule', style: textTheme.titleSmall),
+        Text(l.scheduleApps, style: textTheme.titleSmall),
         const SizedBox(height: 8),
         AppPicker(
           apps: widget.apps,
@@ -173,14 +175,14 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
           Text(_error!, style: TextStyle(color: colors.alert, fontWeight: FontWeight.w600)),
         ],
         const SizedBox(height: 20),
-        AppButton(label: 'Save schedule', expand: true, onPressed: _save),
+        AppButton(label: l.scheduleSave, expand: true, onPressed: _save),
         const SizedBox(height: 10),
         Row(
           children: [
             if (widget.onRemove != null) ...[
               Expanded(
                 child: AppButton(
-                  label: 'Remove',
+                  label: l.commonRemove,
                   variant: AppButtonVariant.danger,
                   onPressed: _remove,
                 ),
@@ -189,7 +191,7 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
             ],
             Expanded(
               child: AppButton(
-                label: 'Cancel',
+                label: l.commonCancel,
                 variant: AppButtonVariant.secondary,
                 onPressed: () => Navigator.of(context).pop(),
               ),

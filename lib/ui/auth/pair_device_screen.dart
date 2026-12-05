@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/local/demo_data.dart';
+import '../../l10n/l10n.dart';
 import '../../state/session_controller.dart';
 import '../widgets/app_button.dart';
 import '../widgets/feature_icon.dart';
@@ -33,7 +34,7 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
 
   Future<void> _pair(String code, {required String notFoundMessage}) async {
     if (code.trim().isEmpty) {
-      setState(() => _error = 'Enter the pairing code from your parent.');
+      setState(() => _error = context.l10n.pairEnterCode);
       return;
     }
     final paired = await context.read<SessionController>().pairDevice(code);
@@ -53,7 +54,7 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
     setState(() => _cameraOpen = false);
     await _pair(
       value,
-      notFoundMessage: 'That code isn’t available here. Ask your parent for their pairing code.',
+      notFoundMessage: context.l10n.pairScanNotFound,
     );
     _handlingScan = false;
   }
@@ -69,6 +70,7 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
 
     return Scaffold(
       appBar: AppBar(),
@@ -77,14 +79,17 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
           children: [
-            const Align(alignment: Alignment.centerLeft, child: FeatureIcon(AppIcon.scan)),
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FeatureIcon(AppIcon.scan),
+            ),
             const SizedBox(height: 14),
-            Text('CHILD ACCESS', style: textTheme.labelSmall),
+            Text(l.pairEyebrow, style: textTheme.labelSmall),
             const SizedBox(height: 6),
-            Text('Link your device', style: textTheme.headlineSmall),
+            Text(l.pairTitle, style: textTheme.headlineSmall),
             const SizedBox(height: 6),
             Text(
-              'Scan the QR code your parent shows you, or enter their pairing code below.',
+              l.pairSubtitle,
               style: textTheme.bodyMedium?.copyWith(color: colors.muted),
             ),
             const SizedBox(height: 20),
@@ -94,21 +99,21 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
               onToggle: _toggleCamera,
             ),
             const SizedBox(height: 20),
-            const Text('Pairing code', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(l.pairCodeLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             TextField(
               controller: _code,
               maxLength: 32,
               autocorrect: false,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(
-                hintText: 'e.g. ${DemoData.demoChildCode}',
+              decoration: InputDecoration(
+                hintText: l.pairCodeHint(DemoData.demoChildCode),
                 counterText: '',
               ),
               onChanged: (_) => setState(() => _error = null),
               onSubmitted: (value) => _pair(
                 value,
-                notFoundMessage: 'That code wasn’t found. Check it with your parent.',
+                notFoundMessage: l.pairCodeNotFound,
               ),
             ),
             if (_error != null) ...[
@@ -117,31 +122,16 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
             ],
             const SizedBox(height: 16),
             AppButton(
-              label: 'Link device',
+              label: l.pairLinkDevice,
               trailingIcon: AppIcon.arrow,
               expand: true,
               onPressed: () => _pair(
                 _code.text,
-                notFoundMessage: 'That code wasn’t found. Check it with your parent.',
+                notFoundMessage: l.pairCodeNotFound,
               ),
             ),
             const SizedBox(height: 16),
-            Text.rich(
-              TextSpan(
-                style: textTheme.bodySmall,
-                children: const [
-                  TextSpan(text: 'Try '),
-                  TextSpan(
-                    text: DemoData.demoChildCode,
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  TextSpan(
-                    text: ' to preview a child account. Until a backend is connected, '
-                        'family pairing only works on this device.',
-                  ),
-                ],
-              ),
-            ),
+            _DemoHint(text: l.pairDemoHint(DemoData.demoChildCode)),
           ],
         ),
       ),
@@ -195,7 +185,7 @@ class _ScannerWindow extends StatelessWidget {
               right: 16,
               bottom: 16,
               child: AppButton(
-                label: cameraOpen ? 'Stop camera' : 'Open camera',
+                label: cameraOpen ? context.l10n.pairStopCamera : context.l10n.pairOpenCamera,
                 icon: AppIcon.camera,
                 variant: AppButtonVariant.secondary,
                 onPressed: onToggle,
@@ -203,6 +193,31 @@ class _ScannerWindow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The demo hint with the demo code in bold, wherever the translation puts it.
+class _DemoHint extends StatelessWidget {
+  const _DemoHint({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    const code = DemoData.demoChildCode;
+    final start = text.indexOf(code);
+    final style = Theme.of(context).textTheme.bodySmall;
+    if (start < 0) return Text(text, style: style);
+    return Text.rich(
+      TextSpan(
+        style: style,
+        children: [
+          TextSpan(text: text.substring(0, start)),
+          const TextSpan(text: code, style: TextStyle(fontWeight: FontWeight.w800)),
+          TextSpan(text: text.substring(start + code.length)),
+        ],
       ),
     );
   }

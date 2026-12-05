@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/session.dart';
+import '../../l10n/l10n.dart';
 import '../../state/family_controller.dart';
 import '../../state/focus_timer_controller.dart';
 import '../../state/navigation_controller.dart';
@@ -102,6 +103,7 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       body: Center(
         child: Padding(
@@ -109,15 +111,15 @@ class _ErrorView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Something went wrong', style: Theme.of(context).textTheme.titleLarge),
+              Text(l.loadErrorTitle, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
               Text(
-                'Your data couldn’t be loaded. Check your connection and try again.',
+                l.loadErrorMessage,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: context.colors.muted),
               ),
               const SizedBox(height: 18),
-              AppButton(label: 'Try again', onPressed: onRetry),
+              AppButton(label: l.loadErrorRetry, onPressed: onRetry),
             ],
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../l10n/l10n.dart';
 import 'app_button.dart';
 
 /// Asks the user to confirm an action. Resolves to `true` if confirmed.
@@ -9,7 +10,7 @@ Future<bool> showConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
   bool destructive = true,
 }) async {
   final confirmed = await showDialog<bool>(
@@ -23,7 +24,7 @@ Future<bool> showConfirmDialog(
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       actions: [
         AppButton(
-          label: cancelLabel,
+          label: cancelLabel ?? context.l10n.commonCancel,
           variant: AppButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(false),
         ),

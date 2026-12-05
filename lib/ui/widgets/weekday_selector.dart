@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 
 /// Seven day circles (Mo–Su). Tappable when [onToggle] is set,
 /// otherwise a read-only summary.
@@ -15,16 +16,17 @@ class WeekdaySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var day = 0; day < 7; day++)
           Padding(
-            padding: const EdgeInsets.only(right: 5),
+            padding: const EdgeInsetsDirectional.only(end: 5),
             child: Builder(
               builder: (context) {
                 final active = selected.contains(day);
-                final name = Formatters.weekdayNames[day];
+                final name = Formatters.weekdayName(day);
                 final circle = AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   width: 32,
@@ -36,7 +38,7 @@ class WeekdaySelector extends StatelessWidget {
                     border: Border.all(color: active ? colors.accent : colors.line),
                   ),
                   child: Text(
-                    name.substring(0, 2),
+                    Formatters.weekdayMini(day),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
@@ -45,7 +47,7 @@ class WeekdaySelector extends StatelessWidget {
                   ),
                 );
                 return Semantics(
-                  label: '$name, ${active ? 'scheduled' : 'not scheduled'}',
+                  label: active ? l.weekdayScheduled(name) : l.weekdayNotScheduled(name),
                   button: onToggle != null,
                   child: onToggle == null
                       ? circle

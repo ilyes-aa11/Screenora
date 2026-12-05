@@ -4,6 +4,7 @@ import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/local/demo_data.dart';
+import '../../../l10n/l10n.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/feature_icon.dart';
@@ -53,11 +54,12 @@ class _DailyGoalCardState extends State<DailyGoalCard> {
     final textTheme = Theme.of(context).textTheme;
     final hasGoal = widget.dailyGoal > 0;
     final editable = widget.onChanged != null;
+    final l = context.l10n;
 
     final subtitle = hasGoal
         ? '${Formatters.longDuration(widget.dailyGoal)} · '
-            '${editable ? 'Across all apps' : 'Set by your parent'}'
-        : 'Unlimited screen time · App-specific rules still apply';
+            '${editable ? l.dailyGoalAcrossApps : l.dailyGoalSetByParent}'
+        : l.dailyGoalUnlimited;
 
     return AppCard(
       borderColor: Color.lerp(colors.line, colors.sage, 0.24),
@@ -76,7 +78,7 @@ class _DailyGoalCardState extends State<DailyGoalCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Daily screen-time goal', style: textTheme.titleSmall),
+                    Text(l.dailyGoalTitle, style: textTheme.titleSmall),
                     const SizedBox(height: 2),
                     Text(subtitle, style: textTheme.bodySmall),
                   ],
@@ -101,7 +103,7 @@ class _DailyGoalCardState extends State<DailyGoalCard> {
                   onChanged: (minutes) => setState(() => _draft = minutes),
                 ),
                 AppButton(
-                  label: 'Save goal',
+                  label: l.dailyGoalSave,
                   variant: AppButtonVariant.secondary,
                   onPressed: _draft > 0 ? () => widget.onChanged!(_draft) : null,
                 ),

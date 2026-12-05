@@ -116,13 +116,15 @@ class BlockerService : Service() {
 
     private fun startInForeground() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val strings = NativeStrings.load(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // Re-creating the channel updates its name and description.
             manager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
-                    "Screen time limits",
+                    strings.channelName,
                     NotificationManager.IMPORTANCE_MIN,
-                ).apply { description = "Shown while Screenora enforces your limits." },
+                ).apply { description = strings.channelDescription },
             )
         }
         val openApp = PendingIntent.getActivity(
@@ -139,8 +141,8 @@ class BlockerService : Service() {
         }
         val notification = builder
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Screen time limits are on")
-            .setContentText("Screenora covers apps when their time is up.")
+            .setContentTitle(strings.notificationTitle)
+            .setContentText(strings.notificationText)
             .setContentIntent(openApp)
             .setOngoing(true)
             .build()

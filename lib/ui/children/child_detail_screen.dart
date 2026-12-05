@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/icons/app_icon.dart';
 import '../../core/utils/toast.dart';
 import '../../data/models/child_profile.dart';
+import '../../l10n/l10n.dart';
 import '../../state/family_controller.dart';
 import '../../state/screen_time_controller.dart';
 import '../app_limits/app_limits_screen.dart';
@@ -30,11 +31,12 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
   late String _code = widget.code;
 
   Future<void> _signChildOut(ChildProfile child) async {
+    final l = context.l10n;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Sign ${child.name} out?',
-      message: 'Their device will be unlinked and a new pairing code will be created.',
-      confirmLabel: 'Sign child out',
+      title: l.childSignOutTitle(child.name),
+      message: l.childSignOutMessage,
+      confirmLabel: l.childSignOut,
     );
     if (!confirmed || !mounted) return;
     final updated = await context.read<FamilyController>().signChildOut(child.code);
@@ -42,11 +44,12 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
   }
 
   Future<void> _removeChild(ChildProfile child) async {
+    final l = context.l10n;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Remove ${child.name}?',
-      message: 'This deletes ${child.name}’s profile and all their rules.',
-      confirmLabel: 'Remove child',
+      title: l.childRemoveTitle(child.name),
+      message: l.childRemoveMessage(child.name),
+      confirmLabel: l.childRemove,
     );
     if (!confirmed || !mounted) return;
     final family = context.read<FamilyController>();
@@ -58,11 +61,12 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
   Widget build(BuildContext context) {
     final family = context.watch<FamilyController>();
     final child = family.findChild(_code);
+    final l = context.l10n;
 
     if (child == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text('This child profile no longer exists.')),
+        body: Center(child: Text(l.childNoLongerExists)),
       );
     }
 
@@ -85,11 +89,11 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SectionHeader(title: 'Device controls'),
+                  SectionHeader(title: l.childDeviceControls),
                   SwitchRow(
                     icon: AppIcon.bell,
-                    title: 'Device alerts',
-                    subtitle: 'Alert me if ${child.name}’s device connection is lost.',
+                    title: l.childDeviceAlerts,
+                    subtitle: l.childDeviceAlertsDetail(child.name),
                     value: child.alertsEnabled,
                     onChanged: (value) => family.updateChild(child.copyWith(alertsEnabled: value)),
                   ),
@@ -98,7 +102,7 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
                     children: [
                       Expanded(
                         child: AppButton(
-                          label: 'Sign child out',
+                          label: l.childSignOut,
                           variant: AppButtonVariant.secondary,
                           onPressed: () => _signChildOut(child),
                         ),
@@ -106,7 +110,7 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: AppButton(
-                          label: 'Remove child',
+                          label: l.childRemove,
                           variant: AppButtonVariant.danger,
                           onPressed: () => _removeChild(child),
                         ),
@@ -129,7 +133,7 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
             ),
             const SizedBox(height: 16),
             SchedulesSection(
-              title: '${child.name}’s schedules',
+              title: l.childSchedules(child.name),
               schedules: child.schedules,
               apps: usage,
               onChanged: (schedules) => family.updateChild(child.copyWith(schedules: schedules)),

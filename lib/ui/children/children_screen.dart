@@ -5,6 +5,7 @@ import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/child_profile.dart';
+import '../../l10n/l10n.dart';
 import '../../state/family_controller.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
@@ -36,34 +37,35 @@ class ChildrenScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final family = context.watch<FamilyController>();
     final children = family.children;
+    final l = context.l10n;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
       children: [
-        const PageIntro(
-          eyebrow: 'Family space',
-          title: 'Children',
-          description: 'Set screen-time rules for each child and link their device.',
+        PageIntro(
+          eyebrow: l.childrenEyebrow,
+          title: l.tabChildren,
+          description: l.childrenDescription,
         ),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SectionHeader(
-                title: 'Your children',
+                title: l.childrenYours,
                 count: children.length,
                 trailing: AppButton(
-                  label: 'Add child',
+                  label: l.childrenAdd,
                   icon: AppIcon.plus,
                   onPressed: () => _addChild(context),
                 ),
               ),
               const SizedBox(height: 6),
               if (children.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: AppIcon.child,
-                  title: 'No child profiles yet',
-                  message: 'Add a child to set their screen-time rules and get a pairing code.',
+                  title: l.childrenEmptyTitle,
+                  message: l.childrenEmptyMessage,
                 )
               else
                 for (var i = 0; i < children.length; i++) ...[
@@ -75,10 +77,7 @@ class ChildrenScreen extends StatelessWidget {
                   ),
                 ],
               const SizedBox(height: 10),
-              const Footnote(
-                'Until a backend is connected, family rules stay on this phone. '
-                'They don’t sync to other devices or block apps.',
-              ),
+              Footnote(l.childrenFootnote),
             ],
           ),
         ),
@@ -97,9 +96,10 @@ class _ChildTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.l10n;
     final goal = child.dailyGoal > 0
-        ? '${Formatters.duration(child.dailyGoal)} daily goal'
-        : 'Unlimited';
+        ? l.childrenDailyGoal(Formatters.duration(child.dailyGoal))
+        : l.commonUnlimited;
     final (statusInk, statusBackground) = switch (status) {
       ChildStatus.active => (colors.sage, colors.sageSoft),
       ChildStatus.idle => (colors.warm, colors.warmSoft),
@@ -110,7 +110,7 @@ class _ChildTile extends StatelessWidget {
       onTap: onTap,
       leading: Avatar(name: child.name, size: 40),
       title: child.name,
-      subtitle: '$goal · ${child.limits.length} app rules',
+      subtitle: l.childrenAppRules(goal, child.limits.length),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

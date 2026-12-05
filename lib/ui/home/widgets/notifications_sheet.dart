@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../data/local/demo_data.dart';
 import '../../../data/models/app_notification.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/active_profile.dart';
 import '../../../state/navigation_controller.dart';
 import '../../../state/notification_controller.dart';
@@ -46,12 +49,13 @@ class NotificationsSheet extends StatelessWidget {
     final muted = watchNotificationsMuted(context);
     final isChild = ActiveProfile.watch(context).isChild;
     final unread = items.where((n) => !n.read).length;
+    final l = context.l10n;
 
     final status = muted
-        ? 'Paused during focus'
+        ? l.notificationsPaused
         : unread > 0
-            ? '$unread unread'
-            : 'You’re all caught up';
+            ? l.notificationsUnread(unread)
+            : l.notificationsCaughtUp;
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
@@ -67,7 +71,7 @@ class NotificationsSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Notifications', style: textTheme.titleLarge),
+                      Text(l.notificationsTitle, style: textTheme.titleLarge),
                       Text(status, style: textTheme.bodySmall),
                     ],
                   ),
@@ -77,7 +81,7 @@ class NotificationsSheet extends StatelessWidget {
                       ? null
                       : () =>
                           context.read<NotificationController>().markRead(items.map((n) => n.id)),
-                  child: const Text('Mark all read'),
+                  child: Text(l.notificationsMarkAllRead),
                 ),
               ],
             ),
@@ -87,9 +91,7 @@ class NotificationsSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(32),
               child: Text(
-                muted
-                    ? 'Updates will return when you pause or finish your focus session.'
-                    : 'No notifications to show.',
+                muted ? l.notificationsPausedEmpty : l.notificationsEmpty,
                 textAlign: TextAlign.center,
                 style: textTheme.bodySmall,
               ),
@@ -109,10 +111,10 @@ class NotificationsSheet extends StatelessWidget {
                     onDismissed: (_) => context.read<NotificationController>().dismiss(item.id),
                     background: Container(
                       color: colors.alertSoft,
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: Text(
-                        'Delete',
+                        l.commonDelete,
                         style: TextStyle(color: colors.alert, fontWeight: FontWeight.w800),
                       ),
                     ),
@@ -138,10 +140,34 @@ class _NotificationTile extends StatelessWidget {
   final Tone tone;
   final VoidCallback onTap;
 
+  // The sample notifications are stored in English; show the known ones in
+  // the current language. The schedule reminder's text is built from the
+  // schedule, so it is already translated.
+
+  String _title(AppLocalizations l) => switch (item.id) {
+        NotificationIds.tiktokLimit => l.notificationLimitTitle(item.appName ?? item.title),
+        NotificationIds.weeklyReport => l.notificationWeeklyTitle,
+        _ => item.title,
+      };
+
+  String _detail(AppLocalizations l) => switch (item.id) {
+        NotificationIds.tiktokLimit => l.notificationLimitDetail(Formatters.duration(45)),
+        NotificationIds.weeklyReport => l.notificationWeeklyDetail,
+        _ => item.detail,
+      };
+
+  String _timeLabel(AppLocalizations l) => switch (item.timeLabel) {
+        'Upcoming' => l.notificationTimeUpcoming,
+        'Today' => l.notificationTimeToday,
+        'Just now' => l.notificationTimeJustNow,
+        _ => item.timeLabel,
+      };
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Ink(
       color: item.read ? colors.paper : colors.surfaceTint,
       child: InkWell(
@@ -157,12 +183,12 @@ class _NotificationTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.title, style: textTheme.titleSmall),
+                    Text(_title(l), style: textTheme.titleSmall),
                     const SizedBox(height: 2),
-                    Text(item.detail, style: textTheme.bodySmall),
+                    Text(_detail(l), style: textTheme.bodySmall),
                     const SizedBox(height: 4),
                     Text(
-                      item.timeLabel,
+                      _timeLabel(l),
                       style: textTheme.bodySmall?.copyWith(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -173,7 +199,7 @@ class _NotificationTile extends StatelessWidget {
               ),
               if (!item.read)
                 Container(
-                  margin: const EdgeInsets.only(top: 6, left: 8),
+                  margin: const EdgeInsetsDirectional.only(top: 6, start: 8),
                   width: 8,
                   height: 8,
                   decoration: const BoxDecoration(

@@ -44,7 +44,7 @@ class AppPicker extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => _toggle(app.name),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+                    padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 12, 6),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

@@ -1,14 +1,21 @@
+import '../../l10n/l10n.dart';
 import 'schedule.dart';
 
 /// Connection state of a child's device, as seen by the parent.
 enum ChildStatus {
-  active('Connected · active'),
-  idle('Connected · offline'),
-  disconnected('Not connected');
+  active,
+  idle,
+  disconnected;
 
-  const ChildStatus(this.label);
-
-  final String label;
+  /// The status in the current language.
+  String get label {
+    final l = L10n.current;
+    return switch (this) {
+      ChildStatus.active => l.childStatusActive,
+      ChildStatus.idle => l.childStatusIdle,
+      ChildStatus.disconnected => l.childStatusDisconnected,
+    };
+  }
 }
 
 /// A child profile managed by a parent account.

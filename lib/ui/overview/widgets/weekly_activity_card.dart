@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/weekly_activity.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/screen_time_controller.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/feature_icon.dart';
@@ -40,6 +41,7 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
       (s) => s.weeklyActivity,
     );
     if (activity == null) return const SizedBox.shrink();
+    final l = context.l10n;
 
     final now = DateTime.now();
     final days = _period == _Period.thisWeek
@@ -60,8 +62,8 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
         children: [
           Row(
             children: [
-              const Expanded(
-                child: CardTitle(icon: AppIcon.chart, title: 'Weekly activity', tone: Tone.accent),
+              Expanded(
+                child: CardTitle(icon: AppIcon.chart, title: l.weeklyTitle, tone: Tone.accent),
               ),
               _PeriodMenu(
                 value: _period,
@@ -77,7 +79,7 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
             Formatters.duration(average),
             style: AppTheme.display(fontSize: 28, color: colors.ink, letterSpacing: -1),
           ),
-          Text('Daily average', style: textTheme.bodySmall),
+          Text(l.weeklyAverage, style: textTheme.bodySmall),
           const SizedBox(height: 16),
           SizedBox(
             height: 170,
@@ -89,7 +91,7 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
                 for (var i = 0; i < 7; i++)
                   Expanded(
                     child: _DayBar(
-                      label: Formatters.weekdayNames[i].substring(0, 3),
+                      label: Formatters.weekdayShort(i),
                       fraction: days[i] == null
                           ? null
                           : (days[i]! / _chartMaxMinutes).clamp(0.0, 1.0).toDouble(),
@@ -120,7 +122,7 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
                     child: Text(Formatters.longDate(selectedDate), style: textTheme.bodyMedium)),
                 Text(
                   selectedMinutes == null
-                      ? 'No activity yet'
+                      ? l.weeklyNoActivity
                       : Formatters.duration(selectedMinutes),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
@@ -142,13 +144,14 @@ class _PeriodMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.l10n;
     return PopupMenuButton<_Period>(
       initialValue: value,
       onSelected: onChanged,
       color: colors.paper,
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: _Period.thisWeek, child: Text('This week')),
-        PopupMenuItem(value: _Period.lastWeek, child: Text('Last week')),
+      itemBuilder: (_) => [
+        PopupMenuItem(value: _Period.thisWeek, child: Text(l.weeklyThisWeek)),
+        PopupMenuItem(value: _Period.lastWeek, child: Text(l.weeklyLastWeek)),
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -160,7 +163,7 @@ class _PeriodMenu extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              value == _Period.thisWeek ? 'This week' : 'Last week',
+              value == _Period.thisWeek ? l.weeklyThisWeek : l.weeklyLastWeek,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
             ),
             const SizedBox(width: 4),
@@ -178,15 +181,16 @@ class _Axis extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11);
+    final h = context.l10n.hoursUnitShort;
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text('5h', style: style),
-          Text('2.5h', style: style),
-          Text('0h', style: style),
+          Text('5$h', style: style),
+          Text('2.5$h', style: style),
+          Text('0$h', style: style),
         ],
       ),
     );

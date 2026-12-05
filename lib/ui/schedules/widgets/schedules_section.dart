@@ -4,6 +4,7 @@ import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/schedule.dart';
 import '../../../data/models/tracked_app.dart';
+import '../../../l10n/l10n.dart';
 import '../../widgets/app_badge.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
@@ -59,6 +60,7 @@ class SchedulesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     // Schedules store app names; look up each one's ID to show its icon.
     final appIds = {for (final app in apps) app.name: app.appId};
+    final l = context.l10n;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +69,7 @@ class SchedulesSection extends StatelessWidget {
             title: title,
             trailing: _editable
                 ? AppButton(
-                    label: 'New',
+                    label: l.commonNew,
                     icon: AppIcon.plus,
                     onPressed: () => _add(context),
                   )
@@ -75,9 +77,9 @@ class SchedulesSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (schedules.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Footnote('No schedules yet.'),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Footnote(l.schedulesEmpty),
             ),
           for (var i = 0; i < schedules.length; i++) ...[
             if (i > 0) const CardDivider(),
@@ -92,7 +94,7 @@ class SchedulesSection extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 8),
-          const Footnote('Schedules are saved here. They don’t block apps on your device.'),
+          Footnote(l.schedulesFootnote),
         ],
       ),
     );
@@ -119,6 +121,7 @@ class _ScheduleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.l10n;
     return Opacity(
       opacity: schedule.enabled ? 1 : 0.7,
       child: Padding(
@@ -136,7 +139,7 @@ class _ScheduleTile extends StatelessWidget {
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: WeekdaySelector(selected: schedule.weekdays, onToggle: onToggleDay),
             ),
             Row(
@@ -152,12 +155,12 @@ class _ScheduleTile extends StatelessWidget {
                   ),
                 ),
                 if (onEdit != null)
-                  TextButton(onPressed: onEdit, child: const Text('Edit'))
+                  TextButton(onPressed: onEdit, child: Text(l.commonEdit))
                 else
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
-                      schedule.isActive ? 'Active' : 'Paused',
+                      schedule.isActive ? l.scheduleActive : l.schedulePaused,
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         color: schedule.isActive ? colors.sage : colors.muted,

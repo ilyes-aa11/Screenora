@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/toast.dart';
+import '../../l10n/l10n.dart';
 import '../../state/active_profile.dart';
 import '../../state/family_controller.dart';
 import '../../state/session_controller.dart';
@@ -15,6 +16,7 @@ import '../widgets/feature_icon.dart';
 import '../widgets/page_intro.dart';
 import '../widgets/svg_icon.dart';
 import 'widgets/appearance_card.dart';
+import 'widgets/language_card.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -27,7 +29,7 @@ class SettingsScreen extends StatelessWidget {
     await settings.setFamilyEnabled(email, enabled);
     if (enabled) {
       await family.addSampleChildIfEmpty();
-      Toast.show('Children is now available in your navigation.');
+      Toast.show(L10n.current.settingsChildrenEnabled);
     }
   }
 
@@ -36,28 +38,33 @@ class SettingsScreen extends StatelessWidget {
     final colors = context.colors;
     final profile = ActiveProfile.watch(context);
     final settings = context.watch<SettingsController>();
+    final l = context.l10n;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
       children: [
-        const PageIntro(
-          eyebrow: 'Your space',
-          title: 'Preferences',
-          description: 'Make Screenora yours, from its colors to your reminders.',
+        PageIntro(
+          eyebrow: l.settingsEyebrow,
+          title: l.settingsTitle,
+          description: l.settingsDescription,
         ),
         const AppearanceCard(),
+        const SizedBox(height: 16),
+        const LanguageCard(),
         const SizedBox(height: 16),
         AppCard(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SectionHeader(title: profile.isChild ? 'Your space' : 'Your personal space'),
+              SectionHeader(
+                title: profile.isChild ? l.settingsYourSpace : l.settingsYourPersonalSpace,
+              ),
               const SizedBox(height: 4),
               DetailRow(
                 leading: Avatar(name: profile.name, size: 40),
                 title: profile.name,
-                subtitle: profile.isChild ? 'View child profile' : 'View and manage your profile',
+                subtitle: profile.isChild ? l.settingsViewChildProfile : l.settingsViewProfile,
                 trailing: SvgIcon(AppIcon.chevron, size: 18, color: colors.muted),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const AccountScreen()),
@@ -67,8 +74,8 @@ class SettingsScreen extends StatelessWidget {
                 const CardDivider(),
                 SwitchRow(
                   icon: AppIcon.bell,
-                  title: 'Schedule reminders',
-                  subtitle: 'Show upcoming schedules in your notification panel.',
+                  title: l.settingsReminders,
+                  subtitle: l.settingsRemindersDetail,
                   value: settings.remindersEnabled,
                   onChanged: settings.setRemindersEnabled,
                 ),
@@ -76,8 +83,8 @@ class SettingsScreen extends StatelessWidget {
                 SwitchRow(
                   icon: AppIcon.child,
                   tone: Tone.sage,
-                  title: 'Add children to your account',
-                  subtitle: 'Enable the Children tab to manage profiles, limits, and schedules.',
+                  title: l.settingsFamily,
+                  subtitle: l.settingsFamilyDetail,
                   value: settings.familyEnabled,
                   onChanged: (enabled) => _setFamilyEnabled(context, enabled),
                 ),

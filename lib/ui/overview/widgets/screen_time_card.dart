@@ -7,6 +7,7 @@ import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/screen_time_controller.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
@@ -33,14 +34,15 @@ class ScreenTimeCard extends StatelessWidget {
     final overGoal = hasGoal && totalMinutes >= dailyGoal;
     final progress = hasGoal ? min<double>(1.0, totalMinutes / dailyGoal) : 1.0;
     final remaining = max<int>(0, dailyGoal - totalMinutes);
+    final l = context.l10n;
 
     final status = !hasGoal
-        ? 'Unlimited'
+        ? l.commonUnlimited
         : remaining > 0
-            ? 'Within goal'
+            ? l.screenTimeWithinGoal
             : totalMinutes > dailyGoal
-                ? 'Over goal'
-                : 'Goal reached';
+                ? l.screenTimeOverGoal
+                : l.screenTimeGoalReached;
 
     final yesterday = context.select<ScreenTimeController, int?>(
       (s) => s.weeklyActivity?.yesterday(DateTime.now()),
@@ -60,8 +62,8 @@ class ScreenTimeCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
-                child: CardTitle(icon: AppIcon.clock, title: 'Screen time', tone: Tone.sage),
+              Expanded(
+                child: CardTitle(icon: AppIcon.clock, title: l.screenTimeTitle, tone: Tone.sage),
               ),
               StatusChip(
                 label: status,
@@ -91,14 +93,14 @@ class ScreenTimeCard extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('TODAY', style: textTheme.labelSmall),
+                    Text(l.screenTimeToday, style: textTheme.labelSmall),
                     const SizedBox(height: 2),
                     _HoursMinutes(minutes: totalMinutes),
                     const SizedBox(height: 2),
                     Text(
                       hasGoal
-                          ? 'of ${Formatters.duration(dailyGoal)} daily goal'
-                          : 'No daily limit',
+                          ? l.screenTimeOfGoal(Formatters.duration(dailyGoal))
+                          : l.screenTimeNoLimit,
                       style: textTheme.bodySmall,
                     ),
                   ],
@@ -115,14 +117,18 @@ class ScreenTimeCard extends StatelessWidget {
                   AppIcon.arrow,
                   size: 16,
                   color: change > 0 ? colors.alert : colors.sage,
+                  // Shows up or down, not forward, so it never mirrors.
+                  mirrorInRtl: false,
                 ),
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   change == 0
-                      ? 'Same as yesterday'
-                      : '${change.abs()}% ${change < 0 ? 'less' : 'more'} than yesterday',
+                      ? l.screenTimeSameAsYesterday
+                      : change < 0
+                          ? l.screenTimeLessThanYesterday(change.abs())
+                          : l.screenTimeMoreThanYesterday(change),
                   style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -136,13 +142,13 @@ class ScreenTimeCard extends StatelessWidget {
                         ),
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
-                      TextSpan(text: totalMinutes > dailyGoal ? ' over' : ' left'),
+                      TextSpan(text: totalMinutes > dailyGoal ? l.screenTimeOver : l.screenTimeLeft),
                     ],
                   ),
                   style: textTheme.bodyMedium,
                 )
               else
-                Text('Unlimited', style: textTheme.bodyMedium),
+                Text(l.commonUnlimited, style: textTheme.bodyMedium),
             ],
           ),
         ],
@@ -172,13 +178,14 @@ class _HoursMinutes extends StatelessWidget {
     final ink = context.colors.ink;
     final big = AppTheme.display(fontSize: 38, color: ink, letterSpacing: -1.5);
     final small = AppTheme.display(fontSize: 18, color: context.colors.muted);
+    final l = context.l10n;
     return Text.rich(
       TextSpan(
         children: [
           TextSpan(text: '${minutes ~/ 60}', style: big),
-          TextSpan(text: 'h ', style: small),
+          TextSpan(text: '${l.hoursUnitShort} ', style: small),
           TextSpan(text: '${minutes % 60}', style: big),
-          TextSpan(text: 'm', style: small),
+          TextSpan(text: l.minutesUnitShort, style: small),
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/active_profile.dart';
 import '../../widgets/brand_mark.dart';
 import '../../widgets/common.dart';
@@ -45,7 +46,7 @@ class ScreenoraAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         IconButton(
-          tooltip: 'Notifications',
+          tooltip: context.l10n.notificationsTitle,
           onPressed: () => NotificationsSheet.show(context),
           icon: Badge(
             isLabelVisible: unread > 0,

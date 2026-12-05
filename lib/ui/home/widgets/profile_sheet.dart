@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/icons/app_icon.dart';
 import '../../../core/navigation/app_tab.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/active_profile.dart';
 import '../../../state/navigation_controller.dart';
 import '../../widgets/common.dart';
@@ -28,6 +29,7 @@ class ProfileSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       child: Column(
@@ -53,7 +55,10 @@ class ProfileSheet extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: SvgIcon(AppIcon.settings, color: colors.accent),
-            title: const Text('Preferences', style: TextStyle(fontWeight: FontWeight.w700)),
+            title: Text(
+              l.profileSheetPreferences,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
             trailing: SvgIcon(AppIcon.chevron, color: colors.muted),
             onTap: () {
               Navigator.of(context).pop();
@@ -65,7 +70,7 @@ class ProfileSheet extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               leading: SvgIcon(AppIcon.logout, color: colors.alert),
               title: Text(
-                'Sign out',
+                l.commonSignOut,
                 style: TextStyle(fontWeight: FontWeight.w700, color: colors.alert),
               ),
               onTap: () => SessionActions.signOut(context),

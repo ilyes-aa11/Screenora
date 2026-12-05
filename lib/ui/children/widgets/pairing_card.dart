@@ -6,6 +6,7 @@ import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/toast.dart';
 import '../../../data/models/child_profile.dart';
+import '../../../l10n/l10n.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 
@@ -17,23 +18,23 @@ class PairingCard extends StatelessWidget {
 
   Future<void> _copyCode() async {
     await Clipboard.setData(ClipboardData(text: child.code));
-    Toast.show('Code copied.');
+    Toast.show(L10n.current.pairingCodeCopied);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Link ${child.name}’s device', style: textTheme.titleMedium),
+          Text(l.pairingLinkTitle(child.name), style: textTheme.titleMedium),
           const SizedBox(height: 6),
           Text(
-            'On the child’s phone, open Screenora, tap “Link a child device”, '
-            'then scan this QR code or enter the pairing code.',
+            l.pairingInstructions,
             style: textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
@@ -49,7 +50,7 @@ class PairingCard extends StatelessWidget {
                 data: child.code,
                 size: 168,
                 backgroundColor: Colors.white,
-                semanticsLabel: 'Pairing QR code for ${child.name}',
+                semanticsLabel: l.pairingQrLabel(child.name),
               ),
             ),
           ),
@@ -64,8 +65,10 @@ class PairingCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(13),
                     border: Border.all(color: colors.violetLine),
                   ),
+                  // Codes are Latin letters and digits; keep them left-to-right.
                   child: SelectableText(
                     child.code,
+                    textDirection: TextDirection.ltr,
                     style: const TextStyle(
                       fontFamily: 'monospace',
                       fontWeight: FontWeight.w800,
@@ -77,7 +80,7 @@ class PairingCard extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               AppButton(
-                label: 'Copy',
+                label: l.commonCopy,
                 icon: AppIcon.copy,
                 variant: AppButtonVariant.secondary,
                 onPressed: _copyCode,

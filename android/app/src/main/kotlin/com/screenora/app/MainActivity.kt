@@ -48,6 +48,15 @@ class MainActivity : FlutterActivity() {
                         }
                         result.success(null)
                     }
+                    "setLanguage" -> {
+                        val language = call.argument<String>("language") ?: "en"
+                        val changed = NativeStrings.save(applicationContext, language)
+                        // A running blocker re-posts its notification in the new language.
+                        if (changed && !BlockingRules.load(applicationContext).isEmpty) {
+                            BlockerService.start(applicationContext)
+                        }
+                        result.success(null)
+                    }
                     "stopBlocking" -> {
                         BlockingRules.clear(applicationContext)
                         BlockerService.stop(applicationContext)

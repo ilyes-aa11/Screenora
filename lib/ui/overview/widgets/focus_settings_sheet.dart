@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/models/focus_settings.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/focus_timer_controller.dart';
 import '../../../state/screen_time_controller.dart';
 import '../../widgets/app_button.dart';
@@ -43,13 +44,14 @@ class _FocusSettingsSheetState extends State<FocusSettingsSheet> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final apps = context.read<ScreenTimeController>().apps;
+    final l = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Focus settings', style: textTheme.titleLarge),
+        Text(l.focusSettingsTitle, style: textTheme.titleLarge),
         const SizedBox(height: 18),
-        Text('Focus timer', style: textTheme.titleSmall),
+        Text(l.focusTimer, style: textTheme.titleSmall),
         const SizedBox(height: 8),
         DurationInput(
           minutes: _draft.minutes,
@@ -63,10 +65,10 @@ class _FocusSettingsSheetState extends State<FocusSettingsSheet> {
           value: _draft.muteNotifications,
           onChanged: (value) =>
               setState(() => _draft = _draft.copyWith(muteNotifications: value ?? false)),
-          title: const Text('Hide Screenora notifications'),
+          title: Text(l.focusHideNotifications),
         ),
         const SizedBox(height: 6),
-        Text('Apps to block during focus', style: textTheme.titleSmall),
+        Text(l.focusAppsToBlock, style: textTheme.titleSmall),
         const SizedBox(height: 10),
         AppPicker(
           apps: apps,
@@ -75,10 +77,10 @@ class _FocusSettingsSheetState extends State<FocusSettingsSheet> {
               setState(() => _draft = _draft.copyWith(blockedApps: names.toList())),
         ),
         const SizedBox(height: 14),
-        const Footnote('Demo only. Other apps and device notifications aren’t affected.'),
+        Footnote(l.focusDemoNote),
         const SizedBox(height: 18),
         AppButton(
-          label: 'Save focus settings',
+          label: l.focusSave,
           expand: true,
           onPressed: _draft.minutes > 0 ? _save : null,
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 
 /// A thin progress bar showing time used against a limit, plus
 /// "20m left", "Limit reached" or "5m over".
@@ -23,14 +24,15 @@ class UsageMeter extends StatelessWidget {
             ? colors.warm
             : colors.sage;
 
+    final l = context.l10n;
     final caption = portion > 1
-        ? '${Formatters.duration(used - limit)} over'
+        ? l.usageOver(Formatters.duration(used - limit))
         : portion == 1
-            ? 'Limit reached'
-            : '${Formatters.duration(limit - used)} left';
+            ? l.commonLimitReached
+            : l.usageLeft(Formatters.duration(limit - used));
 
     return Semantics(
-      label: '${Formatters.duration(used)} of ${Formatters.duration(limit)} used',
+      label: l.usageSemantics(Formatters.duration(used), Formatters.duration(limit)),
       child: Row(
         children: [
           Expanded(

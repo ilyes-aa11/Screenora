@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/toast.dart';
+import '../../l10n/l10n.dart';
 import '../../state/active_profile.dart';
 import '../../state/session_controller.dart';
 import '../home/session_actions.dart';
@@ -34,26 +35,28 @@ class _AccountScreenState extends State<AccountScreen> {
     await context.read<SessionController>().changePassword(_newPassword.text);
     _newPassword.clear();
     if (mounted) setState(() => _changingPassword = false);
-    Toast.show('Demo password change complete. No password was stored.');
+    Toast.show(L10n.current.accountPasswordChanged);
   }
 
   Future<void> _confirmDelete() async {
+    final l = context.l10n;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Delete account?',
-      message: 'Delete this demo profile and its child profiles from this device?',
-      cancelLabel: 'Keep account',
-      confirmLabel: 'Delete account',
+      title: l.accountDeleteTitle,
+      message: l.accountDeleteMessage,
+      cancelLabel: l.accountKeep,
+      confirmLabel: l.accountDelete,
     );
     if (confirmed && mounted) await SessionActions.deleteAccount(context);
   }
 
   Future<void> _confirmUnlink() async {
+    final l = context.l10n;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Unlink this device?',
-      message: 'You’ll need your parent’s pairing code to link it again.',
-      confirmLabel: 'Unlink device',
+      title: l.accountUnlinkTitle,
+      message: l.accountUnlinkMessage,
+      confirmLabel: l.accountUnlinkConfirm,
     );
     if (confirmed && mounted) await SessionActions.signOut(context);
   }
@@ -64,9 +67,10 @@ class _AccountScreenState extends State<AccountScreen> {
     final profile = ActiveProfile.watch(context);
     final account = context.watch<SessionController>().personal;
     final child = profile.pairedChild;
+    final l = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Profile', style: textTheme.titleLarge)),
+      appBar: AppBar(title: Text(l.accountProfile, style: textTheme.titleLarge)),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -76,19 +80,19 @@ class _AccountScreenState extends State<AccountScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SectionHeader(title: child != null ? 'Your child profile' : 'Account details'),
+                  SectionHeader(title: child != null ? l.accountChildProfile : l.accountDetails),
                   const SizedBox(height: 8),
-                  _DetailLine(label: 'Name', value: profile.name),
+                  _DetailLine(label: l.accountName, value: profile.name),
                   if (child != null)
-                    _DetailLine(label: 'Parent’s email', value: child.parentEmail)
+                    _DetailLine(label: l.accountParentEmail, value: child.parentEmail)
                   else if (account != null) ...[
-                    _DetailLine(label: 'Email', value: account.email),
+                    _DetailLine(label: l.accountEmail, value: account.email),
                     _DetailLine(
-                      label: 'Password',
+                      label: l.accountPassword,
                       value: '••••••••',
                       action: TextButton(
                         onPressed: () => setState(() => _changingPassword = !_changingPassword),
-                        child: Text(_changingPassword ? 'Cancel' : 'Change password'),
+                        child: Text(_changingPassword ? l.commonCancel : l.accountChangePassword),
                       ),
                     ),
                   ],
@@ -97,18 +101,18 @@ class _AccountScreenState extends State<AccountScreen> {
                     TextField(
                       controller: _newPassword,
                       obscureText: true,
-                      decoration: const InputDecoration(
-                        labelText: 'New demo password',
-                        hintText: 'Use a placeholder password',
+                      decoration: InputDecoration(
+                        labelText: l.accountNewPassword,
+                        hintText: l.accountNewPasswordHint,
                       ),
                       onSubmitted: (_) => _savePassword(),
                     ),
                     const SizedBox(height: 12),
-                    AppButton(label: 'Save demo password', onPressed: _savePassword),
+                    AppButton(label: l.accountSavePassword, onPressed: _savePassword),
                   ],
                   if (child != null) ...[
                     const SizedBox(height: 8),
-                    const Footnote('Your parent manages your profile and screen-time settings.'),
+                    Footnote(l.accountParentManages),
                   ],
                 ],
               ),
@@ -118,14 +122,14 @@ class _AccountScreenState extends State<AccountScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SectionHeader(title: 'Account actions'),
+                  SectionHeader(title: l.accountActions),
                   const SizedBox(height: 12),
                   if (account != null)
                     Row(
                       children: [
                         Expanded(
                           child: AppButton(
-                            label: 'Sign out',
+                            label: l.commonSignOut,
                             variant: AppButtonVariant.secondary,
                             onPressed: () => SessionActions.signOut(context),
                           ),
@@ -133,7 +137,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: AppButton(
-                            label: 'Delete account',
+                            label: l.accountDelete,
                             variant: AppButtonVariant.danger,
                             onPressed: _confirmDelete,
                           ),
@@ -142,7 +146,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     )
                   else
                     AppButton(
-                      label: 'Unlink this device',
+                      label: l.accountUnlinkDevice,
                       variant: AppButtonVariant.secondary,
                       expand: true,
                       onPressed: _confirmUnlink,

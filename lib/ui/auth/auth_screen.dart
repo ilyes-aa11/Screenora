@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 import '../../state/session_controller.dart';
 import '../widgets/app_button.dart';
 import '../widgets/brand_mark.dart';
@@ -76,29 +77,31 @@ class _AuthScreenState extends State<AuthScreen> {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
     final busy = context.select<SessionController, bool>((s) => s.isBusy);
+    final l = context.l10n;
 
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: [
-            const Align(alignment: Alignment.centerLeft, child: BrandMark()),
+            const Align(alignment: AlignmentDirectional.centerStart, child: BrandMark()),
             const SizedBox(height: 20),
             const _StoryBanner(),
             const SizedBox(height: 28),
-            const Align(alignment: Alignment.centerLeft, child: FeatureIcon(AppIcon.spark)),
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FeatureIcon(AppIcon.spark),
+            ),
             const SizedBox(height: 14),
-            Text('PERSONAL ACCOUNT', style: textTheme.labelSmall),
+            Text(l.authEyebrow, style: textTheme.labelSmall),
             const SizedBox(height: 6),
             Text(
-              _isSignUp ? 'Create your account' : 'Welcome back',
+              _isSignUp ? l.authCreateTitle : l.authWelcomeBack,
               style: textTheme.headlineSmall,
             ),
             const SizedBox(height: 6),
             Text(
-              _isSignUp
-                  ? 'A little more balance starts here.'
-                  : 'Sign in to your Screenora workspace.',
+              _isSignUp ? l.authCreateSubtitle : l.authSignInSubtitle,
               style: textTheme.bodyMedium?.copyWith(color: colors.muted),
             ),
             const SizedBox(height: 20),
@@ -108,45 +111,45 @@ class _AuthScreenState extends State<AuthScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (_isSignUp) ...[
-                    const _FieldLabel('Username'),
+                    _FieldLabel(l.authUsername),
                     TextFormField(
                       controller: _username,
                       textInputAction: TextInputAction.next,
                       autocorrect: false,
-                      decoration: const InputDecoration(hintText: 'Your name'),
+                      decoration: InputDecoration(hintText: l.authUsernameHint),
                       validator: _validateUsername,
                     ),
                     const SizedBox(height: 14),
                   ],
-                  const _FieldLabel('Email'),
+                  _FieldLabel(l.authEmail),
                   TextFormField(
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(hintText: 'you@example.com'),
+                    decoration: InputDecoration(hintText: l.authEmailHint),
                     validator: _validateEmail,
                   ),
                   const SizedBox(height: 14),
                   // password textField
-                  const _FieldLabel('Password'),
+                  _FieldLabel(l.authPassword),
                   TextFormField(
                     controller: _password,
                     obscureText: true,
                     textInputAction: _isSignUp ? TextInputAction.next : TextInputAction.done,
                     onFieldSubmitted: _isSignUp ? null : (_) => _submit(),
-                    decoration: const InputDecoration(hintText: 'Enter any demo password'),
+                    decoration: InputDecoration(hintText: l.authPasswordHint),
                     validator: _validatePassword
                   ),
                   if (_isSignUp) ...[
                     const SizedBox(height: 14),
-                    const _FieldLabel('Confirm password'),
+                    _FieldLabel(l.authConfirmPassword),
                     TextFormField(
                       controller: _passwordConfirm,
                       obscureText: true,
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) => _submit(),
-                      decoration: const InputDecoration(hintText: 'Re-enter your password'),
+                      decoration: InputDecoration(hintText: l.authConfirmPasswordHint),
                       validator: _validatePasswordConfirm
                     ),
                   ],
@@ -159,7 +162,7 @@ class _AuthScreenState extends State<AuthScreen> {
             ],
             const SizedBox(height: 18),
             AppButton(
-              label: _isSignUp ? 'Create account' : 'Sign in',
+              label: _isSignUp ? l.authCreateAccount : l.authSignIn,
               trailingIcon: AppIcon.arrow,
               expand: true,
               onPressed: busy ? null : _submit,
@@ -170,14 +173,14 @@ class _AuthScreenState extends State<AuthScreen> {
                 Expanded(child: Divider(color: colors.line)),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('or', style: textTheme.bodySmall),
+                  child: Text(l.authOr, style: textTheme.bodySmall),
                 ),
                 Expanded(child: Divider(color: colors.line)),
               ],
             ),
             const SizedBox(height: 16),
             _GoogleButton(
-              label: _isSignUp ? 'Sign up with Google' : 'Sign in with Google',
+              label: _isSignUp ? l.authSignUpWithGoogle : l.authSignInWithGoogle,
               onPressed: busy ? null : _signInWithGoogle,
             ),
             const SizedBox(height: 14),
@@ -185,12 +188,12 @@ class _AuthScreenState extends State<AuthScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  _isSignUp ? 'Already have an account?' : 'New to Screenora?',
+                  _isSignUp ? l.authHaveAccount : l.authNewHere,
                   style: textTheme.bodyMedium?.copyWith(color: colors.muted),
                 ),
                 TextButton(
                   onPressed: _toggleMode,
-                  child: Text(_isSignUp ? 'Sign in' : 'Sign up'),
+                  child: Text(_isSignUp ? l.authSignIn : l.authSignUp),
                 ),
               ],
             ),
@@ -198,7 +201,7 @@ class _AuthScreenState extends State<AuthScreen> {
             Divider(color: colors.line),
             const SizedBox(height: 16),
             AppButton(
-              label: 'Link a child device',
+              label: l.authLinkChildDevice,
               icon: AppIcon.shield,
               variant: AppButtonVariant.secondary,
               expand: true,
@@ -212,37 +215,39 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  static String? _validateUsername(String? value) {
+  String? _validateUsername(String? value) {
+    final l = context.l10n;
     final username = value ?? '';
-    if (username.isEmpty) return 'Enter a username';
-    if (username.length < 4) return 'Username must be at least 4 characters';
-    if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(username)) {
-      return 'Username can only contain letters, numbers, underscores, or hyphens';
-    }
+    if (username.isEmpty) return l.authUsernameEmpty;
+    if (username.length < 4) return l.authUsernameShort;
+    if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(username)) return l.authUsernameChars;
     return null;
   }
 
-  static String? _validateEmail(String? value) {
+  String? _validateEmail(String? value) {
+    final l = context.l10n;
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Enter your email';
-    if (!email.contains('@')) return 'Enter a valid email';
+    if (email.isEmpty) return l.authEmailEmpty;
+    if (!email.contains('@')) return l.authEmailInvalid;
     return null;
   }
 
-  static String? _validatePassword(String? value) {
+  String? _validatePassword(String? value) {
+    final l = context.l10n;
     final password = value ?? '';
-    if (password.isEmpty) return 'Enter a password';
-    if (password.length < 6) return 'Password must be at least 6 characters';
+    if (password.isEmpty) return l.authPasswordEmpty;
+    if (password.length < 6) return l.authPasswordShort;
     if (!RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)').hasMatch(password)) {
-      return 'Password must contain at least one uppercase letter, one lowercase letter, and one number';
+      return l.authPasswordWeak;
     }
     return null;
   }
 
   String? _validatePasswordConfirm(String? value) {
+    final l = context.l10n;
     final passwordConfirm = value ?? '';
-    if (passwordConfirm.isEmpty) return 'Confirm your password';
-    if (passwordConfirm != _password.text) return 'Passwords do not match';
+    if (passwordConfirm.isEmpty) return l.authConfirmEmpty;
+    if (passwordConfirm != _password.text) return l.authPasswordMismatch;
     return null;
   }
 }
@@ -268,6 +273,7 @@ class _StoryBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gradient = context.colors.focusGradient;
+    final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
@@ -281,9 +287,9 @@ class _StoryBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'A DIGITAL WELLBEING SPACE',
-            style: TextStyle(
+          Text(
+            l.authBannerEyebrow,
+            style: const TextStyle(
               color: Color(0xFFD9C6FF),
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -292,13 +298,13 @@ class _StoryBanner extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'More life.\nLess screen.',
+            l.authBannerTitle,
             style: AppTheme.display(fontSize: 30, color: Colors.white, letterSpacing: -1.2),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Build a little more balance into your day, one habit at a time.',
-            style: TextStyle(color: Color(0xFFE6DCFA), height: 1.4),
+          Text(
+            l.authBannerBody,
+            style: const TextStyle(color: Color(0xFFE6DCFA), height: 1.4),
           ),
         ],
       ),

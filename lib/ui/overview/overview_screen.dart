@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 import '../../state/active_profile.dart';
 import '../../state/screen_time_controller.dart';
 import '../widgets/common.dart';
@@ -21,6 +22,7 @@ class OverviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.l10n;
     final profile = ActiveProfile.watch(context);
     final now = DateTime.now();
     final firstName = profile.name.split(' ').first;
@@ -36,10 +38,10 @@ class OverviewScreen extends StatelessWidget {
         PageIntro(
           eyebrowIcon: AppIcon.sun,
           eyebrow: profile.isChild
-              ? 'Hello, ${profile.name}'
-              : '${Formatters.greeting(now)}, $firstName',
-          title: 'A little more balance.',
-          description: 'Keep track of your screen time and make more room for what matters.',
+              ? l.overviewHello(profile.name)
+              : l.overviewGreeting(Formatters.greeting(now), firstName),
+          title: l.overviewTitle,
+          description: l.overviewDescription,
           trailing: StatusChip(
             label: Formatters.longDate(now),
             icon: AppIcon.calendar,

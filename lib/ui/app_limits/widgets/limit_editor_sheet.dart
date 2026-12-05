@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/tracked_app.dart';
+import '../../../l10n/l10n.dart';
 import '../../widgets/app_badge.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/common.dart';
@@ -47,6 +48,7 @@ class _LimitEditorSheetState extends State<LimitEditorSheet> {
     final app = widget.app;
     final textTheme = Theme.of(context).textTheme;
     final canSave = _minutes > 0 && _minutes <= _maxMinutes;
+    final l = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,9 +61,12 @@ class _LimitEditorSheetState extends State<LimitEditorSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${app.name} limit', style: textTheme.titleLarge),
+                  Text(l.limitEditorTitle(app.name), style: textTheme.titleLarge),
                   Text(
-                    '${app.category} · ${Formatters.duration(app.minutesUsed)} used today',
+                    l.limitEditorUsedToday(
+                      l.category(app.category),
+                      Formatters.duration(app.minutesUsed),
+                    ),
                     style: textTheme.bodySmall,
                   ),
                 ],
@@ -70,17 +75,17 @@ class _LimitEditorSheetState extends State<LimitEditorSheet> {
           ],
         ),
         const SizedBox(height: 20),
-        Text('Daily allowance', style: textTheme.titleSmall),
+        Text(l.limitEditorAllowance, style: textTheme.titleSmall),
         const SizedBox(height: 8),
         DurationInput(
           minutes: _minutes,
           onChanged: (minutes) => setState(() => _minutes = minutes),
         ),
         const SizedBox(height: 10),
-        const Footnote('Block completely or set a daily time allowance.'),
+        Footnote(l.limitEditorNote),
         const SizedBox(height: 20),
         AppButton(
-          label: 'Save limit',
+          label: l.limitEditorSave,
           expand: true,
           onPressed: canSave ? () => _finish(_minutes) : null,
         ),
@@ -90,7 +95,7 @@ class _LimitEditorSheetState extends State<LimitEditorSheet> {
             if (!app.isBlocked)
               Expanded(
                 child: AppButton(
-                  label: 'Block app',
+                  label: l.limitEditorBlock,
                   variant: AppButtonVariant.danger,
                   onPressed: () => _finish(0),
                 ),
@@ -99,7 +104,7 @@ class _LimitEditorSheetState extends State<LimitEditorSheet> {
             if (app.hasLimit)
               Expanded(
                 child: AppButton(
-                  label: app.isBlocked ? 'Unblock app' : 'Remove limit',
+                  label: app.isBlocked ? l.limitEditorUnblock : l.limitEditorRemove,
                   variant: AppButtonVariant.secondary,
                   onPressed: () => _finish(null),
                 ),
@@ -109,7 +114,7 @@ class _LimitEditorSheetState extends State<LimitEditorSheet> {
         Center(
           child: TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l.commonCancel),
           ),
         ),
       ],

@@ -47,6 +47,22 @@ class AppBlockerService {
     }
   }
 
+  static String? _language;
+
+  /// Sets the language of the native block screen and its notification.
+  /// Does nothing if [languageCode] was already sent.
+  static Future<void> setLanguage(String languageCode) async {
+    if (languageCode == _language) return;
+    _language = languageCode;
+    try {
+      await _channel.invokeMethod<void>('setLanguage', {'language': languageCode});
+    } on MissingPluginException {
+      // not on Android
+    } on PlatformException {
+      _language = null; // try again next time
+    }
+  }
+
   /// Clears the rules and stops the blocker, e.g. on sign-out.
   static Future<void> stop() async {
     try {

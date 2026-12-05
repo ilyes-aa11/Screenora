@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/settings_controller.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/feature_icon.dart';
@@ -16,6 +17,7 @@ class AppearanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final settings = context.watch<SettingsController>();
+    final l = context.l10n;
 
     return AppCard(
       child: Column(
@@ -29,8 +31,8 @@ class AppearanceCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Appearance', style: textTheme.titleMedium),
-                    Text('Choose how Screenora looks on this device.', style: textTheme.bodySmall),
+                    Text(l.appearanceTitle, style: textTheme.titleMedium),
+                    Text(l.appearanceSubtitle, style: textTheme.bodySmall),
                   ],
                 ),
               ),
@@ -74,11 +76,12 @@ class _ThemeOption extends StatelessWidget {
     final colors = context.colors;
     final isLight = mode == ThemeMode.light;
     final preview = isLight ? AppColors.light : AppColors.dark;
+    final l = context.l10n;
 
     return Semantics(
       selected: selected,
       button: true,
-      label: isLight ? 'Light theme' : 'Dark theme',
+      label: isLight ? l.appearanceLightTheme : l.appearanceDarkTheme,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
@@ -104,11 +107,11 @@ class _ThemeOption extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isLight ? 'Light' : 'Dark',
+                          isLight ? l.appearanceLight : l.appearanceDark,
                           style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
                         Text(
-                          isLight ? 'Warm and airy' : 'Cool and calm',
+                          isLight ? l.appearanceLightDetail : l.appearanceDarkDetail,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],

@@ -1,4 +1,5 @@
 import '../../core/utils/formatters.dart';
+import '../../l10n/l10n.dart';
 
 /// A recurring block of time away from the screen (e.g. "Evening wind-down").
 ///
@@ -31,11 +32,14 @@ class Schedule {
   /// `Every day`, `Mon – Fri`, `Sat – Sun` or `Mon, Wed, Fri`.
   String get daysLabel {
     final sorted = [...weekdays]..sort();
-    if (sorted.isEmpty) return 'No days selected';
-    if (sorted.length == 7) return 'Every day';
-    if (_sameDays(sorted, const [0, 1, 2, 3, 4])) return 'Mon – Fri';
-    if (_sameDays(sorted, const [5, 6])) return 'Sat – Sun';
-    return sorted.map((day) => Formatters.weekdayNames[day].substring(0, 3)).join(', ');
+    final l = L10n.current;
+    if (sorted.isEmpty) return l.daysNone;
+    if (sorted.length == 7) return l.daysEveryDay;
+    if (_sameDays(sorted, const [0, 1, 2, 3, 4])) return l.daysWeekdays;
+    if (_sameDays(sorted, const [5, 6])) return l.daysWeekend;
+    // Arabic uses its own comma.
+    final separator = l.localeName == 'ar' ? '، ' : ', ';
+    return sorted.map(Formatters.weekdayShort).join(separator);
   }
 
   bool get isActive => enabled && weekdays.isNotEmpty;

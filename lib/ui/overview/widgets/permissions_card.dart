@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/icons/app_icon.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/screen_time_controller.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
@@ -28,36 +29,31 @@ class PermissionsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenTime = context.read<ScreenTimeController>();
     final both = !usageAccessGranted && !overlayAccessGranted;
+    final l = context.l10n;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CardTitle(
             icon: AppIcon.shield,
-            title: both ? 'Finish setting up Screenora' : 'Allow access',
+            title: both ? l.permissionsFinishSetup : l.permissionsAllowAccess,
             tone: Tone.alert,
           ),
           if (!usageAccessGranted) ...[
             const SizedBox(height: 10),
-            const Footnote(
-              'Usage access lets Screenora measure how long you spend in each app. '
-              'Until then, every app shows 0 minutes and no limit can run out.',
-            ),
+            Footnote(l.permissionsUsageBody),
             const SizedBox(height: 12),
             AppButton(
-              label: 'Allow usage access',
+              label: l.permissionsAllowUsage,
               onPressed: screenTime.openUsageAccessSettings,
             ),
           ],
           if (!overlayAccessGranted) ...[
             const SizedBox(height: 14),
-            const Footnote(
-              '“Display over other apps” lets Screenora cover an app once its limit, '
-              'or your daily screen limit, is used up.',
-            ),
+            Footnote(l.permissionsOverlayBody),
             const SizedBox(height: 12),
             AppButton(
-              label: 'Allow display over apps',
+              label: l.permissionsAllowOverlay,
               variant: usageAccessGranted ? AppButtonVariant.primary : AppButtonVariant.secondary,
               onPressed: screenTime.openOverlaySettings,
             ),

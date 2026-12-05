@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/icons/app_icon.dart';
 import '../../../core/navigation/app_tab.dart';
 import '../../../data/models/schedule.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/navigation_controller.dart';
 import '../../../state/screen_time_controller.dart';
 import '../../widgets/app_card.dart';
@@ -37,12 +38,16 @@ class ScheduleStrip extends StatelessWidget {
                   ),
           ),
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
               onPressed: () => context.read<NavigationController>().go(AppTab.schedules),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [Text('Schedules'), SizedBox(width: 4), SvgIcon(AppIcon.arrow, size: 16)],
+                children: [
+                  Text(context.l10n.tabSchedules),
+                  const SizedBox(width: 4),
+                  const SvgIcon(AppIcon.arrow, size: 16),
+                ],
               ),
             ),
           ),

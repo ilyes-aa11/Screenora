@@ -4,6 +4,7 @@ import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/tracked_app.dart';
+import '../../../l10n/l10n.dart';
 import '../../widgets/app_badge.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_button.dart';
@@ -46,7 +47,8 @@ class AppLimitsView extends StatefulWidget {
 }
 
 class _AppLimitsViewState extends State<AppLimitsView> {
-  static const _allCategories = 'All apps';
+  /// Stands for "no category filter"; never a real category name.
+  static const _allCategories = '';
 
   final _search = TextEditingController();
   String _category = _allCategories;
@@ -84,14 +86,20 @@ class _AppLimitsViewState extends State<AppLimitsView> {
     setState(() => _category = _allCategories);
   }
 
-  /// Case- and accent-insensitive match on name or category, word by word.
+  /// Case-insensitive match on name or category (stored or translated),
+  /// word by word. Works for any script, so Arabic names can be searched too.
   List<TrackedApp> _visibleApps() {
-    String clean(String value) => value.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
+    final l = context.l10n;
+    final nonWord = RegExp(r'[^\p{L}\p{N}]', unicode: true);
+    String clean(String value) => value.toLowerCase().replaceAll(nonWord, '');
     final terms = _search.text.trim().split(RegExp(r'\s+')).map(clean).where((t) => t.isNotEmpty);
     return widget.apps.where((app) {
       final inCategory = _category == _allCategories || app.category == _category;
       final matches = terms.every(
-        (term) => clean(app.name).contains(term) || clean(app.category).contains(term),
+        (term) =>
+            clean(app.name).contains(term) ||
+            clean(app.category).contains(term) ||
+            clean(l.category(app.category)).contains(term),
       );
       return inCategory && matches;
     }).toList();
@@ -100,6 +108,7 @@ class _AppLimitsViewState extends State<AppLimitsView> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l = context.l10n;
     final categories = [_allCategories, ...{for (final app in widget.apps) app.category}];
     final visible = _visibleApps();
     final limited = visible.where((app) => app.hasLimit).toList();
@@ -121,7 +130,7 @@ class _AppLimitsViewState extends State<AppLimitsView> {
                 controller: _search,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Find an app…',
+                  hintText: l.appLimitsSearchHint,
                   prefixIcon: Padding(
                     padding: const EdgeInsets.all(12),
                     child: SvgIcon(AppIcon.search, size: 18, color: colors.muted),
@@ -138,7 +147,7 @@ class _AppLimitsViewState extends State<AppLimitsView> {
                   itemBuilder: (context, index) {
                     final category = categories[index];
                     return ChoiceChip(
-                      label: Text(category),
+                      label: Text(category == _allCategories ? l.categoryAll : l.category(category)),
                       selected: _category == category,
                       showCheckmark: false,
                       onSelected: (_) => setState(() => _category = category),
@@ -158,24 +167,24 @@ class _AppLimitsViewState extends State<AppLimitsView> {
               if (visible.isEmpty)
                 EmptyState(
                   icon: AppIcon.search,
-                  title: 'No apps found',
-                  message: 'Try another name or category.',
+                  title: l.appLimitsNoneFound,
+                  message: l.appLimitsTryAnother,
                   action: AppButton(
-                    label: 'Clear filters',
+                    label: l.appLimitsClearFilters,
                     variant: AppButtonVariant.secondary,
                     onPressed: _clearFilters,
                   ),
                 )
               else ...[
                 _AppGroup(
-                  title: 'Active limits',
+                  title: l.appLimitsActive,
                   icon: AppIcon.target,
                   apps: limited,
                   focusBlockedApps: widget.focusBlockedApps,
                   onEdit: _editable ? _openEditor : null,
                 ),
                 _AppGroup(
-                  title: 'Apps without limits',
+                  title: l.appLimitsWithout,
                   icon: AppIcon.apps,
                   apps: unlimited,
                   focusBlockedApps: widget.focusBlockedApps,
@@ -183,10 +192,7 @@ class _AppLimitsViewState extends State<AppLimitsView> {
                 ),
               ],
               const SizedBox(height: 8),
-              const Footnote(
-                'When an app’s limit or your daily limit is used up, Screenora covers the app '
-                'until tomorrow. This needs usage access and “Display over other apps”.',
-              ),
+              Footnote(l.appLimitsFootnote),
             ],
           ),
         ),
@@ -219,9 +225,9 @@ class _AppGroup extends StatelessWidget {
         children: [
           SectionHeader(title: title, icon: icon, count: apps.length),
           if (apps.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: Footnote('No apps in this section.'),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Footnote(context.l10n.appLimitsEmptySection),
             ),
           for (var i = 0; i < apps.length; i++) ...[
             if (i > 0) const CardDivider(),
@@ -244,10 +250,10 @@ class _AppLimitRow extends StatelessWidget {
   final bool blockedByFocus;
   final VoidCallback? onEdit;
 
-  String get _limitLabel {
-    if (app.isBlocked) return 'Blocked';
+  String _limitLabel(AppLocalizations l) {
+    if (app.isBlocked) return l.commonBlocked;
     if (app.hasLimit) return Formatters.duration(app.limit!);
-    return onEdit == null ? 'No limit' : 'Set limit';
+    return onEdit == null ? l.appLimitsNoLimit : l.appLimitsSetLimit;
   }
 
   @override
@@ -255,6 +261,7 @@ class _AppLimitRow extends StatelessWidget {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
     final labelColor = app.isBlocked ? colors.alert : colors.ink;
+    final l = context.l10n;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -271,7 +278,7 @@ class _AppLimitRow extends StatelessWidget {
                     Text(app.name, style: textTheme.titleSmall),
                     if (blockedByFocus)
                       Text(
-                        'Blocked during focus',
+                        l.appLimitsBlockedByFocus,
                         style: TextStyle(
                           color: colors.accent,
                           fontSize: 11.5,
@@ -279,7 +286,10 @@ class _AppLimitRow extends StatelessWidget {
                         ),
                       ),
                     Text(
-                      '${app.category} · ${Formatters.duration(app.minutesUsed)} used',
+                      l.appLimitsUsed(
+                        l.category(app.category),
+                        Formatters.duration(app.minutesUsed),
+                      ),
                       style: textTheme.bodySmall,
                     ),
                   ],
@@ -287,7 +297,7 @@ class _AppLimitRow extends StatelessWidget {
               ),
               if (onEdit == null)
                 Text(
-                  _limitLabel,
+                  _limitLabel(l),
                   style: TextStyle(fontWeight: FontWeight.w800, color: labelColor),
                 )
               else
@@ -303,7 +313,7 @@ class _AppLimitRow extends StatelessWidget {
                     size: 16,
                     color: labelColor,
                   ),
-                  label: Text(_limitLabel),
+                  label: Text(_limitLabel(l)),
                 ),
             ],
           ),

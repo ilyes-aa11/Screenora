@@ -5,6 +5,7 @@ import '../data/local/demo_data.dart';
 import '../data/models/child_profile.dart';
 import '../data/models/schedule.dart';
 import '../data/models/tracked_app.dart';
+import '../l10n/l10n.dart';
 import 'family_controller.dart';
 import 'focus_timer_controller.dart';
 import 'screen_time_controller.dart';
@@ -55,8 +56,9 @@ class ActiveProfile {
   Schedule? get featuredSchedule => schedules.isEmpty ? null : schedules.first;
 
   String get accountLabel {
-    if (isChild) return 'Child account';
-    return familyEnabled ? 'Family account' : 'Personal account';
+    final l = L10n.current;
+    if (isChild) return l.accountChild;
+    return familyEnabled ? l.accountFamily : l.accountPersonal;
   }
 
   static ActiveProfile watch(BuildContext context) {

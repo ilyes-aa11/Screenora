@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/toast.dart';
 import '../../data/models/app_notification.dart';
+import '../../l10n/l10n.dart';
 import '../../state/active_profile.dart';
 import '../../state/focus_timer_controller.dart';
 import '../../state/navigation_controller.dart';
@@ -84,22 +85,25 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   void _onFocusCompleted() {
     final minutes = context.read<ScreenTimeController>().focusSettings.minutes;
+    final l = L10n.current;
     context.read<NotificationController>().push(
           AppNotification(
             id: 'focus-${DateTime.now().millisecondsSinceEpoch}',
             kind: NotificationKind.focus,
-            title: 'Focus session complete',
-            detail: 'You made time for ${Formatters.duration(minutes)} of focus.',
-            timeLabel: 'Just now',
+            title: l.focusCompleteTitle,
+            detail: l.focusCompleteDetail(Formatters.duration(minutes)),
+            timeLabel: l.notificationTimeJustNow,
             target: AppTab.overview,
           ),
         );
-    Toast.show('Focus session complete. Take a moment to stretch.');
+    Toast.show(l.focusCompleteToast);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    // Rebuilds the tab labels when the language changes.
+    context.l10n;
     final profile = ActiveProfile.watch(context);
     final navigation = context.watch<NavigationController>();
     _syncBlocking(profile);

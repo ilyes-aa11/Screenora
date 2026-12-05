@@ -39,6 +39,7 @@ class LocalStore {
 abstract final class StorageKeys {
   static const session = 'session';
   static const themeMode = 'theme_mode';
+  static const language = 'language';
   static const reminders = 'schedule_reminders';
   static const familyOwners = 'family_owners';
   static const children = 'children';

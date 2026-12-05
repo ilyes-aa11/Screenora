@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/toast.dart';
+import '../../l10n/l10n.dart';
 import '../../state/active_profile.dart';
 import '../../state/navigation_controller.dart';
 import '../../state/screen_time_controller.dart';
@@ -16,16 +17,15 @@ class AppLimitsScreen extends StatelessWidget {
     final profile = ActiveProfile.watch(context);
     final navigation = context.watch<NavigationController>();
     final screenTime = context.read<ScreenTimeController>();
+    final l = context.l10n;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
       children: [
         PageIntro(
-          eyebrow: 'Digital boundaries',
-          title: 'App limits',
-          description: profile.isChild
-              ? 'Your parent manages these rules. You can see them here.'
-              : 'Set a daily goal for each app and see how much time you’ve used.',
+          eyebrow: l.appLimitsEyebrow,
+          title: l.tabAppLimits,
+          description: profile.isChild ? l.commonParentManages : l.appLimitsDescription,
         ),
         AppLimitsView(
           // A new edit request (e.g. from a notification) rebuilds the view
@@ -51,7 +51,8 @@ class AppLimitsScreen extends StatelessWidget {
 
 /// Confirmation text after a limit changes.
 String limitSavedMessage(String appName, int? limit) {
-  if (limit == null) return '$appName rule removed.';
-  if (limit == 0) return '$appName blocked in this demo.';
-  return '$appName limit saved.';
+  final l = L10n.current;
+  if (limit == null) return l.limitRuleRemoved(appName);
+  if (limit == 0) return l.limitBlocked(appName);
+  return l.limitSaved(appName);
 }
