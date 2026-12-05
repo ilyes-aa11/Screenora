@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/local/demo_data.dart';
 import '../../l10n/l10n.dart';
-import '../../state/session_controller.dart';
+import '../../state/session/session_cubit.dart';
 import '../widgets/app_button.dart';
 import '../widgets/feature_icon.dart';
 import '../widgets/svg_icon.dart';
@@ -37,7 +37,7 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
       setState(() => _error = context.l10n.pairEnterCode);
       return;
     }
-    final paired = await context.read<SessionController>().pairDevice(code);
+    final paired = await context.read<SessionCubit>().pairDevice(code);
     if (!mounted) return;
     if (paired) {
       // The app behind this screen now shows the child's home.

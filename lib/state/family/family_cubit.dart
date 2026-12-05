@@ -1,36 +1,22 @@
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/models/child_profile.dart';
-import '../data/repositories/family_repository.dart';
+import '../../data/models/child_profile.dart';
+import '../../data/repositories/family_repository.dart';
+
+part 'family_state.dart';
 
 /// Child profiles for a parent, or the paired profile on a child device.
-class FamilyController extends ChangeNotifier {
-  FamilyController(this._repository);
+class FamilyCubit extends Cubit<FamilyState> {
+  FamilyCubit(this._repository) : super(const FamilyState());
 
   final FamilyRepository _repository;
 
+  /// The parent whose children are loaded (empty on a child device).
   String _parentEmail = '';
-  List<ChildProfile> _children = const [];
-  Map<String, ChildStatus> _statuses = const {};
-  ChildProfile? _pairedChild;
-
-  List<ChildProfile> get children => _children;
-
-  /// On a child device: the profile this device is linked to.
-  ChildProfile? get pairedChild => _pairedChild;
-
-  ChildStatus statusOf(ChildProfile child) => _statuses[child.code] ?? ChildStatus.disconnected;
-
-  ChildProfile? findChild(String code) {
-    for (final child in _children) {
-      if (child.code == code) return child;
-    }
-    return null;
-  }
 
   Future<void> loadForParent(String parentEmail) async {
     _parentEmail = parentEmail;
-    _pairedChild = null;
     await _reload();
   }
 
@@ -38,11 +24,9 @@ class FamilyController extends ChangeNotifier {
   /// the parent signed this device out).
   Future<bool> loadForChild(String code) async {
     _parentEmail = '';
-    _children = const [];
-    _statuses = const {};
-    _pairedChild = await _repository.findByCode(code);
-    notifyListeners();
-    return _pairedChild != null;
+    final child = await _repository.findByCode(code);
+    emit(FamilyState(pairedChild: child));
+    return child != null;
   }
 
   Future<ChildProfile> addChild(String name) async {
@@ -53,14 +37,17 @@ class FamilyController extends ChangeNotifier {
 
   /// Adds the example profile the first time family mode is turned on.
   Future<void> addSampleChildIfEmpty() async {
-    if (_children.isNotEmpty) return;
+    if (state.children.isNotEmpty) return;
     await _repository.addChild(parentEmail: _parentEmail, name: '', isSample: true);
     await _reload();
   }
 
   Future<void> updateChild(ChildProfile child) async {
-    _children = [for (final c in _children) c.code == child.code ? child : c];
-    notifyListeners();
+    emit(FamilyState(
+      children: [for (final c in state.children) c.code == child.code ? child : c],
+      statuses: state.statuses,
+      pairedChild: state.pairedChild,
+    ));
     await _repository.updateChild(child);
   }
 
@@ -81,8 +68,6 @@ class FamilyController extends ChangeNotifier {
     final statuses = <String, ChildStatus>{
       for (final child in children) child.code: await _repository.fetchStatus(child),
     };
-    _children = children;
-    _statuses = statuses;
-    notifyListeners();
+    emit(FamilyState(children: children, statuses: statuses));
   }
 }

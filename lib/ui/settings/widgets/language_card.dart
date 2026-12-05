@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/l10n.dart';
-import '../../../state/settings_controller.dart';
+import '../../../state/settings/settings_cubit.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feature_icon.dart';
@@ -18,7 +18,8 @@ class LanguageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final l = context.l10n;
-    final settings = context.watch<SettingsController>();
+    final settings = context.read<SettingsCubit>();
+    final selected = context.select<SettingsCubit, AppLanguage>((cubit) => cubit.state.language);
 
     // What "Phone language" resolves to right now (English if the phone's
     // language isn't supported).
@@ -55,7 +56,7 @@ class LanguageCard extends StatelessWidget {
               subtitle: language == AppLanguage.system
                   ? l.languageSystemDetail(l.languageName(deviceLanguage))
                   : null,
-              selected: settings.language == language,
+              selected: selected == language,
               onTap: () => settings.setLanguage(language),
             ),
           ],

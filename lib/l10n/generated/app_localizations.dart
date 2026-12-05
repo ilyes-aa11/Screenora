@@ -1114,35 +1114,11 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get loadErrorRetry;
 
-  /// No description provided for @focusCompleteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Focus session complete'**
-  String get focusCompleteTitle;
-
-  /// No description provided for @focusCompleteDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'You made time for {duration} of focus.'**
-  String focusCompleteDetail(String duration);
-
-  /// No description provided for @focusCompleteToast.
-  ///
-  /// In en, this message translates to:
-  /// **'Focus session complete. Take a moment to stretch.'**
-  String get focusCompleteToast;
-
   /// No description provided for @notificationsTitle.
   ///
   /// In en, this message translates to:
   /// **'Notifications'**
   String get notificationsTitle;
-
-  /// No description provided for @notificationsPaused.
-  ///
-  /// In en, this message translates to:
-  /// **'Paused during focus'**
-  String get notificationsPaused;
 
   /// No description provided for @notificationsUnread.
   ///
@@ -1162,12 +1138,6 @@ abstract class AppLocalizations {
   /// **'Mark all read'**
   String get notificationsMarkAllRead;
 
-  /// No description provided for @notificationsPausedEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Updates will return when you pause or finish your focus session.'**
-  String get notificationsPausedEmpty;
-
   /// No description provided for @notificationsEmpty.
   ///
   /// In en, this message translates to:
@@ -1185,12 +1155,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get notificationTimeToday;
-
-  /// No description provided for @notificationTimeJustNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Just now'**
-  String get notificationTimeJustNow;
 
   /// No description provided for @notificationLimitTitle.
   ///
@@ -1245,102 +1209,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep track of your screen time and make more room for what matters.'**
   String get overviewDescription;
-
-  /// No description provided for @focusEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'FOCUS SESSION'**
-  String get focusEyebrow;
-
-  /// No description provided for @focusTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'One thing at a time.'**
-  String get focusTitle;
-
-  /// No description provided for @focusBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Set a timer and give one thing\nyour full attention.'**
-  String get focusBody;
-
-  /// No description provided for @focusAlertsHidden.
-  ///
-  /// In en, this message translates to:
-  /// **'Screenora alerts hidden'**
-  String get focusAlertsHidden;
-
-  /// No description provided for @focusAppsBlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} apps marked blocked'**
-  String focusAppsBlocked(int count);
-
-  /// No description provided for @focusReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset focus timer'**
-  String get focusReset;
-
-  /// No description provided for @focusPause.
-  ///
-  /// In en, this message translates to:
-  /// **'Pause session'**
-  String get focusPause;
-
-  /// No description provided for @focusResume.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume session'**
-  String get focusResume;
-
-  /// No description provided for @focusStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start focus'**
-  String get focusStart;
-
-  /// No description provided for @focusCustomize.
-  ///
-  /// In en, this message translates to:
-  /// **'Customize'**
-  String get focusCustomize;
-
-  /// No description provided for @focusSettingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Focus settings'**
-  String get focusSettingsTitle;
-
-  /// No description provided for @focusTimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Focus timer'**
-  String get focusTimer;
-
-  /// No description provided for @focusHideNotifications.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide Screenora notifications'**
-  String get focusHideNotifications;
-
-  /// No description provided for @focusAppsToBlock.
-  ///
-  /// In en, this message translates to:
-  /// **'Apps to block during focus'**
-  String get focusAppsToBlock;
-
-  /// No description provided for @focusDemoNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo only. Other apps and device notifications aren’t affected.'**
-  String get focusDemoNote;
-
-  /// No description provided for @focusSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save focus settings'**
-  String get focusSave;
 
   /// No description provided for @permissionsFinishSetup.
   ///
@@ -1581,12 +1449,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set limit'**
   String get appLimitsSetLimit;
-
-  /// No description provided for @appLimitsBlockedByFocus.
-  ///
-  /// In en, this message translates to:
-  /// **'Blocked during focus'**
-  String get appLimitsBlockedByFocus;
 
   /// No description provided for @appLimitsUsed.
   ///

@@ -1,44 +1,28 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/models/focus_settings.dart';
-import '../data/models/schedule.dart';
-import '../data/models/tracked_app.dart';
-import '../data/models/weekly_activity.dart';
-import '../data/repositories/screen_time_repository.dart';
+import '../../data/models/schedule.dart';
+import '../../data/models/tracked_app.dart';
+import '../../data/models/weekly_activity.dart';
+import '../../data/repositories/screen_time_repository.dart';
 
-/// Usage numbers and the personal rules (limits, goal, schedules, focus).
+part 'screen_time_state.dart';
+
+/// Usage numbers and the personal rules (limits, goal, schedules).
 ///
-/// Changes are applied to the UI first, then saved through the repository.
-class ScreenTimeController extends ChangeNotifier {
-  ScreenTimeController(this._repository);
+/// Changes are shown at once, then saved through the repository.
+class ScreenTimeCubit extends Cubit<ScreenTimeState> {
+  ScreenTimeCubit(this._repository) : super(const ScreenTimeState());
 
   final ScreenTimeRepository _repository;
 
+  /// Whose data is loaded (email or pairing code).
   String _userId = '';
-  List<TrackedApp> _apps = const [];
-  int _dailyGoal = 0;
-  List<Schedule> _schedules = const [];
-  FocusSettings _focusSettings = const FocusSettings();
-  WeeklyActivity? _weeklyActivity;
-
-  bool _usageAccessGranted = true;
-  bool _overlayAccessGranted = true;
   bool _refreshing = false;
 
   /// The rules last sent to the device, so unchanged rules aren't resent.
   String? _syncedRules;
-
-  List<TrackedApp> get apps => _apps;
-
-  /// False when Android hasn't given Screenora usage access, so minutes show as 0.
-  bool get usageAccessGranted => _usageAccessGranted;
-
-  /// False when Screenora may not draw over other apps, so limits can't block anything.
-  bool get overlayAccessGranted => _overlayAccessGranted;
-  int get dailyGoal => _dailyGoal;
-  List<Schedule> get schedules => _schedules;
-  FocusSettings get focusSettings => _focusSettings;
-  WeeklyActivity? get weeklyActivity => _weeklyActivity;
 
   Future<void> load(String userId) async {
     _userId = userId;
@@ -46,20 +30,19 @@ class ScreenTimeController extends ChangeNotifier {
       _repository.fetchApps(userId),
       _repository.fetchDailyGoal(userId),
       _repository.fetchSchedules(userId),
-      _repository.fetchFocusSettings(userId),
       _repository.fetchWeeklyActivity(userId),
       _repository.hasUsageAccess(),
       _repository.hasOverlayAccess(),
     ]);
-    _apps = results[0] as List<TrackedApp>;
-    _dailyGoal = results[1] as int;
-    _schedules = results[2] as List<Schedule>;
-    _focusSettings = results[3] as FocusSettings;
-    _weeklyActivity = results[4] as WeeklyActivity;
-    _usageAccessGranted = results[5] as bool;
-    _overlayAccessGranted = results[6] as bool;
     _syncedRules = null; // a new user: always send their rules
-    notifyListeners();
+    emit(ScreenTimeState(
+      apps: results[0] as List<TrackedApp>,
+      dailyGoal: results[1] as int,
+      schedules: results[2] as List<Schedule>,
+      weeklyActivity: results[3] as WeeklyActivity,
+      usageAccessGranted: results[4] as bool,
+      overlayAccessGranted: results[5] as bool,
+    ));
   }
 
   /// Re-reads installed apps and today's usage, e.g. when the app is resumed.
@@ -73,10 +56,12 @@ class ScreenTimeController extends ChangeNotifier {
         _repository.hasUsageAccess(),
         _repository.hasOverlayAccess(),
       ]);
-      _apps = results[0] as List<TrackedApp>;
-      _usageAccessGranted = results[1] as bool;
-      _overlayAccessGranted = results[2] as bool;
-      notifyListeners();
+      if (isClosed) return;
+      emit(state.copyWith(
+        apps: results[0] as List<TrackedApp>,
+        usageAccessGranted: results[1] as bool,
+        overlayAccessGranted: results[2] as bool,
+      ));
     } catch (error) {
       debugPrint('Usage refresh failed: $error');
     } finally {
@@ -90,9 +75,9 @@ class ScreenTimeController extends ChangeNotifier {
 
   /// Sends the rules that apply right now to the device's blocker.
   ///
-  /// [apps] should be the effective list (a child's parent-set limits, or
-  /// focus-blocked apps shown as blocked), and [dailyGoal] the daily screen
-  /// limit. Does nothing if the rules haven't changed since the last call.
+  /// [apps] should be the effective list (for a child, the parent-set limits),
+  /// and [dailyGoal] the daily screen limit. Does nothing if the rules haven't
+  /// changed since the last call.
   Future<void> syncBlocking(List<TrackedApp> apps, int dailyGoal) async {
     final limits = {
       for (final app in apps)
@@ -117,35 +102,27 @@ class ScreenTimeController extends ChangeNotifier {
   }
 
   Future<void> setDailyGoal(int minutes) async {
-    _dailyGoal = minutes;
-    notifyListeners();
+    emit(state.copyWith(dailyGoal: minutes));
     await _repository.saveDailyGoal(_userId, minutes);
   }
 
   /// `null` removes the rule, `0` blocks the app.
   Future<void> setAppLimit(TrackedApp target, int? limit) async {
-    _apps = [
-      for (final app in _apps) app.appId == target.appId ? app.withLimit(limit) : app,
-    ];
-    notifyListeners();
+    emit(state.copyWith(apps: [
+      for (final app in state.apps) app.appId == target.appId ? app.withLimit(limit) : app,
+    ]));
     await _repository.saveAppLimit(_userId, target.appId, limit);
   }
 
   Future<void> saveSchedules(List<Schedule> schedules) async {
-    _schedules = List.unmodifiable(schedules);
-    notifyListeners();
-    await _repository.saveSchedules(_userId, _schedules);
+    final next = List<Schedule>.unmodifiable(schedules);
+    emit(state.copyWith(schedules: next));
+    await _repository.saveSchedules(_userId, next);
   }
 
   Future<void> toggleSchedule(String scheduleId) {
     return saveSchedules([
-      for (final s in _schedules) s.id == scheduleId ? s.copyWith(enabled: !s.enabled) : s,
+      for (final s in state.schedules) s.id == scheduleId ? s.copyWith(enabled: !s.enabled) : s,
     ]);
-  }
-
-  Future<void> saveFocusSettings(FocusSettings settings) async {
-    _focusSettings = settings;
-    notifyListeners();
-    await _repository.saveFocusSettings(_userId, settings);
   }
 }

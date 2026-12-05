@@ -1,4 +1,3 @@
-import '../models/focus_settings.dart';
 import '../models/schedule.dart';
 import '../models/tracked_app.dart';
 import '../models/weekly_activity.dart';
@@ -40,10 +39,6 @@ abstract interface class ScreenTimeRepository {
   Future<List<Schedule>> fetchSchedules(String userId);
 
   Future<void> saveSchedules(String userId, List<Schedule> schedules);
-
-  Future<FocusSettings> fetchFocusSettings(String userId);
-
-  Future<void> saveFocusSettings(String userId, FocusSettings settings);
 
   Future<WeeklyActivity> fetchWeeklyActivity(String userId);
 

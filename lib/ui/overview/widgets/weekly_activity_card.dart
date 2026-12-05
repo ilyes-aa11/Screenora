@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
@@ -7,7 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/weekly_activity.dart';
 import '../../../l10n/l10n.dart';
-import '../../../state/screen_time_controller.dart';
+import '../../../state/screen_time/screen_time_cubit.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/feature_icon.dart';
 import '../../widgets/svg_icon.dart';
@@ -37,8 +37,8 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
-    final activity = context.select<ScreenTimeController, WeeklyActivity?>(
-      (s) => s.weeklyActivity,
+    final activity = context.select<ScreenTimeCubit, WeeklyActivity?>(
+      (cubit) => cubit.state.weeklyActivity,
     );
     if (activity == null) return const SizedBox.shrink();
     final l = context.l10n;

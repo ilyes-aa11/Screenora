@@ -1,6 +1,5 @@
 {
   "@@locale": "fr",
-
   "languageSectionTitle": "Langue",
   "languageSectionSubtitle": "Choisissez la langue utilisée par Screenora.",
   "languageSystem": "Langue du téléphone",
@@ -8,7 +7,6 @@
   "languageEnglish": "English",
   "languageArabic": "العربية",
   "languageFrench": "Français",
-
   "weekdayMonday": "Lundi",
   "weekdayTuesday": "Mardi",
   "weekdayWednesday": "Mercredi",
@@ -43,7 +41,6 @@
   "monthNov": "nov.",
   "monthDec": "déc.",
   "longDate": "{weekday} {day} {month}",
-
   "durationMinutes": "{minutes} min",
   "durationHours": "{hours} h",
   "durationHoursMinutes": "{hours} h {minutes}",
@@ -55,30 +52,24 @@
   "timeAm": "AM",
   "timePm": "PM",
   "use24HourClock": "true",
-
   "greetingMorning": "Bonjour",
   "greetingAfternoon": "Bon après-midi",
   "greetingEvening": "Bonsoir",
-
   "tabOverview": "Aperçu",
   "tabAppLimits": "Limites",
   "tabSchedules": "Plannings",
   "tabChildren": "Enfants",
   "tabSettings": "Réglages",
-
   "childStatusActive": "Connecté · actif",
   "childStatusIdle": "Connecté · hors ligne",
   "childStatusDisconnected": "Non connecté",
-
   "daysNone": "Aucun jour sélectionné",
   "daysEveryDay": "Tous les jours",
   "daysWeekdays": "Lun – Ven",
   "daysWeekend": "Sam – Dim",
-
   "accountChild": "Compte enfant",
   "accountFamily": "Compte famille",
   "accountPersonal": "Compte personnel",
-
   "categoryAll": "Toutes les apps",
   "categoryGames": "Jeux",
   "categoryMusic": "Musique",
@@ -95,7 +86,6 @@
   "categoryLifestyle": "Style de vie",
   "categoryUtilities": "Utilitaires",
   "categoryOther": "Autre",
-
   "commonCancel": "Annuler",
   "commonSignOut": "Se déconnecter",
   "commonDelete": "Supprimer",
@@ -107,7 +97,6 @@
   "commonBlocked": "Bloquée",
   "commonLimitReached": "Limite atteinte",
   "commonParentManages": "Ces règles sont gérées par ton parent. Tu peux les consulter ici.",
-
   "authEyebrow": "COMPTE PERSONNEL",
   "authCreateTitle": "Créez votre compte",
   "authWelcomeBack": "Bon retour",
@@ -143,7 +132,6 @@
   "authBannerEyebrow": "UN ESPACE DE BIEN-ÊTRE NUMÉRIQUE",
   "authBannerTitle": "Plus de vie.\nMoins d’écran.",
   "authBannerBody": "Apportez un peu plus d’équilibre à vos journées, une habitude à la fois.",
-
   "pairEnterCode": "Saisis le code d’association donné par ton parent.",
   "pairScanNotFound": "Ce code n’est pas disponible ici. Demande à ton parent son code d’association.",
   "pairCodeNotFound": "Ce code est introuvable. Vérifie-le avec ton parent.",
@@ -156,7 +144,6 @@
   "pairDemoHint": "Essaie {code} pour découvrir un compte enfant. Tant qu’aucun serveur n’est connecté, l’association familiale ne fonctionne que sur cet appareil.",
   "pairStopCamera": "Arrêter la caméra",
   "pairOpenCamera": "Ouvrir la caméra",
-
   "accountPasswordChanged": "Changement de mot de passe de démo terminé. Aucun mot de passe n’a été enregistré.",
   "accountDeleteTitle": "Supprimer le compte ?",
   "accountDeleteMessage": "Supprimer ce profil de démo et ses profils enfants de cet appareil ?",
@@ -179,61 +166,31 @@
   "accountParentManages": "Ton parent gère ton profil et tes réglages de temps d’écran.",
   "accountActions": "Actions du compte",
   "accountUnlinkDevice": "Dissocier cet appareil",
-
   "loadErrorTitle": "Une erreur s’est produite",
   "loadErrorMessage": "Vos données n’ont pas pu être chargées. Vérifiez votre connexion et réessayez.",
   "loadErrorRetry": "Réessayer",
-
-  "focusCompleteTitle": "Session de concentration terminée",
-  "focusCompleteDetail": "Vous vous êtes accordé {duration} de concentration.",
-  "focusCompleteToast": "Session de concentration terminée. Prenez un moment pour vous étirer.",
-
   "notificationsTitle": "Notifications",
-  "notificationsPaused": "En pause pendant la concentration",
   "notificationsUnread": "{count} non lues",
   "notificationsCaughtUp": "Vous êtes à jour",
   "notificationsMarkAllRead": "Tout marquer comme lu",
-  "notificationsPausedEmpty": "Les notifications reviendront quand vous mettrez en pause ou terminerez votre session.",
   "notificationsEmpty": "Aucune notification à afficher.",
   "notificationTimeUpcoming": "À venir",
   "notificationTimeToday": "Aujourd’hui",
-  "notificationTimeJustNow": "À l’instant",
   "notificationLimitTitle": "{app} a atteint sa limite",
   "notificationLimitDetail": "Vous l’avez utilisée {duration} aujourd’hui.",
   "notificationWeeklyTitle": "Votre activité de la semaine est prête",
   "notificationWeeklyDetail": "Découvrez comment votre temps d’écran a évolué cette semaine.",
-
   "profileSheetPreferences": "Préférences",
-
   "overviewHello": "Salut, {name}",
   "overviewGreeting": "{greeting}, {name}",
   "overviewTitle": "Un peu plus d’équilibre.",
   "overviewDescription": "Suivez votre temps d’écran et faites plus de place à ce qui compte.",
-
-  "focusEyebrow": "SESSION DE CONCENTRATION",
-  "focusTitle": "Une chose à la fois.",
-  "focusBody": "Lancez un minuteur et accordez à une seule chose\ntoute votre attention.",
-  "focusAlertsHidden": "Alertes Screenora masquées",
-  "focusAppsBlocked": "{count} apps marquées bloquées",
-  "focusReset": "Réinitialiser le minuteur",
-  "focusPause": "Mettre en pause",
-  "focusResume": "Reprendre",
-  "focusStart": "Démarrer",
-  "focusCustomize": "Personnaliser",
-  "focusSettingsTitle": "Réglages de concentration",
-  "focusTimer": "Minuteur",
-  "focusHideNotifications": "Masquer les notifications Screenora",
-  "focusAppsToBlock": "Apps à bloquer pendant la concentration",
-  "focusDemoNote": "Démo uniquement. Les autres apps et les notifications de l’appareil ne sont pas affectées.",
-  "focusSave": "Enregistrer les réglages",
-
   "permissionsFinishSetup": "Terminez la configuration de Screenora",
   "permissionsAllowAccess": "Autoriser l’accès",
   "permissionsUsageBody": "L’accès aux données d’utilisation permet à Screenora de mesurer le temps passé dans chaque app. D’ici là, chaque app affiche 0 minute et aucune limite ne peut être atteinte.",
   "permissionsAllowUsage": "Autoriser l’accès à l’utilisation",
   "permissionsOverlayBody": "« Afficher par-dessus les autres apps » permet à Screenora de masquer une app une fois sa limite, ou votre limite quotidienne, atteinte.",
   "permissionsAllowOverlay": "Autoriser l’affichage par-dessus",
-
   "screenTimeTitle": "Temps d’écran",
   "screenTimeWithinGoal": "Objectif respecté",
   "screenTimeOverGoal": "Objectif dépassé",
@@ -246,16 +203,13 @@
   "screenTimeMoreThanYesterday": "{percent} % de plus qu’hier",
   "screenTimeOver": " de trop",
   "screenTimeLeft": " restant",
-
   "topAppsTitle": "Les plus utilisées",
   "topAppsAll": "Toutes",
-
   "weeklyTitle": "Activité de la semaine",
   "weeklyAverage": "Moyenne quotidienne",
   "weeklyNoActivity": "Aucune activité",
   "weeklyThisWeek": "Cette semaine",
   "weeklyLastWeek": "Semaine dernière",
-
   "appLimitsEyebrow": "Limites numériques",
   "appLimitsDescription": "Fixez un objectif quotidien pour chaque app et voyez le temps déjà utilisé.",
   "limitRuleRemoved": "Règle de {app} supprimée.",
@@ -271,15 +225,12 @@
   "appLimitsEmptySection": "Aucune app dans cette section.",
   "appLimitsNoLimit": "Aucune limite",
   "appLimitsSetLimit": "Définir",
-  "appLimitsBlockedByFocus": "Bloquée pendant la concentration",
   "appLimitsUsed": "{category} · {duration} utilisées",
-
   "dailyGoalTitle": "Objectif quotidien de temps d’écran",
   "dailyGoalAcrossApps": "Toutes apps confondues",
   "dailyGoalSetByParent": "Fixé par ton parent",
   "dailyGoalUnlimited": "Temps d’écran illimité · Les règles par app s’appliquent toujours",
   "dailyGoalSave": "Enregistrer",
-
   "limitEditorTitle": "Limite de {app}",
   "limitEditorUsedToday": "{category} · {duration} utilisées aujourd’hui",
   "limitEditorAllowance": "Temps autorisé par jour",
@@ -288,7 +239,6 @@
   "limitEditorBlock": "Bloquer l’app",
   "limitEditorUnblock": "Débloquer l’app",
   "limitEditorRemove": "Supprimer la limite",
-
   "schedulesEyebrow": "Temps de pause",
   "schedulesDescription": "Planifiez du temps loin de l’écran au rythme de votre journée.",
   "schedulesYours": "Vos plannings",
@@ -308,7 +258,6 @@
   "schedulePaused": "En pause",
   "weekdayScheduled": "{day}, planifié",
   "weekdayNotScheduled": "{day}, non planifié",
-
   "childSignOutTitle": "Déconnecter {name} ?",
   "childSignOutMessage": "Son appareil sera dissocié et un nouveau code d’association sera créé.",
   "childSignOut": "Déconnecter l’enfant",
@@ -320,7 +269,6 @@
   "childDeviceAlerts": "Alertes de l’appareil",
   "childDeviceAlertsDetail": "M’alerter si l’appareil de {name} perd la connexion.",
   "childSchedules": "Plannings de {name}",
-
   "childrenEyebrow": "Espace famille",
   "childrenDescription": "Définissez des règles de temps d’écran pour chaque enfant et associez son appareil.",
   "childrenYours": "Vos enfants",
@@ -330,21 +278,17 @@
   "childrenFootnote": "Tant qu’aucun serveur n’est connecté, les règles familiales restent sur ce téléphone. Elles ne se synchronisent pas avec d’autres appareils et ne bloquent pas d’apps.",
   "childrenDailyGoal": "Objectif : {duration} par jour",
   "childrenAppRules": "{goal} · {count} règles d’app",
-
   "addChildTitle": "Ajouter un enfant",
   "addChildName": "Prénom de l’enfant",
   "addChildNameHint": "ex. Léo",
   "addChildCreate": "Créer le profil",
-
   "pairingCodeCopied": "Code copié.",
   "pairingLinkTitle": "Associer l’appareil de {name}",
   "pairingInstructions": "Sur le téléphone de l’enfant, ouvrez Screenora, appuyez sur « Associer l’appareil d’un enfant », puis scannez ce code QR ou saisissez le code d’association.",
   "pairingQrLabel": "Code QR d’association pour {name}",
-
   "usageOver": "{duration} de trop",
   "usageLeft": "{duration} restant",
   "usageSemantics": "{used} utilisées sur {limit}",
-
   "settingsEyebrow": "Votre espace",
   "settingsTitle": "Préférences",
   "settingsDescription": "Personnalisez Screenora, de ses couleurs à vos rappels.",
@@ -357,7 +301,6 @@
   "settingsRemindersDetail": "Afficher les plannings à venir dans le panneau de notifications.",
   "settingsFamily": "Ajouter des enfants à votre compte",
   "settingsFamilyDetail": "Activez l’onglet Enfants pour gérer les profils, les limites et les plannings.",
-
   "appearanceTitle": "Apparence",
   "appearanceSubtitle": "Choisissez l’apparence de Screenora sur cet appareil.",
   "appearanceLightTheme": "Thème clair",

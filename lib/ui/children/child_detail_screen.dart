@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/icons/app_icon.dart';
 import '../../core/utils/toast.dart';
 import '../../data/models/child_profile.dart';
 import '../../l10n/l10n.dart';
-import '../../state/family_controller.dart';
-import '../../state/screen_time_controller.dart';
+import '../../state/family/family_cubit.dart';
+import '../../state/screen_time/screen_time_cubit.dart';
 import '../app_limits/app_limits_screen.dart';
 import '../app_limits/widgets/app_limits_view.dart';
 import '../schedules/widgets/schedules_section.dart';
@@ -39,7 +39,7 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
       confirmLabel: l.childSignOut,
     );
     if (!confirmed || !mounted) return;
-    final updated = await context.read<FamilyController>().signChildOut(child.code);
+    final updated = await context.read<FamilyCubit>().signChildOut(child.code);
     if (mounted) setState(() => _code = updated.code);
   }
 
@@ -52,15 +52,15 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
       confirmLabel: l.childRemove,
     );
     if (!confirmed || !mounted) return;
-    final family = context.read<FamilyController>();
+    final family = context.read<FamilyCubit>();
     Navigator.of(context).pop();
     await family.removeChild(child.code);
   }
 
   @override
   Widget build(BuildContext context) {
-    final family = context.watch<FamilyController>();
-    final child = family.findChild(_code);
+    final family = context.read<FamilyCubit>();
+    final child = context.watch<FamilyCubit>().state.findChild(_code);
     final l = context.l10n;
 
     if (child == null) {
@@ -70,7 +70,7 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
       );
     }
 
-    final usage = context.watch<ScreenTimeController>().apps;
+    final usage = context.watch<ScreenTimeCubit>().state.apps;
     final childApps = [for (final app in usage) app.withLimit(child.limits[app.name])];
     final total = usage.fold<int>(0, (sum, app) => sum + app.minutesUsed);
 

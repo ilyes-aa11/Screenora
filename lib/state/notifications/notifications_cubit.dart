@@ -1,46 +1,40 @@
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/local/demo_data.dart';
-import '../data/models/app_notification.dart';
-import '../data/models/schedule.dart';
-import '../data/models/session.dart';
-import '../data/models/tracked_app.dart';
-import '../data/repositories/notification_repository.dart';
+import '../../data/local/demo_data.dart';
+import '../../data/models/app_notification.dart';
+import '../../data/models/schedule.dart';
+import '../../data/models/session.dart';
+import '../../data/models/tracked_app.dart';
+import '../../data/repositories/notification_repository.dart';
+
+part 'notifications_state.dart';
 
 /// The notifications panel: loading, read state and deleting.
-class NotificationController extends ChangeNotifier {
-  NotificationController(this._repository);
+class NotificationsCubit extends Cubit<NotificationsState> {
+  NotificationsCubit(this._repository) : super(const NotificationsState());
 
   final NotificationRepository _repository;
 
+  /// Whose read / deleted notifications are being saved.
   Session? _session;
-  List<AppNotification> _items = const [];
 
   Future<void> load(Session session) async {
     _session = session;
-    _items = await _repository.fetchNotifications(session);
-    notifyListeners();
-  }
-
-  /// Adds a notification created on the device (e.g. focus completed).
-  void push(AppNotification notification) {
-    _items = [notification, ..._items];
-    notifyListeners();
+    emit(NotificationsState(items: await _repository.fetchNotifications(session)));
   }
 
   Future<void> markRead(Iterable<String> ids) async {
     final idSet = ids.toSet();
-    _items = [
-      for (final item in _items) idSet.contains(item.id) ? item.copyWith(read: true) : item,
-    ];
-    notifyListeners();
+    emit(NotificationsState(items: [
+      for (final item in state.items) idSet.contains(item.id) ? item.copyWith(read: true) : item,
+    ]));
     final session = _session;
     if (session != null) await _repository.markRead(session, idSet);
   }
 
   Future<void> dismiss(String id) async {
-    _items = _items.where((item) => item.id != id).toList();
-    notifyListeners();
+    emit(NotificationsState(items: state.items.where((item) => item.id != id).toList()));
     final session = _session;
     if (session != null) await _repository.dismiss(session, id);
   }
@@ -49,16 +43,14 @@ class NotificationController extends ChangeNotifier {
   ///
   /// * The wind-down reminder follows the first schedule and the reminders setting.
   /// * The TikTok alert only shows while TikTok is at its limit.
-  /// * Everything is hidden while a focus session mutes notifications.
-  List<AppNotification> visible({
+  static List<AppNotification> visible(
+    NotificationsState state, {
     required bool remindersEnabled,
     required Schedule? windDown,
     required List<TrackedApp> apps,
-    required bool muted,
   }) {
-    if (muted) return const [];
     final result = <AppNotification>[];
-    for (final item in _items) {
+    for (final item in state.items) {
       switch (item.id) {
         case NotificationIds.windDown:
           if (remindersEnabled && windDown != null && windDown.enabled) {

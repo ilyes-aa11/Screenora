@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../l10n/l10n.dart';
-import '../../../state/screen_time_controller.dart';
+import '../../../state/screen_time/screen_time_cubit.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
@@ -27,7 +27,7 @@ class PermissionsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenTime = context.read<ScreenTimeController>();
+    final screenTime = context.read<ScreenTimeCubit>();
     final both = !usageAccessGranted && !overlayAccessGranted;
     final l = context.l10n;
     return AppCard(

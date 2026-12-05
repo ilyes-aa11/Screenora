@@ -14,8 +14,10 @@ dependencies:
     sdk: flutter
   intl: any
 
-  # State management
-  provider: ^6.1.2
+  # State management (cubits)
+  flutter_bloc: ^9.1.1
+  bloc: ^9.0.0
+  equatable: ^3.0.0
 
   # Local persistence (swap for your backend later — see README)
   shared_preferences: ^2.3.2
@@ -32,6 +34,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  bloc_test: ^10.0.0
 
 flutter:
   uses-material-design: true

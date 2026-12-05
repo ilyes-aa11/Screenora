@@ -47,7 +47,6 @@ abstract final class StorageKeys {
   static String apps(String user) => 'apps:$user';
   static String goal(String user) => 'goal:$user';
   static String schedules(String user) => 'schedules:$user';
-  static String focus(String user) => 'focus:$user';
   static String dismissedNotifications(String user) => 'dismissed:$user';
   static String readNotifications(String user) => 'read:$user';
 }

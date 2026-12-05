@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/session.dart';
 import '../../l10n/l10n.dart';
-import '../../state/family_controller.dart';
-import '../../state/focus_timer_controller.dart';
-import '../../state/navigation_controller.dart';
-import '../../state/notification_controller.dart';
-import '../../state/screen_time_controller.dart';
-import '../../state/session_controller.dart';
-import '../../state/settings_controller.dart';
+import '../../state/family/family_cubit.dart';
+import '../../state/navigation/navigation_cubit.dart';
+import '../../state/notifications/notifications_cubit.dart';
+import '../../state/screen_time/screen_time_cubit.dart';
+import '../../state/session/session_cubit.dart';
+import '../../state/settings/settings_cubit.dart';
 import '../widgets/app_button.dart';
 import '../widgets/brand_mark.dart';
 import 'home_shell.dart';
@@ -36,17 +35,15 @@ class _HomeLoaderState extends State<HomeLoader> {
 
   Future<void> _load() async {
     final session = widget.session;
-    final sessionController = context.read<SessionController>();
-    final settings = context.read<SettingsController>();
-    final screenTime = context.read<ScreenTimeController>();
-    final family = context.read<FamilyController>();
-    final notifications = context.read<NotificationController>();
-    final timer = context.read<FocusTimerController>();
-    context.read<NavigationController>().reset();
+    final sessionCubit = context.read<SessionCubit>();
+    final settings = context.read<SettingsCubit>();
+    final screenTime = context.read<ScreenTimeCubit>();
+    final family = context.read<FamilyCubit>();
+    final notifications = context.read<NotificationsCubit>();
+    context.read<NavigationCubit>().reset();
 
     await settings.loadForSession(session);
     await screenTime.load(session.storageKey);
-    timer.setLength(screenTime.focusSettings.minutes);
     await notifications.load(session);
 
     switch (session) {
@@ -55,7 +52,7 @@ class _HomeLoaderState extends State<HomeLoader> {
       case ChildSession(:final code):
         final stillLinked = await family.loadForChild(code);
         // The parent removed this child or signed the device out.
-        if (!stillLinked) await sessionController.signOut();
+        if (!stillLinked) await sessionCubit.signOut();
     }
   }
 

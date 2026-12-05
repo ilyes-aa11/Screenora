@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screenora — Developer Guide</title>
+<style>
+/* ───────────────────────── Tokens (mirrors lib/core/theme/app_colors.dart) ───────────────────────── */
+:root {
+  --canvas: #FAF8F4;
+  --paper: #FFFEFA;
+  --ink: #262238;
+  --muted: #625D72;
+  --line: #E6E1D8;
+  --accent: #5A43BD;
+  --accent-dark: #46309F;
+  --accent-soft: #EEEAFB;
+  --sage: #2E6755;
+  --sage-soft: #E3F1EB;
+  --warm: #944829;
+  --warm-soft: #FBEBDD;
+  --alert: #B62043;
+  --alert-soft: #FBE4E9;
+  --code-bg: #F3F0FA;
+  --shadow: 0 1px 2px rgba(38,34,56,.06), 0 8px 24px rgba(38,34,56,.06);
+  --shadow-lift: 0 2px 4px rgba(38,34,56,.08), 0 16px 40px rgba(38,34,56,.12);
+  --radius: 18px;
+  --sans: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Manrope", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+[data-theme="dark"] {
+  --canvas: #101321;
+  --paper: #191E31;
+  --ink: #F3F1FD;
+  --muted: #B9BDD2;
+  --line: #2B3149;
+  --accent: #B6A7FF;
+  --accent-dark: #D0C4FF;
+  --accent-soft: #2A2750;
+  --sage: #8EE8C9;
+  --sage-soft: #183A33;
+  --warm: #FFD1A1;
+  --warm-soft: #3D2B1F;
+  --alert: #FF97AD;
+  --alert-soft: #42202B;
+  --code-bg: #141829;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  --shadow-lift: 0 2px 4px rgba(0,0,0,.35), 0 16px 40px rgba(0,0,0,.4);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--canvas);
+  transition: background .35s ease, color .35s ease;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); }
+code, kbd, pre { font-family: var(--mono); font-size: .86em; }
+:not(pre) > code {
+  background: var(--code-bg);
+  color: var(--accent-dark);
+  padding: .12em .42em;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+[data-theme="dark"] :not(pre) > code { color: var(--accent-dark); }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.2; letter-spacing: -.01em; }
+h2 { font-size: clamp(1.6rem, 2.4vw, 2.1rem); margin: 0 0 .4rem; }
+h3 { font-size: 1.2rem; margin: 2rem 0 .6rem; }
+h4 { font-size: 1rem; margin: 1.2rem 0 .4rem; }
+p { margin: .6rem 0; }
+.muted { color: var(--muted); }
+.small { font-size: .88rem; }
+
+/* ───────────────────────── Layout ───────────────────────── */
+.progress {
+  position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 50;
+  background: linear-gradient(90deg, var(--accent), var(--sage));
+  transform-origin: 0 50%; transform: scaleX(0);
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+nav.toc {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  padding: 28px 18px 28px 24px;
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  backdrop-filter: blur(8px);
+}
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 11px;
+  background: conic-gradient(from 210deg, var(--accent), var(--sage), var(--warm), var(--accent));
+  position: relative; flex: none;
+  animation: spin 14s linear infinite;
+}
+.brand-mark::after {
+  content: ""; position: absolute; inset: 7px; border-radius: 6px; background: var(--paper);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.brand b { font-family: var(--display); font-size: 1.05rem; display: block; line-height: 1.1; }
+.brand span { font-size: .78rem; color: var(--muted); }
+.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+.toc li { counter-increment: toc; }
+.toc a {
+  display: flex; gap: 10px; align-items: baseline;
+  padding: 6px 10px; margin: 1px 0; border-radius: 10px;
+  color: var(--muted); text-decoration: none; font-size: .9rem;
+  transition: background .2s, color .2s, transform .2s;
+}
+.toc a::before {
+  content: counter(toc, decimal-leading-zero);
+  font-family: var(--mono); font-size: .72rem; opacity: .6;
+}
+.toc a:hover { color: var(--ink); background: var(--accent-soft); }
+.toc a.active { color: var(--accent-dark); background: var(--accent-soft); font-weight: 600; transform: translateX(3px); }
+.toc-foot { margin-top: 22px; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-size: .85rem; cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  padding: 7px 13px; border-radius: 999px;
+  transition: transform .15s, box-shadow .2s, background .2s, border-color .2s;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); border-color: var(--accent); }
+.btn:active { transform: translateY(0); }
+.btn.primary { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+[data-theme="dark"] .btn.primary { color: #17142B; }
+.btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 600; }
+
+main { padding: 0 clamp(18px, 4vw, 64px) 120px; max-width: 1180px; }
+section { padding: 72px 0 8px; border-bottom: 1px dashed var(--line); }
+section:last-of-type { border-bottom: 0; }
+.eyebrow {
+  display: inline-block; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase;
+  font-weight: 700; color: var(--sage); margin-bottom: 6px;
+}
+.lead { font-size: 1.08rem; color: var(--muted); max-width: 760px; }
+
+/* ───────────────────────── Hero ───────────────────────── */
+.hero { padding: 64px 0 40px; position: relative; overflow: hidden; border-bottom: 1px dashed var(--line); }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 8px 0 14px; }
+.hero h1 .grad {
+  background: linear-gradient(100deg, var(--accent) 10%, var(--sage) 60%, var(--warm));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  background-size: 200% 100%; animation: shimmer 8s ease-in-out infinite alternate;
+}
+@keyframes shimmer { to { background-position: 100% 0; } }
+.blob {
+  position: absolute; border-radius: 50%; filter: blur(50px); opacity: .35; z-index: -1;
+  animation: float 16s ease-in-out infinite alternate;
+}
+.blob.a { width: 340px; height: 340px; background: var(--accent); right: -80px; top: -60px; }
+.blob.b { width: 260px; height: 260px; background: var(--sage); right: 220px; top: 140px; animation-delay: -6s; }
+@keyframes float { to { transform: translate(-40px, 30px) scale(1.1); } }
+.hero-stats { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 26px; }
+.stat {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 16px; min-width: 150px; box-shadow: var(--shadow);
+}
+.stat b { display: block; font-family: var(--display); font-size: 1.35rem; }
+.stat span { font-size: .8rem; color: var(--muted); }
+
+/* ───────────────────────── Cards / grids ───────────────────────── */
+.card {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 22px; box-shadow: var(--shadow);
+  transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.card.hover:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); border-color: var(--accent); }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.card h4 { margin-top: 0; }
+.tag {
+  display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+  padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark);
+  margin-right: 4px; vertical-align: middle;
+}
+.tag.sage { background: var(--sage-soft); color: var(--sage); }
+.tag.warm { background: var(--warm-soft); color: var(--warm); }
+.tag.alert { background: var(--alert-soft); color: var(--alert); }
+
+.callout {
+  border-radius: 14px; padding: 14px 18px; margin: 18px 0;
+  border: 1px solid; display: flex; gap: 12px; align-items: flex-start;
+}
+.callout .ico { font-size: 1.15rem; line-height: 1.4; }
+.callout.info { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.callout.good { background: var(--sage-soft); border-color: color-mix(in srgb, var(--sage) 35%, transparent); }
+.callout.warn { background: var(--warm-soft); border-color: color-mix(in srgb, var(--warm) 35%, transparent); }
+.callout.danger { background: var(--alert-soft); border-color: color-mix(in srgb, var(--alert) 35%, transparent); }
+.callout p { margin: 0; }
+
+table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 12px 0; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+tr { transition: background .15s; }
+tbody tr:hover { background: var(--accent-soft); }
+.table-wrap { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 8px; box-shadow: var(--shadow); }
+
+pre {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 14px;
+  padding: 16px 18px; overflow-x: auto; line-height: 1.55; position: relative; margin: 14px 0;
+}
+pre .c { color: var(--muted); font-style: italic; }
+pre .k { color: var(--accent); font-weight: 600; }
+pre .s { color: var(--sage); }
+pre .n { color: var(--warm); }
+.copy {
+  position: absolute; top: 8px; right: 8px; font-size: .72rem; padding: 3px 9px;
+  opacity: 0; transition: opacity .2s;
+}
+pre:hover .copy { opacity: 1; }
+
+/* Reveal on scroll */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ───────────────────────── Runtimes diagram ───────────────────────── */
+.runtimes { display: grid; grid-template-columns: 1fr 120px 1fr 120px 1fr; align-items: center; gap: 0; margin: 26px 0 10px; }
+.rt { text-align: left; }
+.rt .icon { font-size: 1.6rem; }
+.rt h4 { margin: 6px 0 4px; }
+.rt ul { margin: 6px 0 0; padding-left: 18px; font-size: .88rem; color: var(--muted); }
+.link-line { position: relative; height: 70px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.link-line .wire { width: 100%; height: 3px; background: var(--line); position: relative; overflow: hidden; border-radius: 3px; }
+.link-line .wire::after {
+  content: ""; position: absolute; top: 0; left: -30%; width: 30%; height: 100%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: pulse-x 1.8s linear infinite;
+}
+.link-line.dashed .wire { background: repeating-linear-gradient(90deg, var(--muted) 0 6px, transparent 6px 12px); opacity: .5; }
+.link-line.dashed .wire::after { display: none; }
+@keyframes pulse-x { to { left: 100%; } }
+.link-line .lbl { font-size: .72rem; color: var(--muted); text-align: center; margin-top: 6px; line-height: 1.3; }
+.link-line .lbl b { color: var(--ink); font-family: var(--mono); font-weight: 600; font-size: .7rem; }
+
+/* ───────────────────────── Layer explorer ───────────────────────── */
+.layers { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.band {
+  position: relative; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 12px;
+  background: var(--paper); margin-bottom: 26px; box-shadow: var(--shadow);
+}
+.band:not(:last-child)::after {
+  content: ""; position: absolute; left: 50%; bottom: -27px; width: 2px; height: 26px;
+  background: repeating-linear-gradient(180deg, var(--accent) 0 4px, transparent 4px 8px);
+  background-size: 2px 16px; animation: drip 0.9s linear infinite;
+}
+@keyframes drip { to { background-position: 0 16px; } }
+.band-title { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+.band-title code { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.chip {
+  font: inherit; font-size: .82rem; cursor: pointer;
+  border: 1px solid var(--line); background: var(--canvas); color: var(--ink);
+  padding: 5px 11px; border-radius: 10px;
+  transition: all .2s ease;
+}
+.chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.chip.sel { background: var(--accent); color: var(--paper); border-color: var(--accent); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent); }
+[data-theme="dark"] .chip.sel { color: #17142B; }
+.chip.rel { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+.chips.dim .chip:not(.sel):not(.rel) { opacity: .35; }
+.band.ui .band-title span { color: var(--accent); }
+.band.state .band-title span { color: var(--sage); }
+.band.data .band-title span { color: var(--warm); }
+.band.platform .band-title span { color: var(--alert); }
+.inspector { position: sticky; top: 24px; min-height: 260px; }
+.inspector h4 { margin: 0 0 4px; font-family: var(--mono); font-size: .95rem; }
+.inspector .path { font-size: .78rem; color: var(--muted); font-family: var(--mono); word-break: break-all; }
+.inspector .body { animation: fadein .35s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ───────────────────────── Stepper ───────────────────────── */
+.stepper { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.steps { list-style: none; margin: 0; padding: 0; position: relative; }
+.steps::before { content: ""; position: absolute; left: 15px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
+.steps .fill { position: absolute; left: 15px; top: 10px; width: 2px; background: var(--accent); transition: height .5s ease; }
+.steps li {
+  position: relative; padding: 7px 10px 7px 44px; cursor: pointer; border-radius: 10px;
+  font-size: .9rem; color: var(--muted); transition: background .2s, color .2s;
+}
+.steps li:hover { background: var(--accent-soft); color: var(--ink); }
+.steps li::before {
+  content: attr(data-n); position: absolute; left: 4px; top: 6px; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--paper); border: 2px solid var(--line);
+  font-size: .7rem; font-weight: 700; display: grid; place-items: center; transition: all .3s;
+  font-family: var(--mono);
+}
+.steps li.done::before { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+.steps li.cur { color: var(--ink); font-weight: 600; background: var(--accent-soft); }
+.steps li.cur::before { background: var(--accent); border-color: var(--accent); color: var(--paper); transform: scale(1.15); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 20%, transparent); }
+.step-view { min-height: 330px; }
+.step-view .file { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.step-view h4 { font-size: 1.15rem; margin: 4px 0 8px; }
+.controls { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+
+/* ───────────────────────── Action tracer ───────────────────────── */
+.tracer-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.lanes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.lane-h {
+  font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  text-align: center; padding: 8px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line);
+}
+.lane-h:nth-child(1) { color: var(--accent); }
+.lane-h:nth-child(2) { color: var(--sage); }
+.lane-h:nth-child(3) { color: var(--warm); }
+.lane-h:nth-child(4) { color: var(--alert); }
+.trace-rows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; position: relative; }
+.trace-rows::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, transparent calc(25% - 5px), var(--line) calc(25% - 5px), var(--line) calc(25% - 4px), transparent calc(25% - 4px)),
+    linear-gradient(90deg, transparent calc(50% - 1px), var(--line) calc(50% - 1px), var(--line) 50%, transparent 50%),
+    linear-gradient(90deg, transparent calc(75% + 3px), var(--line) calc(75% + 3px), var(--line) calc(75% + 4px), transparent calc(75% + 4px));
+  pointer-events: none; opacity: .7;
+}
+.tstep {
+  position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; font-size: .84rem; box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .45s ease, transform .45s ease, border-color .3s;
+}
+.tstep.show { opacity: 1; transform: none; }
+.tstep.now { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent), var(--shadow); }
+.tstep b { display: block; font-family: var(--mono); font-size: .78rem; margin-bottom: 3px; color: var(--ink); word-break: break-word; }
+.tstep .num {
+  position: absolute; top: -9px; left: -9px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); color: var(--paper); font-size: .68rem; font-weight: 700;
+  display: grid; place-items: center; font-family: var(--mono);
+}
+[data-theme="dark"] .tstep .num { color: #17142B; }
+.trace-sum { margin-top: 14px; }
+
+/* ───────────────────────── Tabs ───────────────────────── */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); margin: 18px 0 0; }
+.tab {
+  font: inherit; font-size: .88rem; cursor: pointer; background: none; border: 0; color: var(--muted);
+  padding: 9px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .2s, border-color .2s;
+  font-family: var(--mono);
+}
+.tab:hover { color: var(--ink); }
+.tab.on { color: var(--accent-dark); border-color: var(--accent); font-weight: 600; }
+.tab-panel { animation: fadein .35s ease; padding-top: 16px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: .9rem; margin: 8px 0; }
+.kv dt { font-family: var(--mono); font-size: .82rem; color: var(--accent-dark); }
+.kv dd { margin: 0; color: var(--muted); }
+
+/* ───────────────────────── Simulators ───────────────────────── */
+.sim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.field { margin: 10px 0; }
+.field label { display: block; font-size: .78rem; font-weight: 700; color: var(--muted); letter-spacing: .04em; margin-bottom: 4px; text-transform: uppercase; }
+select, input[type="number"], input[type="range"] {
+  font: inherit; font-size: .92rem; width: 100%; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--canvas); color: var(--ink);
+}
+input[type="range"] { padding: 0; accent-color: var(--accent); }
+.range-row { display: flex; gap: 10px; align-items: center; }
+.range-row output { font-family: var(--mono); font-size: .85rem; min-width: 64px; text-align: right; }
+.phone {
+  width: 220px; height: 400px; margin: 0 auto; border-radius: 34px; padding: 12px;
+  background: #17142B; box-shadow: var(--shadow-lift); position: relative;
+}
+.screen { width: 100%; height: 100%; border-radius: 24px; overflow: hidden; position: relative; background: linear-gradient(160deg, #e8e4ff, #fdf3e9); }
+.screen .app-ui { padding: 18px 14px; font-size: .78rem; color: #262238; }
+.screen .app-ui .bar { height: 10px; border-radius: 6px; background: rgba(38,34,56,.12); margin: 8px 0; }
+.screen .app-ui .bar.s { width: 60%; }
+.overlay {
+  position: absolute; inset: 0; background: rgba(23,20,43,.94); color: #F3F1FD;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px;
+  transform: translateY(100%); transition: transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.overlay.up { transform: none; }
+.overlay .oi { font-size: 2rem; margin-bottom: 8px; }
+.overlay b { font-family: var(--display); font-size: 1rem; }
+.overlay p { font-size: .76rem; opacity: .8; }
+.overlay .home { margin-top: 10px; background: #B6A7FF; color: #17142B; border-radius: 999px; padding: 6px 14px; font-size: .75rem; font-weight: 700; }
+.verdict { font-family: var(--mono); font-size: .9rem; padding: 10px 14px; border-radius: 12px; margin-top: 12px; transition: background .3s; }
+.verdict.ok { background: var(--sage-soft); color: var(--sage); }
+.verdict.block { background: var(--alert-soft); color: var(--alert); }
+.verdict.skip { background: var(--accent-soft); color: var(--accent-dark); }
+
+.loop { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin: 16px 0; }
+.ring { width: 150px; height: 150px; position: relative; flex: none; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 8; }
+.ring .track { stroke: var(--line); }
+.ring .prog { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 408; stroke-dashoffset: 408; }
+.ring .label { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-size: .78rem; color: var(--muted); }
+.ring .label b { display: block; font-family: var(--display); color: var(--ink); font-size: 1.3rem; }
+.loop-steps { flex: 1; min-width: 260px; list-style: none; padding: 0; margin: 0; }
+.loop-steps li { padding: 6px 12px; border-radius: 10px; font-size: .88rem; transition: background .25s, color .25s; color: var(--muted); }
+.loop-steps li.on { background: var(--accent-soft); color: var(--ink); }
+
+.profile-switch { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 2px; margin: 10px 0 16px; }
+.profile-switch button { border: 0; background: none; font: inherit; font-size: .86rem; padding: 7px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); transition: all .25s; }
+.profile-switch button.on { background: var(--accent); color: var(--paper); }
+[data-theme="dark"] .profile-switch button.on { color: #17142B; }
+.flash { animation: flash .6s ease; }
+@keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
+
+/* ───────────────────────── Tree ───────────────────────── */
+.tree { font-family: var(--mono); font-size: .86rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow); }
+.tree details { margin-left: 14px; border-left: 1px dashed var(--line); padding-left: 10px; }
+.tree > details { margin-left: 0; border-left: 0; padding-left: 0; }
+.tree summary { cursor: pointer; padding: 3px 6px; border-radius: 8px; list-style: none; display: flex; gap: 10px; align-items: baseline; transition: background .15s; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree summary::before { content: "▸"; color: var(--accent); transition: transform .2s; display: inline-block; width: 10px; }
+.tree details[open] > summary::before { transform: rotate(90deg); }
+.tree summary:hover { background: var(--accent-soft); }
+.tree .f { padding: 2px 6px 2px 26px; display: flex; gap: 10px; align-items: baseline; margin-left: 14px; }
+.tree .d { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.tree .star { color: var(--warm); }
+
+/* ───────────────────────── Accordions ───────────────────────── */
+.acc details { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; margin: 10px 0; box-shadow: var(--shadow); transition: border-color .2s; overflow: hidden; }
+.acc details[open] { border-color: var(--accent); }
+.acc summary { cursor: pointer; padding: 14px 18px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary::after { content: "+"; font-size: 1.3rem; color: var(--accent); transition: transform .25s; font-weight: 400; }
+.acc details[open] summary::after { transform: rotate(45deg); }
+.acc .inner { padding: 0 18px 16px; animation: fadein .3s ease; }
+.acc ol, .acc ul { padding-left: 22px; }
+.acc li { margin: 4px 0; }
+
+/* ───────────────────────── Sequence diagram ───────────────────────── */
+.seq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; position: relative; margin: 18px 0; }
+.seq .actor { text-align: center; font-weight: 700; font-size: .85rem; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; margin: 0 10px 8px; }
+.seq-body { grid-column: 1 / -1; position: relative; }
+.seq-body::before, .seq-body::after, .seq-body .mid {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 2px;
+  background: repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 12px);
+}
+.seq-body::before { left: calc(16.66% - 1px); }
+.seq-body .mid { left: calc(50% - 1px); }
+.seq-body::after { left: calc(83.33% - 1px); }
+.msg { position: relative; height: 50px; opacity: 0; transition: opacity .4s; }
+.msg.show { opacity: 1; }
+.msg .arrow { position: absolute; top: 26px; height: 2px; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform .6s ease; }
+.msg.show .arrow { transform: scaleX(1); }
+.msg .arrow.rev { transform-origin: right; }
+.msg .arrow::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left: 7px solid var(--accent); }
+.msg .arrow.rev::after { right: auto; left: -9px; border-left-color: transparent; border-right: 7px solid var(--accent); }
+.msg .txt { position: absolute; top: 2px; font-size: .76rem; font-family: var(--mono); color: var(--ink); white-space: nowrap; transform: translateX(-50%); background: var(--canvas); padding: 0 6px; border-radius: 6px; }
+
+/* ───────────────────────── Responsive ───────────────────────── */
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: 1fr; }
+  nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .toc ol { display: flex; flex-wrap: wrap; gap: 2px; }
+  .layers, .stepper, .sim { grid-template-columns: 1fr; }
+  .inspector { position: static; }
+  .runtimes { grid-template-columns: 1fr; }
+  .link-line { height: 60px; }
+  .link-line .wire { width: 3px; height: 40px; }
+  .link-line .wire::after { width: 100%; height: 30%; left: 0; top: -30%; animation: pulse-y 1.8s linear infinite; background: linear-gradient(180deg, transparent, var(--accent), transparent); }
+  .link-line.dashed .wire { background: repeating-linear-gradient(180deg, var(--muted) 0 6px, transparent 6px 12px); }
+  @keyframes pulse-y { to { top: 100%; } }
+  .lanes, .trace-rows { grid-template-columns: repeat(4, minmax(150px, 1fr)); }
+  .tracer-scroll { overflow-x: auto; padding: 10px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="layout">
+
+<!-- ═══════════════════════════ Sidebar ═══════════════════════════ -->
+<nav class="toc" aria-label="Contents">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div><b>Screenora</b><span>Developer guide</span></div>
+  </div>
+  <ol id="toc">
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#map">Repository map</a></li>
+    <li><a href="#layers">Layers &amp; roles</a></li>
+    <li><a href="#startup">Startup, step by step</a></li>
+    <li><a href="#state">State management</a></li>
+    <li><a href="#profiles">Personal vs child</a></li>
+    <li><a href="#trace">Trace an action</a></li>
+    <li><a href="#native">Android blocker</a></li>
+    <li><a href="#l10n">Localization &amp; RTL</a></li>
+    <li><a href="#storage">Persistence</a></li>
+    <li><a href="#server">Backend server</a></li>
+    <li><a href="#recipes">How do I…</a></li>
+    <li><a href="#gotchas">Don’t break this</a></li>
+    <li><a href="#testing">Testing &amp; commands</a></li>
+  </ol>
+  <div class="toc-foot">
+    <button class="btn" id="themeBtn" type="button">🌙 Dark</button>
+    <button class="btn" id="motionBtn" type="button">⏸ Motion</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════ Hero ═══════════════════════════ -->
+<header class="hero">
+  <div class="blob a"></div><div class="blob b"></div>
+  <span class="eyebrow">Flutter · flutter_bloc · Kotlin · Node/Express</span>
+  <h1>How <span class="grad">Screenora</span> works</h1>
+  <p class="lead">Screenora is an Android digital-wellbeing app for individuals and families: it reads real per-app usage, lets people set daily limits and schedules, and covers an app with a native block screen once its limit is used up. This page explains how the pieces fit together, so you can change the code without breaking it.</p>
+  <div class="hero-stats">
+    <div class="stat"><b>3</b><span>runtimes: Dart, Kotlin, Node</span></div>
+    <div class="stat"><b>6</b><span>cubits holding all app state</span></div>
+    <div class="stat"><b>5</b><span>repository interfaces</span></div>
+    <div class="stat"><b>3</b><span>languages: en · ar (RTL) · fr</span></div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════ 1. Big picture ═══════════════════════════ -->
+<section id="big-picture">
+  <span class="eyebrow">01 · Orientation</span>
+  <h2>The big picture</h2>
+  <p class="lead">The repository holds three programs. The Flutter app is the product. It talks to a small Kotlin layer for everything Android-specific. The Node server exists but the app does not call it yet: today all data lives on the phone.</p>
+
+  <div class="runtimes reveal">
+    <div class="card rt hover">
+      <div class="icon">📱</div>
+      <h4>Flutter app <span class="tag">lib/</span></h4>
+      <p class="small muted">UI, state (cubits), rules, sessions, localization. Persists to SharedPreferences through repositories.</p>
+      <ul><li>Screens &amp; widgets</li><li>6 cubits</li><li>Local repositories + demo data</li></ul>
+    </div>
+    <div class="link-line"><div class="wire"></div><div class="lbl">MethodChannel<br><b>screenora/screen_time</b></div></div>
+    <div class="card rt hover">
+      <div class="icon">🤖</div>
+      <h4>Android native <span class="tag alert">android/…/kotlin</span></h4>
+      <p class="small muted">Reads installed apps and usage events, runs a foreground service that draws the block overlay. Keeps working when the app is closed.</p>
+      <ul><li><code>MainActivity</code> channel handler</li><li><code>BlockerService</code> 3-second loop</li><li><code>BlockOverlay</code>, <code>BootReceiver</code></li></ul>
+    </div>
+    <div class="link-line dashed"><div class="wire"></div><div class="lbl">HTTP + JWT<br><b>not wired yet</b></div></div>
+    <div class="card rt hover">
+      <div class="icon">🗄️</div>
+      <h4>Backend server <span class="tag warm">server/</span></h4>
+      <p class="small muted">Express 5 + MySQL. Accounts, personal and parental limits, schedules, child-device pairing with device tokens.</p>
+      <ul><li>5 routers</li><li>ORM “managers”</li><li><code>database/tables_creation.sql</code></li></ul>
+    </div>
+  </div>
+
+  <div class="grid g3 reveal" style="margin-top:22px">
+    <div class="card"><h4>🎯 What the user can do</h4><p class="small">See today’s screen time against a daily goal, set per-app limits or block apps, create time-away schedules, switch theme and language, and get notifications.</p></div>
+    <div class="card"><h4>👨‍👧 Family mode</h4><p class="small">A parent turns on “Children” in Settings, creates child profiles with pairing codes/QR, and sets each child’s goal, limits and schedules. A child device that pairs sees those rules read-only.</p></div>
+    <div class="card"><h4>⛔ Real enforcement</h4><p class="small">Limits and the daily goal are sent to Android, saved natively, and enforced by a foreground service, even after reboot. <strong>Schedules are not enforced natively yet.</strong></p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 2. Repository map ═══════════════════════════ -->
+<section id="map">
+  <span class="eyebrow">02 · Where things live</span>
+  <h2>Repository map</h2>
+  <p class="lead">Click folders to open them. ★ marks the files you will touch most often.</p>
+
+  <div class="tree reveal" id="tree">
+    <details open><summary>screenora/ <span class="d">project root</span></summary>
+      <div class="f">pubspec.yaml <span class="d">dependencies: flutter_bloc, bloc, equatable, shared_preferences, google_fonts, flutter_svg, qr_flutter, mobile_scanner; dev: bloc_test</span></div>
+      <div class="f">l10n.yaml <span class="d">gen-l10n config: ARB files in lib/l10n → code in lib/l10n/generated</span></div>
+      <div class="f">README.md <span class="d">feature list, run commands, backend hook-up notes</span></div>
+      <details open><summary>lib/ <span class="d">the Flutter app</span></summary>
+        <div class="f">main.dart <span class="d">builds AppDependencies, then runApp</span></div>
+        <div class="f"><span class="star">★</span> app_dependencies.dart <span class="d">the ONLY place that picks repository implementations and creates the cubits</span></div>
+        <div class="f"><span class="star">★</span> app.dart <span class="d">MultiBlocProvider + MaterialApp (theme, locale, l10n delegates, toast key)</span></div>
+        <details><summary>core/ <span class="d">building blocks with no business logic</span></summary>
+          <div class="f">icons/app_icon.dart <span class="d">AppIcon enum of inline SVG line icons + brand logos</span></div>
+          <div class="f">navigation/app_tab.dart <span class="d">AppTab enum: overview, appLimits, schedules, children, settings</span></div>
+          <div class="f">theme/app_colors.dart <span class="d">AppColors ThemeExtension, light/dark tokens → context.colors</span></div>
+          <div class="f">theme/app_theme.dart <span class="d">ThemeData (Manrope headings, DM Sans body via google_fonts)</span></div>
+          <div class="f">utils/formatters.dart <span class="d">localized durations, weekdays, clock times (12/24h per language)</span></div>
+          <div class="f">utils/toast.dart <span class="d">Toast.show(msg) from anywhere via a global ScaffoldMessenger key</span></div>
+        </details>
+        <details><summary>data/ <span class="d">models, interfaces, implementations, platform services</span></summary>
+          <details><summary>models/ <span class="d">plain immutable Dart classes with fromJson/toJson</span></summary>
+            <div class="f">session.dart <span class="d">sealed Session → PersonalSession(name, email, token) | ChildSession(code)</span></div>
+            <div class="f">tracked_app.dart <span class="d">app + minutesUsed + limit (null = no rule, 0 = blocked, &gt;0 = minutes)</span></div>
+            <div class="f">child_profile.dart <span class="d">ChildProfile + ChildStatus enum</span></div>
+            <div class="f">schedule.dart <span class="d">time window: start/end minutes, weekdays 0=Mon…6=Sun, apps, enabled</span></div>
+            <div class="f">weekly_activity.dart · app_notification.dart</div>
+          </details>
+          <details><summary><span class="star">★</span> repositories/ <span class="d">abstract interfaces the app depends on</span></summary>
+            <div class="f">auth_repository.dart <span class="d">+ AuthException (message shown on the sign-in screen)</span></div>
+            <div class="f">screen_time_repository.dart · family_repository.dart · settings_repository.dart · notification_repository.dart</div>
+          </details>
+          <details><summary>local/ <span class="d">today’s implementations (offline)</span></summary>
+            <div class="f">local_store.dart <span class="d">JSON wrapper over SharedPreferences + StorageKeys</span></div>
+            <div class="f">local_*_repository.dart <span class="d">one per interface</span></div>
+            <div class="f">demo_data.dart <span class="d">sample apps, schedules, child “Leo” (code DEMO-KIDS), notifications</span></div>
+          </details>
+          <details><summary>services/ <span class="d">MethodChannel wrappers</span></summary>
+            <div class="f">app_fetch_service.dart <span class="d">installed apps, usage, icons (cached), usage permission</span></div>
+            <div class="f">app_blocker_service.dart <span class="d">overlay permission, setRules, setLanguage, stop</span></div>
+          </details>
+          <details><summary>api/ <span class="d">placeholder for HTTP repositories</span></summary>
+            <div class="f">api_auth_repository.dart <span class="d">empty file, nothing implemented yet</span></div>
+          </details>
+        </details>
+        <details><summary><span class="star">★</span> state/ <span class="d">cubits: one folder each, cubit + state (part file)</span></summary>
+          <div class="f">session/ <span class="d">SessionCubit: sign in/up/out, pairing, delete account</span></div>
+          <div class="f">settings/ <span class="d">SettingsCubit: theme, language, reminders, family mode</span></div>
+          <div class="f">screen_time/ <span class="d">ScreenTimeCubit: apps, goal, schedules, weekly activity, permissions, blocking sync</span></div>
+          <div class="f">family/ <span class="d">FamilyCubit: child profiles, statuses, paired child</span></div>
+          <div class="f">notifications/ <span class="d">NotificationsCubit: items, read, dismiss, visible()</span></div>
+          <div class="f">navigation/ <span class="d">NavigationCubit: current tab + “edit this app” request</span></div>
+          <div class="f"><span class="star">★</span> active_profile.dart <span class="d">combines 4 cubits into “what this user sees”</span></div>
+        </details>
+        <details><summary>ui/ <span class="d">screens, grouped by feature</span></summary>
+          <div class="f">auth_gate.dart <span class="d">signed out → AuthScreen, signed in → HomeLoader</span></div>
+          <div class="f">auth/ <span class="d">sign in / sign up / Google (demo), pair-device screen (QR scanner or code)</span></div>
+          <div class="f">home/ <span class="d">HomeLoader (loads data), HomeShell (app bar, tabs, nav bar), notification + profile sheets</span></div>
+          <div class="f">overview/ <span class="d">screen-time ring, weekly chart, top apps, schedule strip, permissions card</span></div>
+          <div class="f">app_limits/ <span class="d">daily goal card, searchable app list, limit editor sheet</span></div>
+          <div class="f">schedules/ · children/ · settings/ · account/</div>
+          <div class="f">widgets/ <span class="d">shared: AppCard, AppButton, SvgIcon (mirrorInRtl), UsageMeter, AppPicker, dialogs…</span></div>
+        </details>
+        <details><summary>l10n/ <span class="d">translations</span></summary>
+          <div class="f"><span class="star">★</span> app_en.arb · app_ar.arb · app_fr.arb <span class="d">source strings (en is the template)</span></div>
+          <div class="f">l10n.dart <span class="d">AppLanguage enum, resolveAppLocale, L10n.current, context.l10n, category names</span></div>
+          <div class="f">generated/ <span class="d">⚠ generated by gen-l10n, never edit by hand</span></div>
+        </details>
+      </details>
+      <details><summary>android/app/src/main/ <span class="d">native layer</span></summary>
+        <div class="f">AndroidManifest.xml <span class="d">usage-stats, overlay, foreground-service, boot, camera permissions; service + receiver</span></div>
+        <div class="f">kotlin/com/screenora/app/MainActivity.kt <span class="d">MethodChannel handler</span></div>
+        <div class="f">ScreenTimeHelper.kt <span class="d">installed apps, icons, usage-event parsing</span></div>
+        <div class="f">BlockerService.kt · BlockOverlay.kt · BlockingRules.kt · BootReceiver.kt · NativeStrings.kt</div>
+      </details>
+      <details><summary>server/ <span class="d">Node backend (not used by the app yet)</span></summary>
+        <div class="f">main.js <span class="d">Express app, mounts routers</span></div>
+        <div class="f">routers/ <span class="d">account, app_limit, screen_limit, scheduled_window, child</span></div>
+        <div class="f">middlewares/ <span class="d">JWT auth, parental-mode check, child-device auth, body validation</span></div>
+        <div class="f">orm/ <span class="d">SQL per domain (mysql2 pool)</span></div>
+        <div class="f">database/tables_creation.sql <span class="d">schema</span></div>
+        <div class="f">.env <span class="d">secrets (git-ignored)</span></div>
+      </details>
+      <details><summary>test/ <span class="d">unit, cubit and widget smoke tests</span></summary>
+        <div class="f">state/cubits_test.dart <span class="d">bloc_test for 5 cubits</span></div>
+        <div class="f">app_blocker_service_test.dart · app_fetch_service_test.dart · local_screen_time_repository_test.dart</div>
+        <div class="f">formatters_test.dart · localization_test.dart · models_test.dart · app_language_smoke_test.dart</div>
+      </details>
+    </details>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 3. Layers ═══════════════════════════ -->
+<section id="layers">
+  <span class="eyebrow">03 · Architecture</span>
+  <h2>Layers &amp; roles</h2>
+  <p class="lead">Dependencies point one way: <strong>UI → cubits → repository interfaces → implementations → device</strong>. Screens never touch storage, channels or HTTP. Click any box to see what it does and what it talks to.</p>
+
+  <div class="layers reveal">
+    <div id="bands">
+      <div class="band ui"><div class="band-title"><span>UI · widgets</span><code>lib/ui</code></div><div class="chips"></div></div>
+      <div class="band state"><div class="band-title"><span>State · cubits</span><code>lib/state</code></div><div class="chips"></div></div>
+      <div class="band data"><div class="band-title"><span>Data · repositories &amp; services</span><code>lib/data</code></div><div class="chips"></div></div>
+      <div class="band platform"><div class="band-title"><span>Platform</span><code>SharedPreferences · Kotlin</code></div><div class="chips"></div></div>
+    </div>
+    <div class="card inspector" id="inspector">
+      <div class="body">
+        <h4>Pick a box</h4>
+        <p class="muted small">Each box is a real class or file. Related boxes light up so you can see who depends on whom.</p>
+        <div class="callout info"><span class="ico">💡</span><p class="small">Rule of thumb: if a change needs data, it goes through a cubit. If it needs the device or storage, it goes through a repository. Widgets only render state and call cubit methods.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 4. Startup ═══════════════════════════ -->
+<section id="startup">
+  <span class="eyebrow">04 · Lifecycle</span>
+  <h2>Startup, step by step</h2>
+  <p class="lead">Press play to go from <code>main()</code> to the first rendered tab, or click any step.</p>
+
+  <div class="stepper reveal">
+    <div>
+      <ol class="steps" id="steps"><span class="fill" id="stepFill"></span></ol>
+      <div class="controls">
+        <button class="btn" id="prevStep" type="button">← Back</button>
+        <button class="btn primary" id="playStep" type="button">▶ Play</button>
+        <button class="btn" id="nextStep" type="button">Next →</button>
+      </div>
+    </div>
+    <div class="card step-view" id="stepView"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 5. State ═══════════════════════════ -->
+<section id="state">
+  <span class="eyebrow">05 · flutter_bloc</span>
+  <h2>State management with cubits</h2>
+  <p class="lead">Every piece of app state lives in one of six cubits. A cubit holds an immutable <code>Equatable</code> state, exposes plain async methods, and calls <code>emit()</code> with a new state. Widgets rebuild when the state they listen to changes.</p>
+
+  <div class="grid g2 reveal">
+    <div class="card">
+      <h4>How the cubits are wired</h4>
+      <ol class="small">
+        <li><code>AppDependencies.create()</code> builds every cubit once, injecting repositories through the constructor.</li>
+        <li><code>ScreenoraApp</code> provides them with <code>MultiBlocProvider</code> + <code>BlocProvider.value</code>. They live for the whole app, so <code>.value</code> is used and BlocProvider never closes them.</li>
+        <li>The root <code>BlocBuilder&lt;SettingsCubit, SettingsState&gt;</code> rebuilds <code>MaterialApp</code> only when theme or language changes (<code>buildWhen</code>).</li>
+        <li>Cubits never import each other. When one action touches several cubits, the UI coordinates (see <code>HomeLoader</code>, <code>SettingsScreen._setFamilyEnabled</code>), or <code>SessionCubit</code> talks to the other <em>repositories</em> directly (sign-out, delete account).</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4>Reading state in widgets</h4>
+      <div class="table-wrap" style="box-shadow:none;border:0;padding:0">
+      <table>
+        <thead><tr><th>Call</th><th>Rebuilds?</th><th>Use for</th></tr></thead>
+        <tbody>
+          <tr><td><code>context.read&lt;X&gt;()</code></td><td>No</td><td>Calling methods in callbacks (<code>onTap</code>, <code>initState</code>)</td></tr>
+          <tr><td><code>context.watch&lt;X&gt;().state</code></td><td>On any change</td><td>Widgets that show most of the state</td></tr>
+          <tr><td><code>context.select&lt;X, T&gt;((c) =&gt; c.state.y)</code></td><td>When <code>y</code> changes</td><td>One field, e.g. <code>isBusy</code>, <code>themeMode</code>, current tab</td></tr>
+          <tr><td><code>ActiveProfile.watch(context)</code></td><td>When any of 4 cubits change</td><td>Screens that show the current user’s rules</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="small muted"><code>watch</code>/<code>select</code> only belong in <code>build()</code>. In callbacks, use <code>read</code>.</p>
+    </div>
+  </div>
+
+  <h3>Explore the cubits</h3>
+  <div class="tabs" id="cubitTabs" role="tablist"></div>
+  <div id="cubitPanel"></div>
+
+  <h3>Anatomy of a cubit</h3>
+  <pre><code><span class="c">// lib/state/settings/settings_cubit.dart</span>
+<span class="k">part</span> <span class="s">'settings_state.dart'</span>;                     <span class="c">// state class lives next door</span>
+
+<span class="k">class</span> SettingsCubit <span class="k">extends</span> Cubit&lt;SettingsState&gt; {
+  SettingsCubit(<span class="k">this</span>._repository) : <span class="k">super</span>(<span class="k">const</span> SettingsState());
+  <span class="k">final</span> SettingsRepository _repository;          <span class="c">// injected, never constructed here</span>
+
+  Future&lt;<span class="k">void</span>&gt; setLanguage(AppLanguage language) <span class="k">async</span> {
+    emit(state.copyWith(language: language));     <span class="c">// 1. show it at once (optimistic)</span>
+    <span class="k">await</span> _repository.saveLanguage(language);     <span class="c">// 2. then persist</span>
+  }
+}
+
+<span class="c">// lib/state/settings/settings_state.dart</span>
+<span class="k">class</span> SettingsState <span class="k">extends</span> Equatable {
+  ...
+  SettingsState copyWith({ThemeMode? themeMode, AppLanguage? language, ...});
+  <span class="k">@override</span>
+  List&lt;Object?&gt; <span class="k">get</span> props =&gt; [themeMode, language, remindersEnabled, familyEnabled];
+}                                                 <span class="c">// ⚠ every field MUST be in props</span></code></pre>
+  <div class="callout warn"><span class="ico">⚠️</span><p><strong>Equatable decides whether a new state is emitted.</strong> <code>emit()</code> ignores a state equal to the current one. If you add a field and forget to add it to <code>props</code> (and to <code>copyWith</code>), changes to that field will silently not rebuild anything.</p></div>
+</section>
+
+<!-- ═══════════════════════════ 6. Profiles ═══════════════════════════ -->
+<section id="profiles">
+  <span class="eyebrow">06 · Roles</span>
+  <h2>Personal, parent and child: <code>ActiveProfile</code></h2>
+  <p class="lead">One phone can be an adult’s own device (optionally managing children) or a child device paired to a parent. Instead of each screen checking the role, <code>ActiveProfile.watch(context)</code> merges the session, screen-time, family and settings state into a single answer to “what does this user see?”.</p>
+
+  <div class="profile-switch" id="profileSwitch">
+    <button type="button" data-p="personal" class="on">Adult, family off</button>
+    <button type="button" data-p="parent">Adult, family on</button>
+    <button type="button" data-p="child">Child device</button>
+  </div>
+  <div class="grid g2 reveal">
+    <div class="card"><div class="table-wrap" style="box-shadow:none;border:0;padding:0"><table id="profileTable"><thead><tr><th>Field</th><th>Value</th><th>Comes from</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card" id="profileNotes"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 7. Trace ═══════════════════════════ -->
+<section id="trace">
+  <span class="eyebrow">07 · Data flow in motion</span>
+  <h2>Trace an action through the layers</h2>
+  <p class="lead">Pick a user action to see every hop it makes from tap to storage or native code, in order.</p>
+
+  <div class="tracer-picker" id="tracerPicker"></div>
+  <div class="tracer-scroll">
+    <div class="lanes"><div class="lane-h">UI</div><div class="lane-h">Cubit</div><div class="lane-h">Repository / service</div><div class="lane-h">Storage / native</div></div>
+    <div class="trace-rows" id="traceRows"></div>
+  </div>
+  <div class="controls"><button class="btn" id="replayTrace" type="button">↻ Replay</button></div>
+  <div class="callout info trace-sum" id="traceSum"></div>
+</section>
+
+<!-- ═══════════════════════════ 8. Native ═══════════════════════════ -->
+<section id="native">
+  <span class="eyebrow">08 · Kotlin</span>
+  <h2>The Android blocker</h2>
+  <p class="lead">Flutter decides <em>what</em> the rules are. Kotlin enforces them. The rules are saved natively, so blocking continues while Screenora is closed and after a reboot.</p>
+
+  <h3>The channel contract</h3>
+  <p>Both Dart services use the channel <code>screenora/screen_time</code>, handled by <code>MainActivity.configureFlutterEngine</code>. Method names must match exactly on both sides.</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Method</th><th>Dart caller</th><th>Native behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><code>hasUsagePermission</code> / <code>openUsageSettings</code></td><td>AppFetchService</td><td>Checks / opens Usage Access settings</td></tr>
+        <tr><td><code>getInstalledApps</code></td><td>AppFetchService</td><td>Launchable apps (no usage needed), background thread</td></tr>
+        <tr><td><code>getInstalledAppsWithUsage</code></td><td>AppFetchService</td><td>Apps + today’s ms since midnight. Fails with <code>NO_PERMISSION</code> without Usage Access</td></tr>
+        <tr><td><code>getTodayUsageByApp</code> · <code>getTodayScreenTime</code></td><td>AppFetchService</td><td>Usage maps / total (permission-guarded)</td></tr>
+        <tr><td><code>getAppIcon</code></td><td>AppFetchService</td><td>PNG bytes, cached in Dart memory per app</td></tr>
+        <tr><td><code>canDrawOverlays</code> / <code>openOverlaySettings</code></td><td>AppBlockerService</td><td>“Display over other apps” permission</td></tr>
+        <tr><td><code>setBlockingRules</code> <span class="small muted">{limits, dailyGoal}</span></td><td>AppBlockerService</td><td>Saves <code>BlockingRules</code>, starts the service (or stops it if empty)</td></tr>
+        <tr><td><code>setLanguage</code> <span class="small muted">{language}</span></td><td>AppBlockerService</td><td>Saves language for <code>NativeStrings</code>; restarts a running service so its notification is re-posted</td></tr>
+        <tr><td><code>stopBlocking</code></td><td>AppBlockerService</td><td>Clears rules, stops the service (sign-out)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout good"><span class="ico">🧪</span><p>Every Dart call catches <code>MissingPluginException</code> and falls back (demo apps, “permission granted”, no-op). That is why widget tests and desktop runs work without Android. Keep this pattern for new methods.</p></div>
+
+  <h3>The enforcement loop</h3>
+  <div class="loop reveal">
+    <div class="ring">
+      <svg viewBox="0 0 150 150"><circle class="track" cx="75" cy="75" r="65"/><circle class="prog" id="ringProg" cx="75" cy="75" r="65"/></svg>
+      <div class="label"><div><b id="ringSec">3.0s</b>TICK_MS</div></div>
+    </div>
+    <ol class="loop-steps" id="loopSteps">
+      <li>1 · Skip if the screen is off, or overlay / usage permission is missing (hide overlay)</li>
+      <li>2 · On a worker thread: <code>helper.usageSnapshot()</code> replays today’s usage events → per-app totals + foreground app</li>
+      <li>3 · <code>BlockReason.decide(rules, totals, foreground, exempt)</code></li>
+      <li>4 · Back on the main thread: <code>overlay.show(reason)</code> or <code>overlay.hide()</code></li>
+    </ol>
+  </div>
+  <p class="small muted"><code>BlockerService</code> is a foreground service (type <code>specialUse</code>) with a quiet notification, so Android doesn’t kill it. <code>BootReceiver</code> restarts it after reboot if rules are saved. Rules live in the native SharedPreferences file <code>screenora_blocker</code> (key <code>rules</code>), next to the native <code>language</code>.</p>
+
+  <h3>Try the decision logic</h3>
+  <p>This reproduces <code>BlockReason.decide</code> from <code>BlockingRules.kt</code>. Change the inputs and watch the phone.</p>
+  <div class="sim reveal">
+    <div class="card">
+      <div class="field"><label for="simFg">App on screen</label>
+        <select id="simFg">
+          <option value="com.instagram.android">Instagram (com.instagram.android)</option>
+          <option value="launcher">Home launcher (exempt)</option>
+          <option value="com.screenora.app">Screenora itself (exempt)</option>
+          <option value="dialer">Default dialer (exempt)</option>
+        </select></div>
+      <div class="field"><label for="simLimit">Limit for this app</label>
+        <select id="simLimit">
+          <option value="none">No rule (not in the map)</option>
+          <option value="0">0 → blocked outright</option>
+          <option value="30">30 minutes</option>
+          <option value="60" selected>60 minutes</option>
+        </select></div>
+      <div class="field"><label>Minutes used in this app today</label><div class="range-row"><input type="range" id="simUsed" min="0" max="180" value="40"><output id="simUsedO">40 min</output></div></div>
+      <div class="field"><label>Total screen time today (all apps)</label><div class="range-row"><input type="range" id="simTotal" min="0" max="480" value="200"><output id="simTotalO">200 min</output></div></div>
+      <div class="field"><label>Daily goal (0 = none)</label><div class="range-row"><input type="range" id="simGoal" min="0" max="480" step="15" value="270"><output id="simGoalO">270 min</output></div></div>
+      <div class="verdict ok" id="simVerdict">null → no overlay</div>
+    </div>
+    <div class="card" style="display:grid;place-items:center">
+      <div class="phone"><div class="screen">
+        <div class="app-ui"><b id="simAppName">Instagram</b><div class="bar"></div><div class="bar s"></div><div class="bar"></div><div class="bar s"></div><div class="bar"></div></div>
+        <div class="overlay" id="simOverlay"><div class="oi">⏳</div><b id="ovTitle"></b><p id="ovDetail"></p><span class="home">Go home</span></div>
+      </div></div>
+      <p class="small muted" style="text-align:center">Overlay text is illustrative. Real strings come from <code>NativeStrings.kt</code> in en/ar/fr.</p>
+    </div>
+  </div>
+  <div class="callout warn"><span class="ico">⚠️</span><p>Order matters in <code>decide</code>: exempt apps first, then <em>blocked</em> (limit 0), then <em>app limit reached</em>, then <em>daily goal reached</em>. The daily goal blocks <strong>every</strong> non-exempt app once total usage passes it. Exempt: Screenora, System UI, Settings, the launcher and the default dialer.</p></div>
+
+  <h3>How rules get from Dart to Kotlin</h3>
+  <p><code>HomeShell.build</code> calls <code>_syncBlocking(profile)</code> after every frame. <code>ScreenTimeCubit.syncBlocking</code> builds a key from <code>dailyGoal</code> + sorted <code>appId=limit</code> pairs and only calls the channel when the key changes. So rebuilding often is cheap, and a child device sends the <em>parent’s</em> rules because it uses <code>ActiveProfile.apps</code>.</p>
+</section>
+
+<!-- ═══════════════════════════ 9. L10n ═══════════════════════════ -->
+<section id="l10n">
+  <span class="eyebrow">09 · Languages</span>
+  <h2>Localization &amp; RTL</h2>
+  <p class="lead">Strings live in ARB files and are compiled by Flutter’s gen-l10n into <code>AppLocalizations</code>. The user picks <em>Phone language</em>, English, العربية or Français in Settings.</p>
+
+  <div class="sim reveal">
+    <div class="card">
+      <h4 style="margin-top:0">Resolution simulator</h4>
+      <div class="field"><label for="locPhone">Phone’s primary language</label>
+        <select id="locPhone">
+          <option value="en-US">English (US)</option>
+          <option value="ar-DZ">Arabic (Algeria)</option>
+          <option value="fr-FR">French (France)</option>
+          <option value="fr-CA">French (Canada)</option>
+          <option value="de-DE" selected>German</option>
+          <option value="es-ES">Spanish</option>
+        </select></div>
+      <div class="field"><label for="locSetting">Settings → Language</label>
+        <select id="locSetting">
+          <option value="system">Phone language (AppLanguage.system)</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+        </select></div>
+      <div id="locOut"></div>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">The pieces</h4>
+      <dl class="kv">
+        <dt>app_*.arb</dt><dd>Source strings. <code>app_en.arb</code> is the template (with descriptions and placeholders).</dd>
+        <dt>l10n.yaml</dt><dd>Outputs to <code>lib/l10n/generated/</code>, non-nullable getter.</dd>
+        <dt>AppLanguage</dt><dd>Enum stored by <code>SettingsCubit</code>. <code>system</code> = no saved key, <code>locale: null</code>.</dd>
+        <dt>resolveAppLocale</dt><dd>Matches only the phone’s <em>primary</em> language code; anything else → English.</dd>
+        <dt>context.l10n</dt><dd>In widgets. Rebuilds them when the language changes.</dd>
+        <dt>L10n.current</dt><dd>For code without a context (formatters, model labels like <code>AppTab.label</code>). Updated in <code>MaterialApp.builder</code>.</dd>
+        <dt>NativeStrings.kt</dt><dd>Block screen + notification strings in Kotlin, chosen by the language Flutter sends.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="callout info"><span class="ico">↔️</span><p><strong>RTL:</strong> use <code>EdgeInsetsDirectional</code>, <code>AlignmentDirectional</code>, <code>start</code>/<code>end</code> instead of left/right. Directional icons (arrows, chevrons) go through <code>SvgIcon(…, mirrorInRtl: true)</code>, the default for those icons. The trend arrow in the screen-time card opts out because it means up or down, not forward.</p></div>
+    <div class="callout warn"><span class="ico">🔁</span><p><code>L10n.current</code> is <strong>not reactive</strong>. A widget that shows a model label (e.g. <code>tab.label</code>) must also depend on <code>context.l10n</code>, otherwise it keeps the old language. <code>HomeShell</code> calls <code>context.l10n;</code> for exactly this reason.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 10. Storage ═══════════════════════════ -->
+<section id="storage">
+  <span class="eyebrow">10 · On-device data</span>
+  <h2>Persistence</h2>
+  <p class="lead">All Dart-side persistence goes through <code>LocalStore</code>, a JSON wrapper around SharedPreferences. Every key is declared in <code>StorageKeys</code> (<code>lib/data/local/local_store.dart</code>). Per-user keys use <code>Session.storageKey</code>: the email for adults, the pairing code for child devices.</p>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Key</th><th>Written by</th><th>Shape</th></tr></thead>
+      <tbody>
+        <tr><td><code>session</code></td><td>LocalAuthRepository</td><td><code>{role:"personal", name, email, token}</code> or <code>{role:"child", code}</code></td></tr>
+        <tr><td><code>theme_mode</code> · <code>language</code> · <code>schedule_reminders</code></td><td>LocalSettingsRepository</td><td>device preferences. <code>language</code> is removed for “phone language”</td></tr>
+        <tr><td><code>family_owners</code></td><td>LocalSettingsRepository</td><td>list of emails with family mode on</td></tr>
+        <tr><td><code>children</code></td><td>LocalFamilyRepository</td><td>list of <code>ChildProfile</code> JSON (all parents)</td></tr>
+        <tr><td><code>apps:&lt;user&gt;</code></td><td>LocalScreenTimeRepository</td><td><code>{appId: minutes}</code>, limits only. The app list and usage always come fresh from the device. (Old list format is migrated on read.)</td></tr>
+        <tr><td><code>goal:&lt;user&gt;</code> · <code>schedules:&lt;user&gt;</code></td><td>LocalScreenTimeRepository</td><td>int minutes · list of schedule JSON (<code>"HH:mm"</code> times)</td></tr>
+        <tr><td><code>read:&lt;user&gt;</code> · <code>dismissed:&lt;user&gt;</code></td><td>LocalNotificationRepository</td><td>sets of notification ids</td></tr>
+        <tr><td><em>native</em> <code>screenora_blocker</code> → <code>rules</code>, <code>language</code></td><td>Kotlin (BlockingRules, NativeStrings)</td><td><code>{limits:{pkg:min}, dailyGoal}</code> · <code>"en" | "ar" | "fr"</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout info"><span class="ico">🎭</span><p><strong>What is real and what is demo:</strong> the installed apps, per-app minutes, permissions and blocking are real on Android. Sign-in accepts any credentials (the name is always “Alex Morgan”), weekly activity for past days is sample data, notifications come from <code>DemoData</code>, and child pairing only works on the same phone (or with code <code>DEMO-KIDS</code>).</p></div>
+</section>
+
+<!-- ═══════════════════════════ 11. Server ═══════════════════════════ -->
+<section id="server">
+  <span class="eyebrow">11 · server/</span>
+  <h2>The backend server</h2>
+  <p class="lead">A Node (≥ 24) Express 5 API over MySQL using <code>mysql2</code>, <code>bcrypt</code>, <code>jsonwebtoken</code> and <code>dotenv</code>. Run with <code>npm start</code> inside <code>server/</code>; configuration comes from <code>server/.env</code> (<code>PORT</code>, <code>JWT_SECRET</code>, <code>DATABASE_*</code>), which is git-ignored.</p>
+
+  <div class="callout danger"><span class="ico">🔌</span><p><strong>The Flutter app does not call this server yet.</strong> <code>lib/data/api/api_auth_repository.dart</code> is an empty placeholder and there is no HTTP package in <code>pubspec.yaml</code>. Hooking it up means writing <code>Api*Repository</code> classes and swapping them in <code>app_dependencies.dart</code>.</p></div>
+
+  <h3>Request pipeline</h3>
+  <div class="grid g3 reveal">
+    <div class="card hover"><span class="tag">routers/</span><h4>Router</h4><p class="small">Parses the body, validates, calls a manager, maps the result code to an HTTP status.</p></div>
+    <div class="card hover"><span class="tag sage">middlewares/</span><h4>Middleware</h4><p class="small"><code>authenticateToken</code> (Bearer JWT → <code>req.userId</code>, <code>req.mode</code>), <code>authenticateMode</code> (requires <code>parental</code>), <code>authenticateChildDevice</code>, body validators.</p></div>
+    <div class="card hover"><span class="tag warm">orm/</span><h4>Manager</h4><p class="small">SQL per domain. Returns codes (<code>-1</code> error, <code>-2</code> not found…). The child manager returns <code>{status, …}</code> with a <code>RESULT</code> enum.</p></div>
+  </div>
+
+  <h3>Endpoints</h3>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Router</th><th>Routes</th><th>Auth</th></tr></thead>
+      <tbody>
+        <tr><td><code>/account</code></td><td><code>POST /register</code> · <code>POST /login</code> · <code>PUT /update-mode</code></td><td>login returns JWT <code>{id, mode}</code>; update-mode re-issues it</td></tr>
+        <tr><td><code>/app_limit</code></td><td><code>POST|GET /personal</code>, <code>GET /personal/:packageName</code>, <code>DELETE /personal/:appLimitId</code> · <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental</code></td><td>token; parental routes need <code>mode=parental</code></td></tr>
+        <tr><td><code>/screen_limit</code></td><td><code>POST|GET|DELETE /personal</code> · <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental</code></td><td>same</td></tr>
+        <tr><td><code>/scheduled_window</code></td><td><code>POST|GET /personal</code>, <code>DELETE /personal/:windowId</code> · <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental/:profileId/:windowId</code></td><td>same + body validation</td></tr>
+        <tr><td><code>/child</code> (parent)</td><td><code>POST /profile</code>, <code>GET /profiles</code>, <code>DELETE /profile/:id</code>, <code>POST|DELETE /profile/:id/pairing-code</code>, <code>DELETE /profile/:id/device</code></td><td>token + parental</td></tr>
+        <tr><td><code>/child</code> (device)</td><td><code>POST /link</code> · <code>GET /device/me</code> · <code>PATCH /device</code> · <code>PUT /device/packages</code></td><td><code>/link</code> is open (the code is the credential); the rest use the child device token</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Pairing a child device</h3>
+  <p class="small muted">Click replay to animate. Codes are 8 characters from an alphabet without I/O/0/1, single use, valid 15 minutes.</p>
+  <div class="seq reveal" id="seq">
+    <div class="actor">👩 Parent app</div><div class="actor">🗄️ Server</div><div class="actor">🧒 Child app</div>
+    <div class="seq-body" id="seqBody"><span class="mid"></span></div>
+  </div>
+  <div class="controls"><button class="btn" id="seqReplay" type="button">↻ Replay</button></div>
+  <p>The child token is a JWT with <code>audience: "child"</code> and the device UUID as <code>id</code>, with no expiry. It is revoked through the database: <code>authenticateChildDevice</code> looks up the profile linked to that device on every request and answers <strong>403</strong> once the parent unlinks it, which tells the child app to show the pairing screen again.</p>
+
+  <h3>Schema at a glance</h3>
+  <div class="grid g3 reveal">
+    <div class="card"><h4>Accounts</h4><p class="small"><code>account</code> (email, password_hash, display_name, parental_mode_enabled)</p></div>
+    <div class="card"><h4>Family</h4><p class="small"><code>child_profile</code> (parent_id, child_name, pairing_code + expiry, child_id) · <code>child_device</code> (UUID, android_id, fcm_token, last_seen_at) · <code>child_packages</code></p></div>
+    <div class="card"><h4>Rules</h4><p class="small"><code>personal_*</code> and <code>parental_*</code> versions of <code>screen_limits</code>, <code>app_limits</code> (package_name, 1–1440 min) and <code>scheduled_windows</code> (TIME start/end, weekday bitmask)</p></div>
+  </div>
+
+  <h3>Before you wire the app to it</h3>
+  <div class="acc">
+    <details><summary>Mismatches between the app’s models and the server’s API</summary><div class="inner">
+      <ul>
+        <li><strong>Blocked apps:</strong> the app uses limit <code>0</code> = blocked, but the DB constrains <code>limit_minutes BETWEEN 1 AND 1440</code>. You need a way to store “blocked”.</li>
+        <li><strong>Child limits:</strong> <code>ChildProfile.limits</code> is keyed by <em>app name</em>. The server (and personal limits) use <em>package names</em>.</li>
+        <li><strong>Schedules:</strong> the app stores <code>weekdays</code> as ints (0=Mon) and allows overnight windows (22:00–07:00). The validator expects 7 booleans and rejects <code>startTime &gt;= endTime</code>. The SQL comments disagree on whether Sunday or Monday is bit 1.</li>
+        <li><strong>Pairing codes:</strong> local codes look like <code>SC-1A2B3C4D</code>, the server’s like <code>K7PM2QXA</code> (8 chars, validated by <code>^[A-Za-z0-9]{8}$</code>).</li>
+        <li><strong>Sessions:</strong> <code>PersonalSession</code> needs <code>name</code> and <code>email</code>, but <code>/account/login</code> returns only <code>{message, token}</code>.</li>
+      </ul>
+    </div></details>
+    <details><summary>Server bugs spotted while writing this guide</summary><div class="inner">
+      <ul>
+        <li><code>POST /account/login</code> reads <code>mode</code> before <code>let mode</code> is declared later in the same function. That throws a <code>ReferenceError</code>, so login currently always fails with a 500.</li>
+        <li><code>authenticateToken</code> and login fall back to <code>'default_secret'</code> when <code>JWT_SECRET</code> is missing, while the child token code requires it. Make sure <code>JWT_SECRET</code> is always set.</li>
+        <li>Child names are limited to <code>[a-zA-Z0-9 ]</code>, so accented and Arabic names are rejected (noted in a comment in <code>routers/child.js</code>).</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 12. Recipes ═══════════════════════════ -->
+<section id="recipes">
+  <span class="eyebrow">12 · Recipes</span>
+  <h2>How do I…</h2>
+  <p class="lead">Common changes and the files they touch, in order.</p>
+  <div class="acc reveal">
+    <details><summary>…add a field to an existing state (e.g. a new setting)?</summary><div class="inner">
+      <ol>
+        <li>Add a getter/saver pair to the interface in <code>data/repositories/settings_repository.dart</code>, implement it in <code>data/local/local_settings_repository.dart</code>, and add the key to <code>StorageKeys</code>.</li>
+        <li>In <code>settings_state.dart</code>: add the field, constructor default, <code>copyWith</code> parameter <strong>and</strong> <code>props</code> entry.</li>
+        <li>In <code>settings_cubit.dart</code>: load it (in <code>loadDevicePreferences</code> or <code>loadForSession</code>) and add a <code>setX()</code> that emits and then saves.</li>
+        <li>In the widget: <code>context.select&lt;SettingsCubit, T&gt;((c) =&gt; c.state.x)</code> to show it, <code>context.read&lt;SettingsCubit&gt;().setX(v)</code> to change it.</li>
+        <li>Add a <code>blocTest</code> in <code>test/state/cubits_test.dart</code>.</li>
+      </ol>
+    </div></details>
+    <details><summary>…add a whole new cubit?</summary><div class="inner">
+      <ol>
+        <li>Create <code>lib/state/&lt;name&gt;/&lt;name&gt;_cubit.dart</code> and <code>&lt;name&gt;_state.dart</code> (<code>part of</code>), following an existing pair.</li>
+        <li>Inject the repositories it needs through the constructor. Don’t create them inside the cubit.</li>
+        <li>Add a field and construct it in <code>AppDependencies</code>, then add <code>BlocProvider&lt;NameCubit&gt;.value(...)</code> in <code>app.dart</code>.</li>
+        <li>If it holds per-user data, load it in <code>HomeLoader._load</code> so it reloads on every new session.</li>
+        <li>If it must be cleared on sign-out or account deletion, handle that in <code>SessionCubit</code> (through the repository) or reload it in <code>HomeLoader</code>.</li>
+      </ol>
+    </div></details>
+    <details><summary>…add a screen or a bottom tab?</summary><div class="inner">
+      <ol>
+        <li>Create <code>lib/ui/&lt;feature&gt;/&lt;feature&gt;_screen.dart</code>. Use <code>ActiveProfile.watch(context)</code> if it shows the current user’s rules, and respect <code>profile.canEdit</code> (child devices are read-only).</li>
+        <li>For a tab: add a value to <code>AppTab</code> (icon + label in <code>core/navigation/app_tab.dart</code>), add the label to the 3 ARB files, and add the case to the <code>switch</code> in <code>HomeShell.build</code>.</li>
+        <li>For a pushed screen (like Account or Child detail): <code>Navigator.of(context).push(MaterialPageRoute(...))</code>. The cubits are above <code>MaterialApp</code>, so they’re available on every route.</li>
+      </ol>
+    </div></details>
+    <details><summary>…add or change a translated string?</summary><div class="inner">
+      <ol>
+        <li>Add the key to <code>lib/l10n/app_en.arb</code> (with an <code>@key</code> description/placeholders if needed), then the same key to <code>app_ar.arb</code> and <code>app_fr.arb</code>.</li>
+        <li>Run <code>flutter gen-l10n</code> (it also runs on <code>flutter pub get</code> / <code>flutter run</code> because <code>generate: true</code>).</li>
+        <li>Use it with <code>context.l10n.myKey</code> in widgets, or <code>L10n.current.myKey</code> where there’s no context.</li>
+        <li>Check Arabic for overflow and direction. Long Arabic and French strings are the usual cause of overflow errors; use <code>Flexible</code>/ellipsis.</li>
+        <li>If the native block screen needs it, add it to <code>NativeStrings.kt</code> for all three languages.</li>
+      </ol>
+    </div></details>
+    <details><summary>…call a new native Android API?</summary><div class="inner">
+      <ol>
+        <li>Add a <code>when</code> branch in <code>MainActivity.kt</code>. Use <code>runInBackground(result) { … }</code> for anything slow (package manager, usage events).</li>
+        <li>Add a static method in a Dart service (<code>AppFetchService</code> or <code>AppBlockerService</code>) that calls <code>_channel.invokeMethod('sameName', args)</code> and catches <code>MissingPluginException</code>.</li>
+        <li>Expose it through a repository interface method, so cubits and tests never touch the channel directly.</li>
+        <li>New permission? Declare it in <code>AndroidManifest.xml</code> and add a permission check + “open settings” pair like usage/overlay.</li>
+      </ol>
+    </div></details>
+    <details><summary>…connect the real backend?</summary><div class="inner">
+      <ol>
+        <li><code>flutter pub add http</code> (or dio).</li>
+        <li>Write <code>lib/data/api/api_auth_repository.dart</code> etc. implementing the existing interfaces. Throw <code>AuthException('message')</code> on auth failure; the sign-in screen shows it.</li>
+        <li>Store the JWT in <code>PersonalSession.token</code> and add it as a <code>Bearer</code> header in your client.</li>
+        <li>Swap implementations <strong>only</strong> in <code>app_dependencies.dart</code>. Nothing else should need to change.</li>
+        <li>Keep the <code>ScreenTimeRepository</code> methods that talk to the device (<code>fetchApps</code> usage, permissions, <code>applyBlockingRules</code>) delegating to the native services. Only limits/goal/schedules move to the API.</li>
+        <li>Resolve the mismatches listed in the server section first.</li>
+      </ol>
+    </div></details>
+    <details><summary>…add a new kind of notification?</summary><div class="inner">
+      <ol>
+        <li>Notifications come from <code>NotificationRepository.fetchNotifications</code> (today: <code>DemoData.notifications</code>). Add an <code>AppNotification</code> with a <code>kind</code>, <code>target</code> tab and optional <code>appName</code>.</li>
+        <li>If it should show only under some live condition, add a case to <code>NotificationsCubit.visible()</code> keyed by its id (see <code>NotificationIds</code>).</li>
+        <li>Localize its title/detail in <code>notifications_sheet.dart</code> (demo notifications are translated by id).</li>
+      </ol>
+    </div></details>
+    <details><summary>…make schedules actually block apps?</summary><div class="inner">
+      <p class="small">Not implemented today. Schedules are stored and displayed, and the featured one drives the wind-down reminder, but <code>BlockingRules</code> only carries <code>limits</code> + <code>dailyGoal</code>. You would:</p>
+      <ol>
+        <li>Extend <code>syncBlocking</code> / <code>applyBlockingRules</code> / <code>setBlockingRules</code> to send enabled schedules (start, end, weekdays, app ids). Include them in the dedupe key.</li>
+        <li>Extend <code>BlockingRules</code> save/load and add a <code>BlockReason.Schedule</code> case in <code>decide</code> (handle overnight windows and weekday 0=Mon).</li>
+        <li>Add strings to <code>NativeStrings.kt</code> and a binding in <code>BlockOverlay.bind</code>.</li>
+      </ol>
+    </div></details>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 13. Gotchas ═══════════════════════════ -->
+<section id="gotchas">
+  <span class="eyebrow">13 · Invariants</span>
+  <h2>Don’t break this</h2>
+  <p class="lead">Things that look harmless to change but aren’t.</p>
+  <div class="grid g2 reveal">
+    <div class="card hover"><span class="tag alert">state</span><h4>Never mutate state in place</h4><p class="small">Build new lists and maps (<code>[for (…) …]</code>, <code>copyWith</code>). Equatable compares by value, so emitting a mutated copy of the same list compares equal and nothing rebuilds.</p></div>
+    <div class="card hover"><span class="tag alert">state</span><h4>Every state field is in <code>props</code></h4><p class="small">Otherwise <code>emit</code> treats the new state as unchanged.</p></div>
+    <div class="card hover"><span class="tag warm">semantics</span><h4>Limit values are a contract</h4><p class="small"><code>null</code> = no rule, <code>0</code> = blocked, <code>&gt; 0</code> = minutes per day. Same meaning in Dart (<code>TrackedApp</code>), storage, the channel and Kotlin (<code>BlockReason.decide</code>).</p></div>
+    <div class="card hover"><span class="tag warm">semantics</span><h4>Two keys for app limits</h4><p class="small">Personal limits are keyed by <strong>package id</strong> (<code>appId</code>). Child limits (<code>ChildProfile.limits</code>) are keyed by <strong>app name</strong> and mapped onto device apps by name in <code>ActiveProfile</code>.</p></div>
+    <div class="card hover"><span class="tag">session</span><h4><code>HomeLoader</code> is keyed by session</h4><p class="small"><code>AuthGate</code> uses <code>ObjectKey(session)</code>. A new session builds a new loader that reloads every cubit. Per-user data must be loaded there, not in <code>AppDependencies</code>.</p></div>
+    <div class="card hover"><span class="tag">session</span><h4>Sign-out must stop blocking</h4><p class="small">Native rules outlive the app. <code>SessionCubit.signOut</code>/<code>deleteAccount</code> call <code>stopBlocking()</code> first; keep it that way or the next user inherits the previous user’s blocks.</p></div>
+    <div class="card hover"><span class="tag sage">native</span><h4>Channel names are stringly typed</h4><p class="small"><code>screenora/screen_time</code> and every method name must match <code>MainActivity</code>. A typo gives <code>notImplemented</code> at runtime, not a compile error.</p></div>
+    <div class="card hover"><span class="tag sage">native</span><h4>Keep heavy work off the UI thread</h4><p class="small">Usage-event replay and the package manager are slow. In Kotlin, use <code>runInBackground</code> (activity) or the service’s executor.</p></div>
+    <div class="card hover"><span class="tag">l10n</span><h4>Never edit <code>lib/l10n/generated/</code></h4><p class="small">It’s regenerated from the ARB files. Every key must exist in all three ARBs.</p></div>
+    <div class="card hover"><span class="tag">l10n</span><h4>Think in start/end, not left/right</h4><p class="small">Arabic flips the layout. Use directional insets/alignments and <code>mirrorInRtl</code> for arrow-like icons.</p></div>
+    <div class="card hover"><span class="tag">ui</span><h4>Child devices are read-only</h4><p class="small">Check <code>profile.canEdit</code> before offering edit actions; screens pass <code>null</code> callbacks to disable editing.</p></div>
+    <div class="card hover"><span class="tag">deps</span><h4>Repositories are chosen in one place</h4><p class="small">Only <code>app_dependencies.dart</code> names <code>Local…Repository</code>. Cubits and widgets depend on interfaces. Keep it that way so the backend swap stays a one-file change.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 14. Testing ═══════════════════════════ -->
+<section id="testing">
+  <span class="eyebrow">14 · Safety net</span>
+  <h2>Testing &amp; commands</h2>
+  <div class="grid g2 reveal">
+    <div>
+<pre><code><span class="c"># Flutter app (project root)</span>
+flutter pub get          <span class="c"># also regenerates l10n</span>
+flutter gen-l10n         <span class="c"># after editing ARB files</span>
+flutter analyze          <span class="c"># should report no errors/warnings</span>
+flutter test             <span class="c"># all unit + cubit + widget tests</span>
+flutter run              <span class="c"># on a device / emulator</span>
+flutter build apk --debug
+
+<span class="c"># Server</span>
+cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
+    </div>
+    <div class="card">
+      <h4>What the tests cover</h4>
+      <dl class="kv">
+        <dt>state/cubits_test</dt><dd><code>blocTest</code>s for navigation, settings, session, family and notifications, using real local repositories on mocked SharedPreferences</dd>
+        <dt>app_blocker_service</dt><dd>rules sent to the channel, dedupe in <code>ScreenTimeCubit.syncBlocking</code></dd>
+        <dt>app_fetch_service</dt><dd>channel parsing, permission errors, icon cache</dd>
+        <dt>local_screen_time_repo</dt><dd>limits storage and old-format migration</dd>
+        <dt>localization / smoke</dt><dd>locale resolution; every tab rendered in ar &amp; fr without overflow; switching language from Settings</dd>
+        <dt>formatters / models</dt><dd>durations, clock formats, JSON round-trips</dd>
+      </dl>
+      <p class="small muted">Mock SharedPreferences with <code>SharedPreferences.setMockInitialValues({})</code>. Platform channels can be mocked with <code>TestDefaultBinaryMessengerBinding</code>; otherwise the <code>MissingPluginException</code> fallbacks kick in.</p>
+    </div>
+  </div>
+  <div class="callout good"><span class="ico">✅</span><p><strong>Before you push:</strong> <code>flutter analyze</code> clean, <code>flutter test</code> green, and if you touched UI text, a quick look in Arabic (RTL) and French (longest strings).</p></div>
+  <p class="small muted" style="margin-top:40px">This guide describes the code as of December 2026. If you change something it describes, update this file too.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => s; // content below is authored here, not user input
+
+  /* ─────────── Theme & motion ─────────── */
+  const root = document.documentElement;
+  const themeBtn = $('#themeBtn');
+  const motionBtn = $('#motionBtn');
+  const setTheme = (t) => {
+    root.dataset.theme = t;
+    themeBtn.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+    try { localStorage.setItem('screenora-guide-theme', t); } catch (_) {}
+  };
+  let saved = null;
+  try { saved = localStorage.getItem('screenora-guide-theme'); } catch (_) {}
+  setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  themeBtn.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionStyle = document.createElement('style');
+  motionStyle.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}';
+  const applyMotion = () => {
+    if (reduced) document.head.appendChild(motionStyle); else motionStyle.remove();
+    motionBtn.textContent = reduced ? '▶ Motion' : '⏸ Motion';
+  };
+  motionBtn.addEventListener('click', () => { reduced = !reduced; applyMotion(); });
+  applyMotion();
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+
+  /* ─────────── Progress bar & scroll spy ─────────── */
+  const progress = $('#progress');
+  const tocLinks = $$('#toc a');
+  const sections = tocLinks.map((a) => $(a.getAttribute('href')));
+  const onScroll = () => {
+    const h = document.documentElement;
+    progress.style.transform = `scaleX(${h.scrollTop / (h.scrollHeight - h.clientHeight || 1)})`;
+    let idx = 0;
+    sections.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.35) idx = i; });
+    tocLinks.forEach((a, i) => a.classList.toggle('active', i === idx));
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ─────────── Reveal ─────────── */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  $$('.reveal').forEach((el) => io.observe(el));
+
+  /* ─────────── Copy buttons ─────────── */
+  $$('pre').forEach((pre) => {
+    const b = document.createElement('button');
+    b.className = 'btn copy'; b.type = 'button'; b.textContent = 'Copy';
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.innerText.replace(/Copy$/, '').trim()); b.textContent = 'Copied'; }
+      catch (_) { b.textContent = 'Select & copy'; }
+      setTimeout(() => (b.textContent = 'Copy'), 1400);
+    });
+    pre.appendChild(b);
+  });
+
+  /* ─────────── Layer explorer ─────────── */
+  const nodes = {
+    // UI
+    AuthGate: { band: 0, path: 'lib/ui/auth_gate.dart', rel: ['SessionCubit', 'AuthScreen', 'HomeLoader'],
+      text: 'Root of the navigator. Selects only <code>state.session</code> from SessionCubit: null → <code>AuthScreen</code>, otherwise <code>HomeLoader(key: ObjectKey(session))</code>. The key means a different session always gets a fresh loader.' },
+    AuthScreen: { band: 0, path: 'lib/ui/auth/auth_screen.dart', rel: ['SessionCubit', 'AuthRepository'],
+      text: 'Sign in, sign up, “Google” (demo) and a link to the pair-device screen. Selects <code>isBusy</code> for the spinner. Shows the message of any <code>AuthException</code> thrown by the repository.' },
+    HomeLoader: { band: 0, path: 'lib/ui/home/home_loader.dart', rel: ['SessionCubit', 'SettingsCubit', 'ScreenTimeCubit', 'FamilyCubit', 'NotificationsCubit', 'NavigationCubit', 'HomeShell'],
+      text: 'Loads all per-user data in order (settings → screen time → notifications → family), with loading and retry views. On a child device it signs out if the profile no longer exists.' },
+    HomeShell: { band: 0, path: 'lib/ui/home/home_shell.dart', rel: ['ActiveProfile', 'NavigationCubit', 'ScreenTimeCubit'],
+      text: 'App bar + current tab (AnimatedSwitcher) + NavigationBar. Hides the Children tab unless family mode is on. Refreshes usage on resume and every minute, and calls <code>syncBlocking</code> after each build. Android back goes to Overview first.' },
+    'Tab screens': { band: 0, path: 'lib/ui/{overview,app_limits,schedules,children,settings}/', rel: ['ActiveProfile', 'ScreenTimeCubit', 'FamilyCubit', 'SettingsCubit', 'NavigationCubit'],
+      text: 'Feature screens. They read <code>ActiveProfile.watch</code> or select specific fields, and call cubit methods. Editing is disabled when <code>profile.canEdit</code> is false (child device).' },
+    'Shared widgets': { band: 0, path: 'lib/ui/widgets/', rel: [],
+      text: 'Stateless building blocks (AppCard, AppButton, SvgIcon, UsageMeter, AppPicker, DurationInput, WeekdaySelector, dialogs). They take plain values and callbacks, with no cubit access. Keep them that way so they stay reusable.' },
+    // State
+    SessionCubit: { band: 1, path: 'lib/state/session/', rel: ['AuthRepository', 'FamilyRepository', 'ScreenTimeRepository', 'SettingsRepository', 'NotificationRepository', 'AuthGate', 'AuthScreen'],
+      text: 'Who is signed in. Owns sign-in/up, pairing, password change, sign-out and account deletion. The only cubit that uses several repositories, for clean-up on sign-out and deletion.' },
+    SettingsCubit: { band: 1, path: 'lib/state/settings/', rel: ['SettingsRepository', 'Tab screens', 'ActiveProfile'],
+      text: 'Theme, language, reminders (device-wide) and family mode (per account). The root BlocBuilder listens to it to rebuild MaterialApp.' },
+    ScreenTimeCubit: { band: 1, path: 'lib/state/screen_time/', rel: ['ScreenTimeRepository', 'HomeShell', 'Tab screens', 'ActiveProfile'],
+      text: 'Apps with usage and limits, daily goal, schedules, weekly activity, permission flags. Pushes the effective rules to the native blocker (deduped).' },
+    FamilyCubit: { band: 1, path: 'lib/state/family/', rel: ['FamilyRepository', 'Tab screens', 'ActiveProfile'],
+      text: 'A parent’s child profiles and their statuses, or the single paired profile on a child device.' },
+    NotificationsCubit: { band: 1, path: 'lib/state/notifications/', rel: ['NotificationRepository', 'Tab screens'],
+      text: 'Notification items with read/dismiss. <code>NotificationsCubit.visible()</code> is a pure function that filters items against live data (reminders setting, TikTok limit).' },
+    NavigationCubit: { band: 1, path: 'lib/state/navigation/', rel: ['HomeShell', 'Tab screens'],
+      text: 'Current tab, plus an “edit this app” request with a counter so App limits can open the editor once per request (e.g. from a notification).' },
+    ActiveProfile: { band: 1, path: 'lib/state/active_profile.dart', rel: ['SessionCubit', 'ScreenTimeCubit', 'FamilyCubit', 'SettingsCubit', 'HomeShell', 'Tab screens'],
+      text: 'Not a cubit: a value object built by <code>ActiveProfile.watch(context)</code> from four cubits. Answers name, isChild, canEdit, effective apps/limits, schedules and daily goal.' },
+    // Data
+    AuthRepository: { band: 2, path: 'lib/data/repositories/auth_repository.dart', rel: ['SessionCubit', 'LocalStore', 'FamilyRepository'],
+      text: 'restore/signIn/signUp/Google/pair/changePassword/signOut/delete. Local impl accepts anything and writes the <code>session</code> key. Pairing goes through <code>FamilyRepository.linkDevice</code>.' },
+    ScreenTimeRepository: { band: 2, path: 'lib/data/repositories/screen_time_repository.dart', rel: ['ScreenTimeCubit', 'SessionCubit', 'AppFetchService', 'AppBlockerService', 'LocalStore'],
+      text: 'Mixes device access (apps, usage, permissions, blocking) with stored rules (limits, goal, schedules). The local impl reads apps/usage from AppFetchService and stores only limits.' },
+    FamilyRepository: { band: 2, path: 'lib/data/repositories/family_repository.dart', rel: ['FamilyCubit', 'SessionCubit', 'AuthRepository', 'LocalStore'],
+      text: 'Child profiles: fetch, find by code, add, update, remove, regenerate code, link device, status. Local status: linked → idle, otherwise disconnected.' },
+    SettingsRepository: { band: 2, path: 'lib/data/repositories/settings_repository.dart', rel: ['SettingsCubit', 'SessionCubit', 'LocalStore'],
+      text: 'Theme, language, reminders (device prefs) and family-enabled per email.' },
+    NotificationRepository: { band: 2, path: 'lib/data/repositories/notification_repository.dart', rel: ['NotificationsCubit', 'SessionCubit', 'LocalStore'],
+      text: 'Fetch (demo list minus dismissed, with read flags), markRead, dismiss, clear, all per user.' },
+    AppFetchService: { band: 2, path: 'lib/data/services/app_fetch_service.dart', rel: ['ScreenTimeRepository', 'MainActivity'],
+      text: 'Static wrapper for reading apps, usage and icons over the channel. Converts native <code>NO_PERMISSION</code> into <code>UsagePermissionException</code>. Caches icons in memory.' },
+    AppBlockerService: { band: 2, path: 'lib/data/services/app_blocker_service.dart', rel: ['ScreenTimeRepository', 'MainActivity'],
+      text: 'Static wrapper for overlay permission, <code>setRules</code>, <code>setLanguage</code> (deduped, called from MaterialApp.builder) and <code>stop</code>.' },
+    // Platform
+    LocalStore: { band: 3, path: 'lib/data/local/local_store.dart', rel: ['AuthRepository', 'ScreenTimeRepository', 'FamilyRepository', 'SettingsRepository', 'NotificationRepository'],
+      text: 'JSON read/write/remove over SharedPreferences. Unreadable values return null instead of throwing. All keys are in <code>StorageKeys</code>.' },
+    MainActivity: { band: 3, path: 'android/…/MainActivity.kt', rel: ['AppFetchService', 'AppBlockerService', 'BlockerService'],
+      text: 'Handles <code>screenora/screen_time</code> calls. Slow work runs on a single-thread executor. Saves rules and starts/stops the service.' },
+    BlockerService: { band: 3, path: 'android/…/BlockerService.kt', rel: ['MainActivity', 'BlockOverlay'],
+      text: 'Foreground service: every 3 s takes a usage snapshot, runs <code>BlockReason.decide</code>, and shows or hides the overlay. Restarted after boot by <code>BootReceiver</code>.' },
+    BlockOverlay: { band: 3, path: 'android/…/BlockOverlay.kt', rel: ['BlockerService'],
+      text: 'Full-screen window over the blocked app that swallows touches and has a “Go home” button. Localized via <code>NativeStrings</code>, RTL-aware.' },
+  };
+  const bands = $$('#bands .band .chips');
+  Object.entries(nodes).forEach(([name, n]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = name; b.dataset.node = name;
+    bands[n.band].appendChild(b);
+  });
+  const inspector = $('#inspector');
+  const relatedOf = (name) => {
+    const set = new Set(nodes[name].rel);
+    Object.entries(nodes).forEach(([k, v]) => { if (v.rel.includes(name)) set.add(k); });
+    set.delete(name);
+    return set;
+  };
+  $('#bands').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    const name = chip.dataset.node; const rel = relatedOf(name);
+    $$('#bands .chip').forEach((c) => {
+      c.classList.toggle('sel', c.dataset.node === name);
+      c.classList.toggle('rel', rel.has(c.dataset.node));
+    });
+    bands.forEach((b) => b.classList.add('dim'));
+    const n = nodes[name];
+    inspector.innerHTML = `<div class="body"><h4>${name}</h4><div class="path">${n.path}</div><p>${n.text}</p>` +
+      (rel.size ? `<p class="small muted">Talks to: ${[...rel].map((r) => `<code>${r}</code>`).join(' ')}</p>` : '') + '</div>';
+  });
+
+  /* ─────────── Startup stepper ─────────── */
+  const steps = [
+    { t: 'main()', f: 'lib/main.dart', d: '<code>WidgetsFlutterBinding.ensureInitialized()</code> so plugins (SharedPreferences, channels) can be used before <code>runApp</code>.' },
+    { t: 'Open storage', f: 'lib/app_dependencies.dart', d: '<code>AppDependencies.create()</code> starts with <code>LocalStore.create()</code>, which wraps <code>SharedPreferences.getInstance()</code>.' },
+    { t: 'Build repositories', f: 'lib/app_dependencies.dart', d: 'Five <code>Local…Repository</code> instances, typed as their <em>interfaces</em>. <code>LocalAuthRepository</code> receives the family repository because pairing marks a profile as linked.<div class="callout info"><span class="ico">🔁</span><p>This is the backend swap point: replace a Local class with an Api class here and nothing else changes.</p></div>' },
+    { t: 'Build cubits', f: 'lib/app_dependencies.dart', d: 'Six cubits get their repositories through constructors. <code>SessionCubit</code> gets all five because sign-out and account deletion clean up across them.' },
+    { t: 'Device preferences', f: 'SettingsCubit.loadDevicePreferences', d: 'Theme, language and reminders are loaded <em>before</em> the first frame so the app opens in the right theme and language without flicker.' },
+    { t: 'Restore session', f: 'SessionCubit.restore', d: 'Reads the <code>session</code> key: a <code>PersonalSession</code>, a <code>ChildSession</code>, or nothing.' },
+    { t: 'runApp → providers', f: 'lib/app.dart', d: '<code>MultiBlocProvider</code> exposes the six cubits with <code>.value</code>. A <code>BlocBuilder</code> on settings builds <code>MaterialApp</code> with theme, <code>locale</code> (null = follow phone), delegates and <code>resolveAppLocale</code>. Its <code>builder</code> updates <code>L10n.current</code> and sends the language to native code.' },
+    { t: 'AuthGate decides', f: 'lib/ui/auth_gate.dart', d: 'No session → <code>AuthScreen</code>. A session → <code>HomeLoader</code> keyed by that session object.' },
+    { t: 'HomeLoader loads', f: 'lib/ui/home/home_loader.dart', d: 'Resets navigation, then: <code>settings.loadForSession</code> → <code>screenTime.load(storageKey)</code> (apps, goal, schedules, weekly activity, permissions in parallel) → <code>notifications.load</code> → <code>family.loadForParent(email)</code> or <code>loadForChild(code)</code>. A FutureBuilder shows a spinner, or an error view with Retry.' },
+    { t: 'HomeShell runs', f: 'lib/ui/home/home_shell.dart', d: 'Renders the current tab. Registers a lifecycle observer (refresh usage on resume) and a 1-minute timer while in the foreground. After every build it sends the effective rules to the native blocker (only if they changed).' },
+  ];
+  const stepsEl = $('#steps'); const fill = $('#stepFill'); const view = $('#stepView');
+  steps.forEach((s, i) => {
+    const li = document.createElement('li'); li.dataset.n = i + 1; li.textContent = s.t;
+    li.addEventListener('click', () => { stopPlay(); go(i); });
+    stepsEl.appendChild(li);
+  });
+  let cur = 0; let timer = null;
+  const go = (i) => {
+    cur = Math.max(0, Math.min(steps.length - 1, i));
+    $$('li', stepsEl).forEach((li, k) => { li.classList.toggle('cur', k === cur); li.classList.toggle('done', k < cur); });
+    const lis = $$('li', stepsEl);
+    const target = lis[cur];
+    fill.style.height = `${target.offsetTop + 12 - 10}px`;
+    const s = steps[cur];
+    view.innerHTML = `<div class="body" style="animation:fadein .35s ease"><div class="file">${s.f}</div><h4>${cur + 1}. ${s.t}</h4><p>${s.d}</p><p class="small muted">Step ${cur + 1} of ${steps.length}</p></div>`;
+  };
+  const playBtn = $('#playStep');
+  const stopPlay = () => { clearInterval(timer); timer = null; playBtn.textContent = '▶ Play'; };
+  playBtn.addEventListener('click', () => {
+    if (timer) return stopPlay();
+    if (cur >= steps.length - 1) go(0);
+    playBtn.textContent = '⏸ Pause';
+    timer = setInterval(() => { if (cur >= steps.length - 1) return stopPlay(); go(cur + 1); }, 2600);
+  });
+  $('#prevStep').addEventListener('click', () => { stopPlay(); go(cur - 1); });
+  $('#nextStep').addEventListener('click', () => { stopPlay(); go(cur + 1); });
+  go(0);
+
+  /* ─────────── Cubit explorer ─────────── */
+  const cubits = {
+    SessionCubit: {
+      file: 'lib/state/session/',
+      state: { session: 'Session? — PersonalSession | ChildSession | null', isBusy: 'true while a sign-in request runs', '(getters)': 'isSignedIn, isChild, personal' },
+      methods: { 'restore()': 'load saved session', 'signIn / signUp / signInWithGoogle': 'via _run: busy → new session; on error clears busy and rethrows', 'pairDevice(code) → bool': 'false if the code is unknown', 'changePassword(p)': 'adult only', 'signOut()': 'stopBlocking → auth.signOut → empty state', 'deleteAccount()': 'removes children, family flag, rules, notifications, then the account' },
+      users: 'AuthGate (select session), AuthScreen (select isBusy), PairDeviceScreen, HomeLoader, SessionActions, AccountScreen',
+      note: '<code>copyWith(session: () =&gt; value)</code> takes a function so you can explicitly set the session to <code>null</code>.' },
+    SettingsCubit: {
+      file: 'lib/state/settings/',
+      state: { themeMode: 'ThemeMode (default light)', language: 'AppLanguage (default system)', remindersEnabled: 'bool, drives the wind-down notification', familyEnabled: 'bool, per signed-in adult' },
+      methods: { 'loadDevicePreferences()': 'theme, language, reminders (at startup)', 'loadForSession(session)': 'familyEnabled (false for child)', 'setThemeMode / setLanguage / setRemindersEnabled': 'emit, then save', 'setFamilyEnabled(email, v)': 'emit, then save' },
+      users: 'app.dart BlocBuilder (theme + language), SettingsScreen, AppearanceCard, LanguageCard, ActiveProfile, visible notifications',
+      note: 'Turning family mode on also calls <code>FamilyCubit.addSampleChildIfEmpty()</code>. The Settings screen coordinates that, not the cubit.' },
+    ScreenTimeCubit: {
+      file: 'lib/state/screen_time/',
+      state: { apps: 'List<TrackedApp> with minutesUsed + limit', dailyGoal: 'int minutes, 0 = unlimited', schedules: 'List<Schedule>', weeklyActivity: 'WeeklyActivity? (current + previous week)', usageAccessGranted: 'bool', overlayAccessGranted: 'bool' },
+      methods: { 'load(userId)': 'six fetches in parallel; resets the sync key', 'refreshUsage()': 'apps + permissions; guarded against overlap; ignores failures; checks isClosed', 'syncBlocking(apps, goal)': 'deduped push to native blocker', 'stopBlocking()': 'clears native rules', 'setDailyGoal / setAppLimit / saveSchedules / toggleSchedule': 'emit, then save', 'openUsageAccessSettings / openOverlaySettings': 'system pages' },
+      users: 'HomeShell, Overview cards, AppLimitsScreen, SchedulesScreen, ChildDetailScreen (usage), PermissionsCard, ActiveProfile',
+      note: 'Private, non-UI fields (<code>_userId</code>, <code>_refreshing</code>, <code>_syncedRules</code>) stay in the cubit, not the state, so they never trigger rebuilds.' },
+    FamilyCubit: {
+      file: 'lib/state/family/',
+      state: { children: 'List<ChildProfile> of the parent', statuses: 'Map<code, ChildStatus>', pairedChild: 'ChildProfile? on a child device', '(helpers)': 'statusOf(child), findChild(code)' },
+      methods: { 'loadForParent(email)': 'children + statuses', 'loadForChild(code) → bool': 'false if the profile is gone', 'addChild(name)': 'creates with a new pairing code', 'addSampleChildIfEmpty()': 'first-time family mode', 'updateChild(child)': 'emit, then save (goal, limits, schedules, alerts)', 'removeChild / signChildOut': 'signChildOut regenerates the code, unlinking the device' },
+      users: 'ChildrenScreen, ChildDetailScreen, SettingsScreen, HomeLoader, ActiveProfile',
+      note: 'Child limits use app <em>names</em> as keys: <code>child.withAppLimit(app.name, limit)</code>.' },
+    NotificationsCubit: {
+      file: 'lib/state/notifications/',
+      state: { items: 'List<AppNotification>, read and unread' },
+      methods: { 'load(session)': 'per user', 'markRead(ids)': 'emit, then save', 'dismiss(id)': 'emit, then save', 'static visible(state, …)': 'pure filter: wind-down follows the first schedule + reminders; TikTok alert only while at limit' },
+      users: 'watchVisibleNotifications (app bar badge + sheet), NotificationsSheet',
+      note: 'Tapping a notification marks it read and calls <code>NavigationCubit.go(target, editApp: appName)</code>.' },
+    NavigationCubit: {
+      file: 'lib/state/navigation/',
+      state: { current: 'AppTab (default overview)', appToEdit: 'String? app name to open in the limit editor', editRequest: 'int counter, bumped per edit request' },
+      methods: { 'go(tab, {editApp})': 'switch tab; with editApp bumps the counter', 'reset()': 'back to overview (keeps the counter)' },
+      users: 'HomeShell (select current), AppLimitsScreen (keys its view by editRequest), TopAppsCard, ScheduleStrip, ProfileSheet, NotificationsSheet',
+      note: 'The counter makes a repeated request for the same app still count as new.' },
+  };
+  const tabsEl = $('#cubitTabs'); const panel = $('#cubitPanel');
+  const showCubit = (name) => {
+    $$('.tab', tabsEl).forEach((t) => t.classList.toggle('on', t.dataset.c === name));
+    const c = cubits[name];
+    const dl = (o) => `<dl class="kv">${Object.entries(o).map(([k, v]) => `<dt>${k}</dt><dd>${v.replace(/</g, '&lt;')}</dd>`).join('')}</dl>`;
+    panel.innerHTML = `<div class="tab-panel grid g2">
+      <div class="card"><span class="tag sage">state</span> <span class="small muted">${c.file}</span>${dl(c.state)}</div>
+      <div class="card"><span class="tag">methods</span>${dl(c.methods)}</div>
+      <div class="card" style="grid-column:1/-1"><p class="small"><strong>Used by:</strong> ${c.users}</p><p class="small muted">💡 ${c.note}</p></div>
+    </div>`;
+  };
+  Object.keys(cubits).forEach((name, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = name; b.dataset.c = name;
+    b.setAttribute('role', 'tab');
+    b.addEventListener('click', () => showCubit(name));
+    tabsEl.appendChild(b);
+  });
+  showCubit('SessionCubit');
+
+  /* ─────────── ActiveProfile switch ─────────── */
+  const profiles = {
+    personal: {
+      rows: [['name', 'Alex Morgan', 'session.personal.name'], ['isChild / canEdit', 'false / true', 'session is PersonalSession'], ['familyEnabled', 'false', 'SettingsState.familyEnabled'], ['apps', 'device apps + own limits', 'ScreenTimeState.apps'], ['schedules', 'own', 'ScreenTimeState.schedules'], ['dailyGoal', 'own', 'ScreenTimeState.dailyGoal'], ['accountLabel', 'Personal', 'L10n.current']],
+      notes: '<h4>Adult, family mode off</h4><p class="small">The default after sign-in. Four tabs (no Children tab). Every edit goes to <code>ScreenTimeCubit</code> and is stored under the adult’s email. The blocker enforces their own limits and goal.</p>' },
+    parent: {
+      rows: [['name', 'Alex Morgan', 'session.personal.name'], ['isChild / canEdit', 'false / true', 'session is PersonalSession'], ['familyEnabled', 'true', 'SettingsState.familyEnabled'], ['apps', 'device apps + own limits', 'ScreenTimeState.apps'], ['schedules', 'own', 'ScreenTimeState.schedules'], ['dailyGoal', 'own', 'ScreenTimeState.dailyGoal'], ['accountLabel', 'Family', 'L10n.current']],
+      notes: '<h4>Adult, family mode on</h4><p class="small">Adds the <strong>Children</strong> tab. The parent’s <em>own</em> rules are unchanged. Each child’s goal, limits and schedules are edited in <code>ChildDetailScreen</code> through <code>FamilyCubit.updateChild</code> and stored inside the <code>ChildProfile</code>.</p><p class="small">Pairing card shows a QR (<code>qr_flutter</code>) + code. “Sign device out” regenerates the code.</p>' },
+    child: {
+      rows: [['name', 'Leo', 'family.pairedChild.name'], ['isChild / canEdit', 'true / false', 'session is ChildSession'], ['familyEnabled', 'false', 'always false on a child'], ['apps', 'device apps + child.limits[app.name]', 'ScreenTimeState.apps × ChildProfile.limits'], ['schedules', 'parent-set', 'ChildProfile.schedules'], ['dailyGoal', 'parent-set', 'ChildProfile.dailyGoal'], ['accountLabel', 'Child', 'L10n.current']],
+      notes: '<h4>Child device</h4><p class="small">Reached through “Link a child device” (QR scan via <code>mobile_scanner</code> or typed code). Everything is read-only, and screens show “Your parent manages these rules”. The blocker enforces the <strong>parent’s</strong> rules because <code>HomeShell</code> syncs <code>profile.apps</code> / <code>profile.dailyGoal</code>.</p><p class="small">If the parent removes the child or regenerates the code, <code>HomeLoader</code> finds no profile and signs the device out. Without a backend this only works on the same phone; <code>DEMO-KIDS</code> always opens “Leo”.</p>' },
+  };
+  const ptBody = $('#profileTable tbody'); const pNotes = $('#profileNotes');
+  const showProfile = (p) => {
+    $$('#profileSwitch button').forEach((b) => b.classList.toggle('on', b.dataset.p === p));
+    ptBody.innerHTML = profiles[p].rows.map(([a, b, c]) => `<tr class="flash"><td><code>${a}</code></td><td>${b}</td><td class="small muted">${c}</td></tr>`).join('');
+    pNotes.innerHTML = profiles[p].notes;
+  };
+  $('#profileSwitch').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showProfile(b.dataset.p); });
+  showProfile('personal');
+
+  /* ─────────── Action tracer ─────────── */
+  const traces = {
+    'Set an app limit': {
+      steps: [
+        [0, 'LimitEditorSheet', 'User picks “45 min” for TikTok on the App limits tab.'],
+        [0, 'AppLimitsScreen.onLimitChanged', 'Calls <code>screenTime.setAppLimit(app, 45)</code> and <code>Toast.show(...)</code>.'],
+        [1, 'ScreenTimeCubit.setAppLimit', 'Emits a new state right away with <code>app.withLimit(45)</code> (optimistic).'],
+        [2, 'LocalScreenTimeRepository.saveAppLimit', 'Reads the <code>{appId: minutes}</code> map, updates it…'],
+        [3, "SharedPreferences 'apps:<email>'", '…and writes it back as JSON.'],
+        [0, 'HomeShell rebuilds', 'ActiveProfile changed → post-frame <code>_syncBlocking(profile)</code>.'],
+        [1, 'ScreenTimeCubit.syncBlocking', 'New key (goal + sorted appId=limit) ≠ last key → send.'],
+        [2, 'AppBlockerService.setRules', "<code>invokeMethod('setBlockingRules', {limits, dailyGoal})</code>"],
+        [3, 'MainActivity → BlockerService', 'Saves <code>BlockingRules</code>, starts or refreshes the foreground service. Enforced within ~3 s.'],
+      ],
+      sum: 'The UI changes before storage finishes. The native blocker gets the update through the <em>rebuild</em>, not through the setter, which is why child devices and personal devices share the same sync path.' },
+    'Switch language': {
+      steps: [
+        [0, 'LanguageCard', 'User taps “العربية”.'],
+        [1, 'SettingsCubit.setLanguage', 'Emits <code>language: AppLanguage.arabic</code>.'],
+        [2, 'LocalSettingsRepository.saveLanguage', "Writes <code>'ar'</code> (or removes the key for “Phone language”)."],
+        [3, "SharedPreferences 'language'", 'Persisted for the next launch.'],
+        [0, 'BlocBuilder in app.dart', '<code>buildWhen</code> sees the language change → MaterialApp rebuilds with <code>locale: ar</code>. Directionality flips to RTL.'],
+        [0, 'MaterialApp.builder', '<code>L10n.update(l10n)</code> for context-free code + <code>AppBlockerService.setLanguage(\'ar\')</code>.'],
+        [3, 'MainActivity setLanguage', '<code>NativeStrings.save</code>. If it changed and rules exist, restarts the service so the notification is re-posted in Arabic.'],
+      ],
+      sum: 'One emit drives Flutter strings, layout direction, and native strings. Widgets using <code>context.l10n</code> rebuild automatically.' },
+    'Sign out': {
+      steps: [
+        [0, 'SessionActions.signOut', 'Pops pushed routes (e.g. Profile) back to the first route.'],
+        [1, 'SessionCubit.signOut', 'Coordinates the clean-up.'],
+        [2, 'ScreenTimeRepository.stopBlocking', '→ <code>AppBlockerService.stop()</code>'],
+        [3, 'MainActivity stopBlocking', 'Clears native rules, stops BlockerService.'],
+        [2, 'AuthRepository.signOut', 'Local impl removes the session…'],
+        [3, "SharedPreferences 'session'", '…key.'],
+        [1, 'emit(SessionState())', 'session = null.'],
+        [0, 'AuthGate', 'Its <code>select</code> sees null → shows AuthScreen. The old HomeLoader/HomeShell are disposed.'],
+      ],
+      sum: 'User data (limits, schedules…) stays stored under the user’s key, so signing back in restores it. Only <code>deleteAccount</code> wipes it.' },
+    'Pair a child device': {
+      steps: [
+        [0, 'PairDeviceScreen', 'Child scans the parent’s QR or types the code.'],
+        [1, 'SessionCubit.pairDevice(code)', 'Returns false if unknown (screen shows an error).'],
+        [2, 'LocalAuthRepository.pairChildDevice', 'Normalizes the code, calls <code>FamilyRepository.linkDevice</code>.'],
+        [3, "SharedPreferences 'children'", 'Profile marked <code>linked: true</code>.'],
+        [3, "SharedPreferences 'session'", 'Saves <code>{role: child, code}</code>.'],
+        [1, 'emit(session: ChildSession)', ''],
+        [0, 'AuthGate → HomeLoader', 'New key → loads; <code>family.loadForChild(code)</code> sets <code>pairedChild</code>.'],
+        [1, 'ActiveProfile (child)', 'Read-only; apps carry the parent-set limits.'],
+        [2, 'syncBlocking → setRules', 'The child phone now enforces the parent’s rules natively.'],
+      ],
+      sum: 'With a backend, step 3 becomes <code>POST /child/link</code> returning a device token, and the profile is fetched from the server instead of local storage.' },
+    'Refresh usage': {
+      steps: [
+        [0, 'HomeShell lifecycle', 'App resumed (or the 1-minute timer fires).'],
+        [1, 'ScreenTimeCubit.refreshUsage', 'Skips if no user or already refreshing.'],
+        [2, 'LocalScreenTimeRepository.fetchApps', 'Device apps + saved limits.'],
+        [2, 'AppFetchService.fetchInstalledAppsWithUsage', "<code>invokeListMethod('getInstalledAppsWithUsage')</code>"],
+        [3, 'ScreenTimeHelper.usageSnapshot', 'Background thread: replays usage events since midnight → ms per package.'],
+        [2, 'Fallbacks', 'No permission → apps with 0 min. No plugin (tests) → DemoData.apps.'],
+        [1, 'emit(copyWith(apps, permissions))', 'Unless the cubit was closed meanwhile.'],
+        [0, 'Overview / App limits', 'Rings, meters and the permissions card update.'],
+      ],
+      sum: 'Granting a permission in Android Settings and coming back triggers this same path, so the permission card disappears automatically.' },
+  };
+  const picker = $('#tracerPicker'); const rowsEl = $('#traceRows'); const sumEl = $('#traceSum');
+  let traceToken = 0; let currentTrace = Object.keys(traces)[0];
+  const runTrace = async (name) => {
+    currentTrace = name;
+    const token = ++traceToken;
+    $$('.btn', picker).forEach((b) => b.classList.toggle('on', b.dataset.t === name));
+    const t = traces[name];
+    rowsEl.innerHTML = '';
+    sumEl.innerHTML = `<span class="ico">🧭</span><p>${t.sum}</p>`;
+    const els = t.steps.map(([lane, title, desc], i) => {
+      const d = document.createElement('div');
+      d.className = 'tstep';
+      d.style.gridColumn = String(lane + 1);
+      d.style.gridRow = String(i + 1);
+      d.innerHTML = `<span class="num">${i + 1}</span><b>${title.replace(/</g, '&lt;')}</b>${desc}`;
+      rowsEl.appendChild(d);
+      return d;
+    });
+    for (let i = 0; i < els.length; i++) {
+      await wait(i === 0 ? 120 : 650);
+      if (token !== traceToken) return;
+      els.forEach((e) => e.classList.remove('now'));
+      els[i].classList.add('show', 'now');
+    }
+    await wait(900);
+    if (token === traceToken) els.forEach((e) => e.classList.remove('now'));
+  };
+  Object.keys(traces).forEach((name) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = name; b.dataset.t = name;
+    b.addEventListener('click', () => runTrace(name));
+    picker.appendChild(b);
+  });
+  $('#replayTrace').addEventListener('click', () => runTrace(currentTrace));
+  const traceIO = new IntersectionObserver((en) => { if (en[0].isIntersecting) { runTrace(currentTrace); traceIO.disconnect(); } }, { threshold: 0.3 });
+  traceIO.observe($('#trace'));
+
+  /* ─────────── Blocker loop ring ─────────── */
+  const ringProg = $('#ringProg'); const ringSec = $('#ringSec'); const loopLis = $$('#loopSteps li');
+  const CIRC = 2 * Math.PI * 65;
+  ringProg.style.strokeDasharray = CIRC;
+  let t0 = performance.now();
+  const tick = (now) => {
+    if (!reduced) {
+      const p = ((now - t0) % 3000) / 3000;
+      ringProg.style.strokeDashoffset = String(CIRC * (1 - p));
+      ringSec.textContent = `${(3 - p * 3).toFixed(1)}s`;
+      const phase = p < 0.25 ? 0 : p < 0.6 ? 1 : p < 0.8 ? 2 : 3;
+      loopLis.forEach((li, i) => li.classList.toggle('on', i === phase));
+    } else {
+      ringProg.style.strokeDashoffset = '0';
+      ringSec.textContent = '3.0s';
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  /* ─────────── Decision simulator (mirrors BlockReason.decide) ─────────── */
+  const sim = { fg: $('#simFg'), limit: $('#simLimit'), used: $('#simUsed'), total: $('#simTotal'), goal: $('#simGoal') };
+  const exempt = new Set(['launcher', 'com.screenora.app', 'dialer']);
+  const fmt = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim() : `${m} min`);
+  const decide = () => {
+    const fg = sim.fg.value; const lim = sim.limit.value === 'none' ? null : Number(sim.limit.value);
+    let used = Number(sim.used.value); let total = Number(sim.total.value); const goal = Number(sim.goal.value);
+    if (total < used) { total = used; sim.total.value = String(used); }
+    $('#simUsedO').textContent = `${used} min`; $('#simTotalO').textContent = `${total} min`; $('#simGoalO').textContent = goal ? `${goal} min` : 'none';
+    const names = { 'com.instagram.android': 'Instagram', launcher: 'Home screen', 'com.screenora.app': 'Screenora', dialer: 'Phone' };
+    $('#simAppName').textContent = names[fg];
+    const v = $('#simVerdict'); const ov = $('#simOverlay');
+    let reason = null; let cls = 'ok'; let text = 'null → no overlay';
+    if (exempt.has(fg)) { cls = 'skip'; text = 'exempt package → null (never covered)'; }
+    else if (lim === 0) { reason = ['🚫', 'Instagram is blocked', 'Your limit for this app is set to blocked.']; text = 'AppBlocked(com.instagram.android)'; }
+    else if (lim !== null && used >= lim) { reason = ['⏳', 'Time’s up for Instagram', `You used ${fmt(used)} of your ${fmt(lim)} today.`]; text = `AppLimit(used=${used}, limit=${lim})`; }
+    else if (goal > 0 && total >= goal) { reason = ['🌙', 'Daily screen limit reached', `${fmt(total)} of ${fmt(goal)} used today.`]; text = `DailyLimit(used=${total}, goal=${goal})`; }
+    if (reason) { cls = 'block'; $('.oi', ov).textContent = reason[0]; $('#ovTitle').textContent = reason[1]; $('#ovDetail').textContent = reason[2]; }
+    v.className = `verdict ${cls}`; v.textContent = text;
+    ov.classList.toggle('up', !!reason);
+  };
+  Object.values(sim).forEach((el) => el.addEventListener('input', decide));
+  decide();
+
+  /* ─────────── Locale simulator (mirrors resolveAppLocale) ─────────── */
+  const supported = ['en', 'ar', 'fr'];
+  const names = { en: 'English', ar: 'العربية (Arabic)', fr: 'Français' };
+  const locOut = $('#locOut');
+  const resolve = () => {
+    const phone = $('#locPhone').value; const setting = $('#locSetting').value;
+    const primary = phone.split('-')[0];
+    const viaPhone = supported.includes(primary) ? primary : 'en';
+    const lang = setting === 'system' ? viaPhone : setting;
+    const rtl = lang === 'ar';
+    const stored = setting === 'system' ? '(key removed)' : `'${setting}'`;
+    let why;
+    if (setting !== 'system') why = `Forced by Settings: <code>MaterialApp.locale = Locale('${setting}')</code>.`;
+    else if (supported.includes(primary)) why = `<code>locale: null</code> → <code>resolveAppLocale</code> matches the phone’s language code <code>${primary}</code>${phone.includes('-') && primary !== phone ? ` (region <code>${phone.split('-')[1]}</code> is ignored)` : ''}.`;
+    else why = `<code>locale: null</code> → <code>${primary}</code> isn’t supported → falls back to <code>L10n.fallbackLocale</code> (English).`;
+    locOut.innerHTML = `<div class="verdict ${rtl ? 'skip' : 'ok'} flash">→ ${names[lang]} · ${rtl ? 'RTL' : 'LTR'}</div>
+      <p class="small">${why}</p>
+      <dl class="kv small"><dt>SharedPreferences language</dt><dd>${stored}</dd><dt>native NativeStrings</dt><dd>'${lang}'</dd><dt>clock format</dt><dd>${lang === 'fr' ? '24-hour (use24HourClock = "true")' : '12-hour'}</dd></dl>`;
+  };
+  $('#locPhone').addEventListener('change', resolve); $('#locSetting').addEventListener('change', resolve);
+  resolve();
+
+  /* ─────────── Pairing sequence ─────────── */
+  const seqMsgs = [
+    [0, 1, 'POST /child/profile {childName}'],
+    [1, 0, '201 {childProfileId}'],
+    [0, 1, 'POST /child/profile/:id/pairing-code'],
+    [1, 0, '201 {pairingCode, expiresInMinutes} → QR / read aloud'],
+    [2, 1, 'POST /child/link {pairingCode, androidId, deviceName}'],
+    [1, 2, '201 {deviceToken, deviceId, childName}'],
+    [2, 1, 'PUT /child/device/packages [{packageName, appLabel}]'],
+    [2, 1, 'GET /child/device/me  (startup check)'],
+    [2, 1, 'PATCH /child/device  (heartbeat, ≤ every 5 min)'],
+    [0, 1, 'DELETE /child/profile/:id/device  (unlink)'],
+    [1, 2, '403 on next request → show pairing screen'],
+  ];
+  const seqBody = $('#seqBody'); const X = [16.66, 50, 83.33];
+  let seqToken = 0;
+  const runSeq = async () => {
+    const token = ++seqToken;
+    $$('.msg', seqBody).forEach((m) => m.remove());
+    const els = seqMsgs.map(([a, b, label]) => {
+      const m = document.createElement('div'); m.className = 'msg';
+      const left = Math.min(X[a], X[b]); const width = Math.abs(X[a] - X[b]);
+      m.innerHTML = `<div class="arrow ${a > b ? 'rev' : ''}" style="left:${left}%;width:${width}%"></div><div class="txt" style="left:${left + width / 2}%">${label}</div>`;
+      seqBody.appendChild(m); return m;
+    });
+    for (const m of els) { await wait(420); if (token !== seqToken) return; m.classList.add('show'); }
+  };
+  $('#seqReplay').addEventListener('click', runSeq);
+  const seqIO = new IntersectionObserver((en) => { if (en[0].isIntersecting) { runSeq(); seqIO.disconnect(); } }, { threshold: 0.3 });
+  seqIO.observe($('#seq'));
+})();
+</script>
+</body>
+</html>

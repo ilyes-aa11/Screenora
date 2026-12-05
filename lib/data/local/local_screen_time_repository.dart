@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 
-import '../models/focus_settings.dart';
 import '../models/schedule.dart';
 import '../models/tracked_app.dart';
 import '../models/weekly_activity.dart';
@@ -137,20 +136,6 @@ class LocalScreenTimeRepository implements ScreenTimeRepository {
   }
 
   @override
-  Future<FocusSettings> fetchFocusSettings(String userId) async {
-    return _store.read<FocusSettings>(
-          StorageKeys.focus(userId),
-          (json) => FocusSettings.fromJson(json! as Map<String, dynamic>),
-        ) ??
-        DemoData.focusSettings;
-  }
-
-  @override
-  Future<void> saveFocusSettings(String userId, FocusSettings settings) {
-    return _store.write(StorageKeys.focus(userId), settings.toJson());
-  }
-
-  @override
   Future<WeeklyActivity> fetchWeeklyActivity(String userId) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -170,6 +155,5 @@ class LocalScreenTimeRepository implements ScreenTimeRepository {
     await _store.remove(StorageKeys.apps(userId));
     await _store.remove(StorageKeys.goal(userId));
     await _store.remove(StorageKeys.schedules(userId));
-    await _store.remove(StorageKeys.focus(userId));
   }
 }

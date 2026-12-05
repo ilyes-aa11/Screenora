@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/active_profile.dart';
-import '../../state/screen_time_controller.dart';
+import '../../state/screen_time/screen_time_cubit.dart';
 import '../widgets/page_intro.dart';
 import 'widgets/schedules_section.dart';
 
@@ -13,7 +13,7 @@ class SchedulesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profile = ActiveProfile.watch(context);
-    final screenTime = context.read<ScreenTimeController>();
+    final screenTime = context.read<ScreenTimeCubit>();
     final l = context.l10n;
 
     return ListView(
@@ -27,7 +27,7 @@ class SchedulesScreen extends StatelessWidget {
         SchedulesSection(
           title: l.schedulesYours,
           schedules: profile.schedules,
-          apps: profile.ruleApps,
+          apps: profile.apps,
           onChanged: profile.canEdit ? screenTime.saveSchedules : null,
         ),
       ],

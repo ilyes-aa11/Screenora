@@ -546,21 +546,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loadErrorRetry => 'حاول مرة أخرى';
 
   @override
-  String get focusCompleteTitle => 'اكتملت جلسة التركيز';
-
-  @override
-  String focusCompleteDetail(String duration) {
-    return 'خصصت $duration للتركيز.';
-  }
-
-  @override
-  String get focusCompleteToast => 'اكتملت جلسة التركيز. خذ لحظة للتمدد.';
-
-  @override
   String get notificationsTitle => 'الإشعارات';
-
-  @override
-  String get notificationsPaused => 'متوقفة أثناء التركيز';
 
   @override
   String notificationsUnread(int count) {
@@ -574,10 +560,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsMarkAllRead => 'تعليم الكل كمقروء';
 
   @override
-  String get notificationsPausedEmpty =>
-      'ستعود التحديثات عند إيقاف جلسة التركيز مؤقتًا أو إنهائها.';
-
-  @override
   String get notificationsEmpty => 'لا توجد إشعارات لعرضها.';
 
   @override
@@ -585,9 +567,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationTimeToday => 'اليوم';
-
-  @override
-  String get notificationTimeJustNow => 'الآن';
 
   @override
   String notificationLimitTitle(String app) {
@@ -625,57 +604,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get overviewDescription =>
       'تابع وقت الشاشة وأفسح المجال لما يهمك حقًا.';
-
-  @override
-  String get focusEyebrow => 'جلسة تركيز';
-
-  @override
-  String get focusTitle => 'شيء واحد في كل مرة.';
-
-  @override
-  String get focusBody => 'اضبط مؤقتًا وامنح شيئًا واحدًا\nكامل انتباهك.';
-
-  @override
-  String get focusAlertsHidden => 'تنبيهات Screenora مخفية';
-
-  @override
-  String focusAppsBlocked(int count) {
-    return '$count تطبيقات محظورة';
-  }
-
-  @override
-  String get focusReset => 'إعادة ضبط مؤقت التركيز';
-
-  @override
-  String get focusPause => 'إيقاف مؤقت';
-
-  @override
-  String get focusResume => 'استئناف الجلسة';
-
-  @override
-  String get focusStart => 'ابدأ التركيز';
-
-  @override
-  String get focusCustomize => 'تخصيص';
-
-  @override
-  String get focusSettingsTitle => 'إعدادات التركيز';
-
-  @override
-  String get focusTimer => 'مؤقت التركيز';
-
-  @override
-  String get focusHideNotifications => 'إخفاء إشعارات Screenora';
-
-  @override
-  String get focusAppsToBlock => 'تطبيقات تُحظر أثناء التركيز';
-
-  @override
-  String get focusDemoNote =>
-      'تجريبي فقط. لا تتأثر التطبيقات الأخرى وإشعارات الجهاز.';
-
-  @override
-  String get focusSave => 'حفظ إعدادات التركيز';
 
   @override
   String get permissionsFinishSetup => 'أكمل إعداد Screenora';
@@ -812,9 +740,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appLimitsSetLimit => 'تعيين حد';
-
-  @override
-  String get appLimitsBlockedByFocus => 'محظور أثناء التركيز';
 
   @override
   String appLimitsUsed(String category, String duration) {

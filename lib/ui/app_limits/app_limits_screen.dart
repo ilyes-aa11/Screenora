@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/utils/toast.dart';
 import '../../l10n/l10n.dart';
 import '../../state/active_profile.dart';
-import '../../state/navigation_controller.dart';
-import '../../state/screen_time_controller.dart';
+import '../../state/navigation/navigation_cubit.dart';
+import '../../state/screen_time/screen_time_cubit.dart';
 import '../widgets/page_intro.dart';
 import 'widgets/app_limits_view.dart';
 
@@ -15,8 +15,8 @@ class AppLimitsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profile = ActiveProfile.watch(context);
-    final navigation = context.watch<NavigationController>();
-    final screenTime = context.read<ScreenTimeController>();
+    final navigation = context.watch<NavigationCubit>().state;
+    final screenTime = context.read<ScreenTimeCubit>();
     final l = context.l10n;
 
     return ListView(
@@ -31,10 +31,9 @@ class AppLimitsScreen extends StatelessWidget {
           // A new edit request (e.g. from a notification) rebuilds the view
           // so it opens that app's editor.
           key: ValueKey(navigation.editRequest),
-          apps: profile.ruleApps,
+          apps: profile.apps,
           totalMinutes: profile.totalMinutes,
           dailyGoal: profile.dailyGoal,
-          focusBlockedApps: profile.focusBlockedApps,
           initialEditApp: profile.canEdit ? navigation.appToEdit : null,
           onGoalChanged: profile.canEdit ? screenTime.setDailyGoal : null,
           onLimitChanged: profile.canEdit

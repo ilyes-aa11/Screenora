@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../core/navigation/app_tab.dart';
@@ -7,7 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/tracked_app.dart';
 import '../../../l10n/l10n.dart';
-import '../../../state/navigation_controller.dart';
+import '../../../state/navigation/navigation_cubit.dart';
 import '../../widgets/app_badge.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/feature_icon.dart';
@@ -23,7 +23,7 @@ class TopAppsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final navigation = context.read<NavigationController>();
+    final navigation = context.read<NavigationCubit>();
     final topApps = [...apps]..sort((a, b) => b.minutesUsed.compareTo(a.minutesUsed));
 
     return AppCard(

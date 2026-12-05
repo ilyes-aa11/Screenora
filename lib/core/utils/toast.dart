@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Shows short confirmation messages from anywhere, including controllers.
+/// Shows short confirmation messages from anywhere, including cubits.
 ///
 /// [messengerKey] is attached to the app's `MaterialApp`.
 abstract final class Toast {

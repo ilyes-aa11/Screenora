@@ -1,7 +1,6 @@
 import '../../core/navigation/app_tab.dart';
 import '../models/app_notification.dart';
 import '../models/child_profile.dart';
-import '../models/focus_settings.dart';
 import '../models/schedule.dart';
 import '../models/tracked_app.dart';
 
@@ -94,8 +93,6 @@ abstract final class DemoData {
       enabled: false,
     ),
   ];
-
-  static const focusSettings = FocusSettings();
 
   /// Screen time for each day of last week (Mon → Sun), in minutes.
   static const previousWeek = <int>[193, 232, 183, 266, 241, 158, 139];

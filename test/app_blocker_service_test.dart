@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screenora/data/models/tracked_app.dart';
 import 'package:screenora/data/repositories/screen_time_repository.dart';
 import 'package:screenora/data/services/app_blocker_service.dart';
-import 'package:screenora/state/screen_time_controller.dart';
+import 'package:screenora/state/screen_time/screen_time_cubit.dart';
 
 void main() {
   const channel = MethodChannel('screenora/screen_time');
@@ -35,19 +35,19 @@ void main() {
     });
   });
 
-  group('ScreenTimeController.syncBlocking', () {
+  group('ScreenTimeCubit.syncBlocking', () {
     test('sends only apps with a limit, and skips unchanged rules', () async {
       final repository = _RecordingRepository();
-      final controller = ScreenTimeController(repository);
+      final cubit = ScreenTimeCubit(repository);
       const apps = [
         TrackedApp(name: 'Video', appId: 'com.video', category: 'Video', limit: 30),
         TrackedApp(name: 'Game', appId: 'com.game', category: 'Games', limit: 0),
         TrackedApp(name: 'Notes', appId: 'com.notes', category: 'Other'),
       ];
 
-      await controller.syncBlocking(apps, 120);
-      await controller.syncBlocking(apps.reversed.toList(), 120); // same rules
-      await controller.syncBlocking(apps, 90); // new daily limit
+      await cubit.syncBlocking(apps, 120);
+      await cubit.syncBlocking(apps.reversed.toList(), 120); // same rules
+      await cubit.syncBlocking(apps, 90); // new daily limit
 
       expect(repository.applied.map((r) => r.$1), [
         {'com.video': 30, 'com.game': 0},
@@ -58,12 +58,12 @@ void main() {
 
     test('resends after stopBlocking', () async {
       final repository = _RecordingRepository();
-      final controller = ScreenTimeController(repository);
+      final cubit = ScreenTimeCubit(repository);
       const apps = [TrackedApp(name: 'A', appId: 'a', category: 'Other', limit: 5)];
 
-      await controller.syncBlocking(apps, 0);
-      await controller.stopBlocking();
-      await controller.syncBlocking(apps, 0);
+      await cubit.syncBlocking(apps, 0);
+      await cubit.stopBlocking();
+      await cubit.syncBlocking(apps, 0);
 
       expect(repository.applied, hasLength(2));
       expect(repository.stopped, 1);

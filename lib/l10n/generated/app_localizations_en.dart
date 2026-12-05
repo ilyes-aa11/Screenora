@@ -544,22 +544,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadErrorRetry => 'Try again';
 
   @override
-  String get focusCompleteTitle => 'Focus session complete';
-
-  @override
-  String focusCompleteDetail(String duration) {
-    return 'You made time for $duration of focus.';
-  }
-
-  @override
-  String get focusCompleteToast =>
-      'Focus session complete. Take a moment to stretch.';
-
-  @override
   String get notificationsTitle => 'Notifications';
-
-  @override
-  String get notificationsPaused => 'Paused during focus';
 
   @override
   String notificationsUnread(int count) {
@@ -573,10 +558,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsMarkAllRead => 'Mark all read';
 
   @override
-  String get notificationsPausedEmpty =>
-      'Updates will return when you pause or finish your focus session.';
-
-  @override
   String get notificationsEmpty => 'No notifications to show.';
 
   @override
@@ -584,9 +565,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationTimeToday => 'Today';
-
-  @override
-  String get notificationTimeJustNow => 'Just now';
 
   @override
   String notificationLimitTitle(String app) {
@@ -624,58 +602,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get overviewDescription =>
       'Keep track of your screen time and make more room for what matters.';
-
-  @override
-  String get focusEyebrow => 'FOCUS SESSION';
-
-  @override
-  String get focusTitle => 'One thing at a time.';
-
-  @override
-  String get focusBody =>
-      'Set a timer and give one thing\nyour full attention.';
-
-  @override
-  String get focusAlertsHidden => 'Screenora alerts hidden';
-
-  @override
-  String focusAppsBlocked(int count) {
-    return '$count apps marked blocked';
-  }
-
-  @override
-  String get focusReset => 'Reset focus timer';
-
-  @override
-  String get focusPause => 'Pause session';
-
-  @override
-  String get focusResume => 'Resume session';
-
-  @override
-  String get focusStart => 'Start focus';
-
-  @override
-  String get focusCustomize => 'Customize';
-
-  @override
-  String get focusSettingsTitle => 'Focus settings';
-
-  @override
-  String get focusTimer => 'Focus timer';
-
-  @override
-  String get focusHideNotifications => 'Hide Screenora notifications';
-
-  @override
-  String get focusAppsToBlock => 'Apps to block during focus';
-
-  @override
-  String get focusDemoNote =>
-      'Demo only. Other apps and device notifications aren’t affected.';
-
-  @override
-  String get focusSave => 'Save focus settings';
 
   @override
   String get permissionsFinishSetup => 'Finish setting up Screenora';
@@ -812,9 +738,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appLimitsSetLimit => 'Set limit';
-
-  @override
-  String get appLimitsBlockedByFocus => 'Blocked during focus';
 
   @override
   String appLimitsUsed(String category, String duration) {

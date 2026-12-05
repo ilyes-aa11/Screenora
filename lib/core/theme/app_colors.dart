@@ -32,9 +32,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.chartActive,
     required this.chartOver,
     required this.chartOverActive,
-    required this.focusGradient,
-    required this.focusGlow,
-    required this.focusStar,
+    required this.bannerGradient,
   });
 
   final Color canvas;
@@ -63,9 +61,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color chartActive;
   final Color chartOver;
   final Color chartOverActive;
-  final List<Color> focusGradient;
-  final Color focusGlow;
-  final Color focusStar;
+  final List<Color> bannerGradient;
 
   static const light = AppColors(
     canvas: Color(0xFFFAF8F4),
@@ -94,9 +90,7 @@ class AppColors extends ThemeExtension<AppColors> {
     chartActive: Color(0xFF7753CD),
     chartOver: Color(0xFFEA6786),
     chartOverActive: Color(0xFFC12950),
-    focusGradient: [Color(0xFF2B2146), Color(0xFF372751), Color(0xFF513071)],
-    focusGlow: Color(0xFFBC92F9),
-    focusStar: Color(0xFFFBE8BC),
+    bannerGradient: [Color(0xFF2B2146), Color(0xFF372751), Color(0xFF513071)],
   );
 
   static const dark = AppColors(
@@ -126,9 +120,7 @@ class AppColors extends ThemeExtension<AppColors> {
     chartActive: Color(0xFFB6A0F5),
     chartOver: Color(0xFFE64A73),
     chartOverActive: Color(0xFFFF90A6),
-    focusGradient: [Color(0xFF221C40), Color(0xFF2B2255), Color(0xFF3A2E69)],
-    focusGlow: Color(0xFFAA8AFC),
-    focusStar: Color(0xFFB7F6E8),
+    bannerGradient: [Color(0xFF221C40), Color(0xFF2B2255), Color(0xFF3A2E69)],
   );
 
   /// The tokens never change at runtime, so copying returns the same palette.

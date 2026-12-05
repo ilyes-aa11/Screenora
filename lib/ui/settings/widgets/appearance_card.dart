@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/l10n.dart';
-import '../../../state/settings_controller.dart';
+import '../../../state/settings/settings_cubit.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/feature_icon.dart';
 import '../../widgets/svg_icon.dart';
@@ -16,7 +16,8 @@ class AppearanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final settings = context.watch<SettingsController>();
+    final settings = context.read<SettingsCubit>();
+    final themeMode = context.select<SettingsCubit, ThemeMode>((cubit) => cubit.state.themeMode);
     final l = context.l10n;
 
     return AppCard(
@@ -44,7 +45,7 @@ class AppearanceCard extends StatelessWidget {
               Expanded(
                 child: _ThemeOption(
                   mode: ThemeMode.light,
-                  selected: settings.themeMode == ThemeMode.light,
+                  selected: themeMode == ThemeMode.light,
                   onTap: () => settings.setThemeMode(ThemeMode.light),
                 ),
               ),
@@ -52,7 +53,7 @@ class AppearanceCard extends StatelessWidget {
               Expanded(
                 child: _ThemeOption(
                   mode: ThemeMode.dark,
-                  selected: settings.themeMode == ThemeMode.dark,
+                  selected: themeMode == ThemeMode.dark,
                   onTap: () => settings.setThemeMode(ThemeMode.dark),
                 ),
               ),

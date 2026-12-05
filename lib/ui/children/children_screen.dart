@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/child_profile.dart';
 import '../../l10n/l10n.dart';
-import '../../state/family_controller.dart';
+import '../../state/family/family_cubit.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
 import '../widgets/common.dart';
@@ -26,7 +26,7 @@ class ChildrenScreen extends StatelessWidget {
   }
 
   Future<void> _addChild(BuildContext context) async {
-    final family = context.read<FamilyController>();
+    final family = context.read<FamilyCubit>();
     final name = await showAddChildDialog(context);
     if (name == null || !context.mounted) return;
     final child = await family.addChild(name);
@@ -35,7 +35,7 @@ class ChildrenScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final family = context.watch<FamilyController>();
+    final family = context.watch<FamilyCubit>().state;
     final children = family.children;
     final l = context.l10n;
 

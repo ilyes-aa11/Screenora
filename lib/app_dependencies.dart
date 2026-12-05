@@ -9,15 +9,14 @@ import 'data/repositories/family_repository.dart';
 import 'data/repositories/notification_repository.dart';
 import 'data/repositories/screen_time_repository.dart';
 import 'data/repositories/settings_repository.dart';
-import 'state/family_controller.dart';
-import 'state/focus_timer_controller.dart';
-import 'state/navigation_controller.dart';
-import 'state/notification_controller.dart';
-import 'state/screen_time_controller.dart';
-import 'state/session_controller.dart';
-import 'state/settings_controller.dart';
+import 'state/family/family_cubit.dart';
+import 'state/navigation/navigation_cubit.dart';
+import 'state/notifications/notifications_cubit.dart';
+import 'state/screen_time/screen_time_cubit.dart';
+import 'state/session/session_cubit.dart';
+import 'state/settings/settings_cubit.dart';
 
-/// Builds every repository and controller the app needs.
+/// Builds every repository and cubit the app needs.
 ///
 /// ─── Connecting your backend ───────────────────────────────────────────
 /// This is the only file that knows which implementation is used. Replace a
@@ -30,19 +29,17 @@ class AppDependencies {
     required this.session,
     required this.settings,
     required this.screenTime,
-    required this.focusTimer,
     required this.family,
     required this.notifications,
     required this.navigation,
   });
 
-  final SessionController session;
-  final SettingsController settings;
-  final ScreenTimeController screenTime;
-  final FocusTimerController focusTimer;
-  final FamilyController family;
-  final NotificationController notifications;
-  final NavigationController navigation;
+  final SessionCubit session;
+  final SettingsCubit settings;
+  final ScreenTimeCubit screenTime;
+  final FamilyCubit family;
+  final NotificationsCubit notifications;
+  final NavigationCubit navigation;
 
   static Future<AppDependencies> create() async {
     final store = await LocalStore.create();
@@ -55,19 +52,18 @@ class AppDependencies {
     final NotificationRepository notificationRepository = LocalNotificationRepository(store);
 
     final dependencies = AppDependencies._(
-      session: SessionController(
+      session: SessionCubit(
         auth: authRepository,
         family: familyRepository,
         screenTime: screenTimeRepository,
         settings: settingsRepository,
         notifications: notificationRepository,
       ),
-      settings: SettingsController(settingsRepository),
-      screenTime: ScreenTimeController(screenTimeRepository),
-      focusTimer: FocusTimerController(),
-      family: FamilyController(familyRepository),
-      notifications: NotificationController(notificationRepository),
-      navigation: NavigationController(),
+      settings: SettingsCubit(settingsRepository),
+      screenTime: ScreenTimeCubit(screenTimeRepository),
+      family: FamilyCubit(familyRepository),
+      notifications: NotificationsCubit(notificationRepository),
+      navigation: NavigationCubit(),
     );
 
     // Load what the first screen needs, so the app opens without flicker.

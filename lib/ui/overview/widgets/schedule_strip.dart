@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../core/navigation/app_tab.dart';
 import '../../../data/models/schedule.dart';
 import '../../../l10n/l10n.dart';
-import '../../../state/navigation_controller.dart';
-import '../../../state/screen_time_controller.dart';
+import '../../../state/navigation/navigation_cubit.dart';
+import '../../../state/screen_time/screen_time_cubit.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feature_icon.dart';
@@ -34,13 +34,13 @@ class ScheduleStrip extends StatelessWidget {
                 : Switch(
                     value: schedule.enabled,
                     onChanged: (_) =>
-                        context.read<ScreenTimeController>().toggleSchedule(schedule.id),
+                        context.read<ScreenTimeCubit>().toggleSchedule(schedule.id),
                   ),
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
-              onPressed: () => context.read<NavigationController>().go(AppTab.schedules),
+              onPressed: () => context.read<NavigationCubit>().go(AppTab.schedules),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

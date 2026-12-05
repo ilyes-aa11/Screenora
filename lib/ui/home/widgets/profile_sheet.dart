@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../core/navigation/app_tab.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/active_profile.dart';
-import '../../../state/navigation_controller.dart';
+import '../../../state/navigation/navigation_cubit.dart';
 import '../../widgets/common.dart';
 import '../../widgets/svg_icon.dart';
 import '../session_actions.dart';
@@ -62,7 +62,7 @@ class ProfileSheet extends StatelessWidget {
             trailing: SvgIcon(AppIcon.chevron, color: colors.muted),
             onTap: () {
               Navigator.of(context).pop();
-              context.read<NavigationController>().go(AppTab.settings);
+              context.read<NavigationCubit>().go(AppTab.settings);
             },
           ),
           if (!profile.isChild)

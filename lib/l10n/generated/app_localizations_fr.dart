@@ -549,22 +549,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loadErrorRetry => 'Réessayer';
 
   @override
-  String get focusCompleteTitle => 'Session de concentration terminée';
-
-  @override
-  String focusCompleteDetail(String duration) {
-    return 'Vous vous êtes accordé $duration de concentration.';
-  }
-
-  @override
-  String get focusCompleteToast =>
-      'Session de concentration terminée. Prenez un moment pour vous étirer.';
-
-  @override
   String get notificationsTitle => 'Notifications';
-
-  @override
-  String get notificationsPaused => 'En pause pendant la concentration';
 
   @override
   String notificationsUnread(int count) {
@@ -578,10 +563,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationsMarkAllRead => 'Tout marquer comme lu';
 
   @override
-  String get notificationsPausedEmpty =>
-      'Les notifications reviendront quand vous mettrez en pause ou terminerez votre session.';
-
-  @override
   String get notificationsEmpty => 'Aucune notification à afficher.';
 
   @override
@@ -589,9 +570,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationTimeToday => 'Aujourd’hui';
-
-  @override
-  String get notificationTimeJustNow => 'À l’instant';
 
   @override
   String notificationLimitTitle(String app) {
@@ -630,58 +608,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get overviewDescription =>
       'Suivez votre temps d’écran et faites plus de place à ce qui compte.';
-
-  @override
-  String get focusEyebrow => 'SESSION DE CONCENTRATION';
-
-  @override
-  String get focusTitle => 'Une chose à la fois.';
-
-  @override
-  String get focusBody =>
-      'Lancez un minuteur et accordez à une seule chose\ntoute votre attention.';
-
-  @override
-  String get focusAlertsHidden => 'Alertes Screenora masquées';
-
-  @override
-  String focusAppsBlocked(int count) {
-    return '$count apps marquées bloquées';
-  }
-
-  @override
-  String get focusReset => 'Réinitialiser le minuteur';
-
-  @override
-  String get focusPause => 'Mettre en pause';
-
-  @override
-  String get focusResume => 'Reprendre';
-
-  @override
-  String get focusStart => 'Démarrer';
-
-  @override
-  String get focusCustomize => 'Personnaliser';
-
-  @override
-  String get focusSettingsTitle => 'Réglages de concentration';
-
-  @override
-  String get focusTimer => 'Minuteur';
-
-  @override
-  String get focusHideNotifications => 'Masquer les notifications Screenora';
-
-  @override
-  String get focusAppsToBlock => 'Apps à bloquer pendant la concentration';
-
-  @override
-  String get focusDemoNote =>
-      'Démo uniquement. Les autres apps et les notifications de l’appareil ne sont pas affectées.';
-
-  @override
-  String get focusSave => 'Enregistrer les réglages';
 
   @override
   String get permissionsFinishSetup => 'Terminez la configuration de Screenora';
@@ -819,9 +745,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get appLimitsSetLimit => 'Définir';
-
-  @override
-  String get appLimitsBlockedByFocus => 'Bloquée pendant la concentration';
 
   @override
   String appLimitsUsed(String category, String duration) {

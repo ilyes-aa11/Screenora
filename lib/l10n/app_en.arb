@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-
   "languageSectionTitle": "Language",
   "languageSectionSubtitle": "Choose the language Screenora uses.",
   "languageSystem": "Phone language",
@@ -8,7 +7,6 @@
   "languageEnglish": "English",
   "languageArabic": "العربية",
   "languageFrench": "Français",
-
   "weekdayMonday": "Monday",
   "weekdayTuesday": "Tuesday",
   "weekdayWednesday": "Wednesday",
@@ -43,16 +41,57 @@
   "monthNov": "Nov",
   "monthDec": "Dec",
   "longDate": "{weekday}, {month} {day}",
-  "@longDate": {"placeholders": {"weekday": {"type": "String"}, "month": {"type": "String"}, "day": {"type": "int"}}},
-
+  "@longDate": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "durationMinutes": "{minutes}m",
-  "@durationMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "durationHours": "{hours}h",
-  "@durationHours": {"placeholders": {"hours": {"type": "int"}}},
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "durationHoursMinutes": "{hours}h {minutes}m",
-  "@durationHoursMinutes": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "longDuration": "{hours} hr {minutes} min",
-  "@longDuration": {"placeholders": {"hours": {"type": "String"}, "minutes": {"type": "String"}}},
+  "@longDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "hoursUnitShort": "h",
   "minutesUnitShort": "m",
   "hoursUnit": "hr",
@@ -60,31 +99,27 @@
   "timeAm": "AM",
   "timePm": "PM",
   "use24HourClock": "false",
-  "@use24HourClock": {"description": "Write \"true\" if this language normally uses a 24-hour clock."},
-
+  "@use24HourClock": {
+    "description": "Write \"true\" if this language normally uses a 24-hour clock."
+  },
   "greetingMorning": "Good morning",
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
-
   "tabOverview": "Overview",
   "tabAppLimits": "App limits",
   "tabSchedules": "Schedules",
   "tabChildren": "Children",
   "tabSettings": "Settings",
-
   "childStatusActive": "Connected · active",
   "childStatusIdle": "Connected · offline",
   "childStatusDisconnected": "Not connected",
-
   "daysNone": "No days selected",
   "daysEveryDay": "Every day",
   "daysWeekdays": "Mon – Fri",
   "daysWeekend": "Sat – Sun",
-
   "accountChild": "Child account",
   "accountFamily": "Family account",
   "accountPersonal": "Personal account",
-
   "categoryAll": "All apps",
   "categoryGames": "Games",
   "categoryMusic": "Music",
@@ -101,7 +136,6 @@
   "categoryLifestyle": "Lifestyle",
   "categoryUtilities": "Utilities",
   "categoryOther": "Other",
-
   "commonCancel": "Cancel",
   "commonSignOut": "Sign out",
   "commonDelete": "Delete",
@@ -113,7 +147,6 @@
   "commonBlocked": "Blocked",
   "commonLimitReached": "Limit reached",
   "commonParentManages": "Your parent manages these rules. You can see them here.",
-
   "authEyebrow": "PERSONAL ACCOUNT",
   "authCreateTitle": "Create your account",
   "authWelcomeBack": "Welcome back",
@@ -149,7 +182,6 @@
   "authBannerEyebrow": "A DIGITAL WELLBEING SPACE",
   "authBannerTitle": "More life.\nLess screen.",
   "authBannerBody": "Build a little more balance into your day, one habit at a time.",
-
   "pairEnterCode": "Enter the pairing code from your parent.",
   "pairScanNotFound": "That code isn’t available here. Ask your parent for their pairing code.",
   "pairCodeNotFound": "That code wasn’t found. Check it with your parent.",
@@ -158,13 +190,24 @@
   "pairSubtitle": "Scan the QR code your parent shows you, or enter their pairing code below.",
   "pairCodeLabel": "Pairing code",
   "pairCodeHint": "e.g. {code}",
-  "@pairCodeHint": {"placeholders": {"code": {"type": "String"}}},
+  "@pairCodeHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "pairLinkDevice": "Link device",
   "pairDemoHint": "Try {code} to preview a child account. Until a backend is connected, family pairing only works on this device.",
-  "@pairDemoHint": {"placeholders": {"code": {"type": "String"}}},
+  "@pairDemoHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "pairStopCamera": "Stop camera",
   "pairOpenCamera": "Open camera",
-
   "accountPasswordChanged": "Demo password change complete. No password was stored.",
   "accountDeleteTitle": "Delete account?",
   "accountDeleteMessage": "Delete this demo profile and its child profiles from this device?",
@@ -187,101 +230,135 @@
   "accountParentManages": "Your parent manages your profile and screen-time settings.",
   "accountActions": "Account actions",
   "accountUnlinkDevice": "Unlink this device",
-
   "loadErrorTitle": "Something went wrong",
   "loadErrorMessage": "Your data couldn’t be loaded. Check your connection and try again.",
   "loadErrorRetry": "Try again",
-
-  "focusCompleteTitle": "Focus session complete",
-  "focusCompleteDetail": "You made time for {duration} of focus.",
-  "@focusCompleteDetail": {"placeholders": {"duration": {"type": "String"}}},
-  "focusCompleteToast": "Focus session complete. Take a moment to stretch.",
-
   "notificationsTitle": "Notifications",
-  "notificationsPaused": "Paused during focus",
   "notificationsUnread": "{count} unread",
-  "@notificationsUnread": {"placeholders": {"count": {"type": "int"}}},
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsCaughtUp": "You’re all caught up",
   "notificationsMarkAllRead": "Mark all read",
-  "notificationsPausedEmpty": "Updates will return when you pause or finish your focus session.",
   "notificationsEmpty": "No notifications to show.",
   "notificationTimeUpcoming": "Upcoming",
   "notificationTimeToday": "Today",
-  "notificationTimeJustNow": "Just now",
   "notificationLimitTitle": "{app} reached its limit",
-  "@notificationLimitTitle": {"placeholders": {"app": {"type": "String"}}},
+  "@notificationLimitTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "notificationLimitDetail": "You’ve used {duration} today.",
-  "@notificationLimitDetail": {"placeholders": {"duration": {"type": "String"}}},
+  "@notificationLimitDetail": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "notificationWeeklyTitle": "Your weekly activity is ready",
   "notificationWeeklyDetail": "See how your screen time has changed this week.",
-
   "profileSheetPreferences": "Preferences",
-
   "overviewHello": "Hello, {name}",
-  "@overviewHello": {"placeholders": {"name": {"type": "String"}}},
+  "@overviewHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "overviewGreeting": "{greeting}, {name}",
-  "@overviewGreeting": {"placeholders": {"greeting": {"type": "String"}, "name": {"type": "String"}}},
+  "@overviewGreeting": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "overviewTitle": "A little more balance.",
   "overviewDescription": "Keep track of your screen time and make more room for what matters.",
-
-  "focusEyebrow": "FOCUS SESSION",
-  "focusTitle": "One thing at a time.",
-  "focusBody": "Set a timer and give one thing\nyour full attention.",
-  "focusAlertsHidden": "Screenora alerts hidden",
-  "focusAppsBlocked": "{count} apps marked blocked",
-  "@focusAppsBlocked": {"placeholders": {"count": {"type": "int"}}},
-  "focusReset": "Reset focus timer",
-  "focusPause": "Pause session",
-  "focusResume": "Resume session",
-  "focusStart": "Start focus",
-  "focusCustomize": "Customize",
-  "focusSettingsTitle": "Focus settings",
-  "focusTimer": "Focus timer",
-  "focusHideNotifications": "Hide Screenora notifications",
-  "focusAppsToBlock": "Apps to block during focus",
-  "focusDemoNote": "Demo only. Other apps and device notifications aren’t affected.",
-  "focusSave": "Save focus settings",
-
   "permissionsFinishSetup": "Finish setting up Screenora",
   "permissionsAllowAccess": "Allow access",
   "permissionsUsageBody": "Usage access lets Screenora measure how long you spend in each app. Until then, every app shows 0 minutes and no limit can run out.",
   "permissionsAllowUsage": "Allow usage access",
   "permissionsOverlayBody": "“Display over other apps” lets Screenora cover an app once its limit, or your daily screen limit, is used up.",
   "permissionsAllowOverlay": "Allow display over apps",
-
   "screenTimeTitle": "Screen time",
   "screenTimeWithinGoal": "Within goal",
   "screenTimeOverGoal": "Over goal",
   "screenTimeGoalReached": "Goal reached",
   "screenTimeToday": "TODAY",
   "screenTimeOfGoal": "of {duration} daily goal",
-  "@screenTimeOfGoal": {"placeholders": {"duration": {"type": "String"}}},
+  "@screenTimeOfGoal": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "screenTimeNoLimit": "No daily limit",
   "screenTimeSameAsYesterday": "Same as yesterday",
   "screenTimeLessThanYesterday": "{percent}% less than yesterday",
-  "@screenTimeLessThanYesterday": {"placeholders": {"percent": {"type": "int"}}},
+  "@screenTimeLessThanYesterday": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "screenTimeMoreThanYesterday": "{percent}% more than yesterday",
-  "@screenTimeMoreThanYesterday": {"placeholders": {"percent": {"type": "int"}}},
+  "@screenTimeMoreThanYesterday": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "screenTimeOver": " over",
   "screenTimeLeft": " left",
-
   "topAppsTitle": "Top apps",
   "topAppsAll": "All apps",
-
   "weeklyTitle": "Weekly activity",
   "weeklyAverage": "Daily average",
   "weeklyNoActivity": "No activity yet",
   "weeklyThisWeek": "This week",
   "weeklyLastWeek": "Last week",
-
   "appLimitsEyebrow": "Digital boundaries",
   "appLimitsDescription": "Set a daily goal for each app and see how much time you’ve used.",
   "limitRuleRemoved": "{app} rule removed.",
-  "@limitRuleRemoved": {"placeholders": {"app": {"type": "String"}}},
+  "@limitRuleRemoved": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "limitBlocked": "{app} blocked in this demo.",
-  "@limitBlocked": {"placeholders": {"app": {"type": "String"}}},
+  "@limitBlocked": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "limitSaved": "{app} limit saved.",
-  "@limitSaved": {"placeholders": {"app": {"type": "String"}}},
+  "@limitSaved": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "appLimitsSearchHint": "Find an app…",
   "appLimitsNoneFound": "No apps found",
   "appLimitsTryAnother": "Try another name or category.",
@@ -292,27 +369,47 @@
   "appLimitsEmptySection": "No apps in this section.",
   "appLimitsNoLimit": "No limit",
   "appLimitsSetLimit": "Set limit",
-  "appLimitsBlockedByFocus": "Blocked during focus",
   "appLimitsUsed": "{category} · {duration} used",
-  "@appLimitsUsed": {"placeholders": {"category": {"type": "String"}, "duration": {"type": "String"}}},
-
+  "@appLimitsUsed": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "dailyGoalTitle": "Daily screen-time goal",
   "dailyGoalAcrossApps": "Across all apps",
   "dailyGoalSetByParent": "Set by your parent",
   "dailyGoalUnlimited": "Unlimited screen time · App-specific rules still apply",
   "dailyGoalSave": "Save goal",
-
   "limitEditorTitle": "{app} limit",
-  "@limitEditorTitle": {"placeholders": {"app": {"type": "String"}}},
+  "@limitEditorTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "limitEditorUsedToday": "{category} · {duration} used today",
-  "@limitEditorUsedToday": {"placeholders": {"category": {"type": "String"}, "duration": {"type": "String"}}},
+  "@limitEditorUsedToday": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "limitEditorAllowance": "Daily allowance",
   "limitEditorNote": "Block completely or set a daily time allowance.",
   "limitEditorSave": "Save limit",
   "limitEditorBlock": "Block app",
   "limitEditorUnblock": "Unblock app",
   "limitEditorRemove": "Remove limit",
-
   "schedulesEyebrow": "Time away",
   "schedulesDescription": "Plan time away from your screen around the rhythm of your day.",
   "schedulesYours": "Your schedules",
@@ -331,27 +428,67 @@
   "scheduleActive": "Active",
   "schedulePaused": "Paused",
   "weekdayScheduled": "{day}, scheduled",
-  "@weekdayScheduled": {"placeholders": {"day": {"type": "String"}}},
+  "@weekdayScheduled": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "weekdayNotScheduled": "{day}, not scheduled",
-  "@weekdayNotScheduled": {"placeholders": {"day": {"type": "String"}}},
-
+  "@weekdayNotScheduled": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "childSignOutTitle": "Sign {name} out?",
-  "@childSignOutTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@childSignOutTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "childSignOutMessage": "Their device will be unlinked and a new pairing code will be created.",
   "childSignOut": "Sign child out",
   "childRemoveTitle": "Remove {name}?",
-  "@childRemoveTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@childRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "childRemoveMessage": "This deletes {name}’s profile and all their rules.",
-  "@childRemoveMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@childRemoveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "childRemove": "Remove child",
   "childNoLongerExists": "This child profile no longer exists.",
   "childDeviceControls": "Device controls",
   "childDeviceAlerts": "Device alerts",
   "childDeviceAlertsDetail": "Alert me if {name}’s device connection is lost.",
-  "@childDeviceAlertsDetail": {"placeholders": {"name": {"type": "String"}}},
+  "@childDeviceAlertsDetail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "childSchedules": "{name}’s schedules",
-  "@childSchedules": {"placeholders": {"name": {"type": "String"}}},
-
+  "@childSchedules": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "childrenEyebrow": "Family space",
   "childrenDescription": "Set screen-time rules for each child and link their device.",
   "childrenYours": "Your children",
@@ -360,29 +497,73 @@
   "childrenEmptyMessage": "Add a child to set their screen-time rules and get a pairing code.",
   "childrenFootnote": "Until a backend is connected, family rules stay on this phone. They don’t sync to other devices or block apps.",
   "childrenDailyGoal": "{duration} daily goal",
-  "@childrenDailyGoal": {"placeholders": {"duration": {"type": "String"}}},
+  "@childrenDailyGoal": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "childrenAppRules": "{goal} · {count} app rules",
-  "@childrenAppRules": {"placeholders": {"goal": {"type": "String"}, "count": {"type": "int"}}},
-
+  "@childrenAppRules": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "addChildTitle": "Add a child",
   "addChildName": "Child’s name",
   "addChildNameHint": "e.g. Leo",
   "addChildCreate": "Create profile",
-
   "pairingCodeCopied": "Code copied.",
   "pairingLinkTitle": "Link {name}’s device",
-  "@pairingLinkTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@pairingLinkTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pairingInstructions": "On the child’s phone, open Screenora, tap “Link a child device”, then scan this QR code or enter the pairing code.",
   "pairingQrLabel": "Pairing QR code for {name}",
-  "@pairingQrLabel": {"placeholders": {"name": {"type": "String"}}},
-
+  "@pairingQrLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "usageOver": "{duration} over",
-  "@usageOver": {"placeholders": {"duration": {"type": "String"}}},
+  "@usageOver": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "usageLeft": "{duration} left",
-  "@usageLeft": {"placeholders": {"duration": {"type": "String"}}},
+  "@usageLeft": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "usageSemantics": "{used} of {limit} used",
-  "@usageSemantics": {"placeholders": {"used": {"type": "String"}, "limit": {"type": "String"}}},
-
+  "@usageSemantics": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "settingsEyebrow": "Your space",
   "settingsTitle": "Preferences",
   "settingsDescription": "Make Screenora yours, from its colors to your reminders.",
@@ -395,7 +576,6 @@
   "settingsRemindersDetail": "Show upcoming schedules in your notification panel.",
   "settingsFamily": "Add children to your account",
   "settingsFamilyDetail": "Enable the Children tab to manage profiles, limits, and schedules.",
-
   "appearanceTitle": "Appearance",
   "appearanceSubtitle": "Choose how Screenora looks on this device.",
   "appearanceLightTheme": "Light theme",

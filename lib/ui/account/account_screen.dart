@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/toast.dart';
+import '../../data/models/session.dart';
 import '../../l10n/l10n.dart';
 import '../../state/active_profile.dart';
-import '../../state/session_controller.dart';
+import '../../state/session/session_cubit.dart';
 import '../home/session_actions.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
@@ -32,7 +33,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
   Future<void> _savePassword() async {
     if (_newPassword.text.isEmpty) return;
-    await context.read<SessionController>().changePassword(_newPassword.text);
+    await context.read<SessionCubit>().changePassword(_newPassword.text);
     _newPassword.clear();
     if (mounted) setState(() => _changingPassword = false);
     Toast.show(L10n.current.accountPasswordChanged);
@@ -65,7 +66,9 @@ class _AccountScreenState extends State<AccountScreen> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final profile = ActiveProfile.watch(context);
-    final account = context.watch<SessionController>().personal;
+    final account = context.select<SessionCubit, PersonalSession?>(
+      (cubit) => cubit.state.personal,
+    );
     final child = profile.pairedChild;
     final l = context.l10n;
 

@@ -10,7 +10,7 @@ classes.
 | Area | What it does |
 | --- | --- |
 | **Sign in** | Email / password, "Google" (demo), or link a child device by QR scan or pairing code (`DEMO-KIDS` opens a sample child). |
-| **Overview** | Today's screen-time ring vs. daily goal, weekly bar chart, top apps, focus timer, featured schedule. |
+| **Overview** | Today's screen-time ring vs. daily goal, weekly bar chart, top apps, featured schedule. |
 | **App limits** | Daily goal, search + category filters, per-app limit / block / remove. |
 | **Schedules** | Create, edit, toggle and remove time-away schedules with days and apps. |
 | **Children** | Parent mode: child profiles with QR pairing, device alerts, per-child limits and schedules. |
@@ -43,7 +43,7 @@ the bundled copies.
 ```
 lib/
 ├── main.dart                 Entry point
-├── app.dart                  MaterialApp, themes, providers
+├── app.dart                  MaterialApp, themes, BlocProviders
 ├── app_dependencies.dart     ⭐ The ONE place that picks repository implementations
 │
 ├── core/                     App-wide building blocks (no business logic)
@@ -57,14 +57,13 @@ lib/
 │   ├── repositories/         ⭐ Abstract interfaces the app depends on
 │   └── local/                Offline implementations (SharedPreferences + demo data)
 │
-├── state/                    ChangeNotifier controllers (provider)
-│   ├── session_controller.dart       Sign in / out, pairing, delete account
-│   ├── screen_time_controller.dart   Usage, limits, goal, schedules, focus settings
-│   ├── family_controller.dart        Child profiles
-│   ├── notification_controller.dart  Notifications panel
-│   ├── settings_controller.dart      Theme, reminders, family mode
-│   ├── focus_timer_controller.dart   Focus countdown
-│   ├── navigation_controller.dart    Current tab
+├── state/                    Cubits (flutter_bloc), one folder each: <name>_cubit.dart + <name>_state.dart
+│   ├── session/              Sign in / out, pairing, delete account
+│   ├── screen_time/          Usage, limits, goal, schedules
+│   ├── family/               Child profiles
+│   ├── notifications/        Notifications panel
+│   ├── settings/             Theme, language, reminders, family mode
+│   ├── navigation/           Current tab
 │   └── active_profile.dart           What the current user sees (parent vs child)
 │
 └── ui/
@@ -79,7 +78,7 @@ lib/
     └── widgets/              Shared widgets (cards, buttons, badges, inputs…)
 ```
 
-**Data flow:** `UI → controller (state/) → repository interface (data/repositories/) → implementation (data/local/ today, your API later)`.
+**Data flow:** `UI → cubit (state/) → repository interface (data/repositories/) → implementation (data/local/ today, your API later)`.
 Screens never touch storage or HTTP directly.
 
 ## Connecting your backend
@@ -138,7 +137,6 @@ Screens never touch storage or HTTP directly.
 | `ScreenTimeRepository.saveAppLimit` | `PUT /users/{id}/apps/{app}/limit` `{limit}` |
 | `fetchDailyGoal / saveDailyGoal` | `GET / PUT /users/{id}/goal` |
 | `fetchSchedules / saveSchedules` | `GET / PUT /users/{id}/schedules` |
-| `fetchFocusSettings / saveFocusSettings` | `GET / PUT /users/{id}/focus` |
 | `fetchWeeklyActivity` | `GET /users/{id}/activity/weekly` |
 | `FamilyRepository.fetchChildren` | `GET /parents/{email}/children` |
 | `addChild / updateChild / removeChild` | `POST / PUT / DELETE /children/{code}` |

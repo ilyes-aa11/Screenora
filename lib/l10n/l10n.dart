@@ -52,7 +52,7 @@ abstract final class L10n {
 
   /// The translations for the language on screen.
   ///
-  /// For code without a `BuildContext` (formatters, models, controllers).
+  /// For code without a `BuildContext` (formatters, models, cubits).
   /// Widgets should prefer `context.l10n`, which also rebuilds them when the
   /// language changes.
   static AppLocalizations get current => _current;

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
@@ -7,8 +7,8 @@ import '../../../data/local/demo_data.dart';
 import '../../../data/models/app_notification.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/active_profile.dart';
-import '../../../state/navigation_controller.dart';
-import '../../../state/notification_controller.dart';
+import '../../../state/navigation/navigation_cubit.dart';
+import '../../../state/notifications/notifications_cubit.dart';
 import '../../widgets/feature_icon.dart';
 import '../visible_notifications.dart';
 
@@ -29,13 +29,13 @@ class NotificationsSheet extends StatelessWidget {
         NotificationKind.appLimit => Tone.warm,
         NotificationKind.report => Tone.sage,
         NotificationKind.family => Tone.alert,
-        NotificationKind.schedule || NotificationKind.focus => Tone.accent,
+        NotificationKind.schedule => Tone.accent,
       };
 
   void _open(BuildContext context, AppNotification item, {required bool isChild}) {
-    context.read<NotificationController>().markRead([item.id]);
+    context.read<NotificationsCubit>().markRead([item.id]);
     Navigator.of(context).pop();
-    context.read<NavigationController>().go(
+    context.read<NavigationCubit>().go(
           item.target,
           editApp: isChild ? null : item.appName,
         );
@@ -46,16 +46,11 @@ class NotificationsSheet extends StatelessWidget {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
     final items = watchVisibleNotifications(context);
-    final muted = watchNotificationsMuted(context);
     final isChild = ActiveProfile.watch(context).isChild;
     final unread = items.where((n) => !n.read).length;
     final l = context.l10n;
 
-    final status = muted
-        ? l.notificationsPaused
-        : unread > 0
-            ? l.notificationsUnread(unread)
-            : l.notificationsCaughtUp;
+    final status = unread > 0 ? l.notificationsUnread(unread) : l.notificationsCaughtUp;
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
@@ -80,7 +75,7 @@ class NotificationsSheet extends StatelessWidget {
                   onPressed: unread == 0
                       ? null
                       : () =>
-                          context.read<NotificationController>().markRead(items.map((n) => n.id)),
+                          context.read<NotificationsCubit>().markRead(items.map((n) => n.id)),
                   child: Text(l.notificationsMarkAllRead),
                 ),
               ],
@@ -91,7 +86,7 @@ class NotificationsSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(32),
               child: Text(
-                muted ? l.notificationsPausedEmpty : l.notificationsEmpty,
+                l.notificationsEmpty,
                 textAlign: TextAlign.center,
                 style: textTheme.bodySmall,
               ),
@@ -108,7 +103,7 @@ class NotificationsSheet extends StatelessWidget {
                   return Dismissible(
                     key: ValueKey(item.id),
                     direction: DismissDirection.endToStart,
-                    onDismissed: (_) => context.read<NotificationController>().dismiss(item.id),
+                    onDismissed: (_) => context.read<NotificationsCubit>().dismiss(item.id),
                     background: Container(
                       color: colors.alertSoft,
                       alignment: AlignmentDirectional.centerEnd,
@@ -159,7 +154,6 @@ class _NotificationTile extends StatelessWidget {
   String _timeLabel(AppLocalizations l) => switch (item.timeLabel) {
         'Upcoming' => l.notificationTimeUpcoming,
         'Today' => l.notificationTimeToday,
-        'Just now' => l.notificationTimeJustNow,
         _ => item.timeLabel,
       };
 

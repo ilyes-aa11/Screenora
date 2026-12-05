@@ -1,6 +1,5 @@
 {
   "@@locale": "ar",
-
   "languageSectionTitle": "اللغة",
   "languageSectionSubtitle": "اختر اللغة التي يستخدمها Screenora.",
   "languageSystem": "لغة الهاتف",
@@ -8,7 +7,6 @@
   "languageEnglish": "English",
   "languageArabic": "العربية",
   "languageFrench": "Français",
-
   "weekdayMonday": "الاثنين",
   "weekdayTuesday": "الثلاثاء",
   "weekdayWednesday": "الأربعاء",
@@ -43,7 +41,6 @@
   "monthNov": "نوفمبر",
   "monthDec": "ديسمبر",
   "longDate": "{weekday}، {day} {month}",
-
   "durationMinutes": "{minutes} د",
   "durationHours": "{hours} س",
   "durationHoursMinutes": "{hours} س {minutes} د",
@@ -55,30 +52,24 @@
   "timeAm": "ص",
   "timePm": "م",
   "use24HourClock": "false",
-
   "greetingMorning": "صباح الخير",
   "greetingAfternoon": "مساء الخير",
   "greetingEvening": "مساء الخير",
-
   "tabOverview": "نظرة عامة",
   "tabAppLimits": "حدود التطبيقات",
   "tabSchedules": "الجداول",
   "tabChildren": "الأطفال",
   "tabSettings": "الإعدادات",
-
   "childStatusActive": "متصل · نشط",
   "childStatusIdle": "متصل · غير نشط",
   "childStatusDisconnected": "غير متصل",
-
   "daysNone": "لم يتم اختيار أي يوم",
   "daysEveryDay": "كل يوم",
   "daysWeekdays": "الاثنين – الجمعة",
   "daysWeekend": "السبت – الأحد",
-
   "accountChild": "حساب طفل",
   "accountFamily": "حساب عائلي",
   "accountPersonal": "حساب شخصي",
-
   "categoryAll": "كل التطبيقات",
   "categoryGames": "ألعاب",
   "categoryMusic": "موسيقى",
@@ -95,7 +86,6 @@
   "categoryLifestyle": "أسلوب حياة",
   "categoryUtilities": "أدوات",
   "categoryOther": "أخرى",
-
   "commonCancel": "إلغاء",
   "commonSignOut": "تسجيل الخروج",
   "commonDelete": "حذف",
@@ -107,7 +97,6 @@
   "commonBlocked": "محظور",
   "commonLimitReached": "تم بلوغ الحد",
   "commonParentManages": "يدير والدك هذه القواعد. يمكنك الاطلاع عليها هنا.",
-
   "authEyebrow": "حساب شخصي",
   "authCreateTitle": "أنشئ حسابك",
   "authWelcomeBack": "مرحبًا بعودتك",
@@ -143,7 +132,6 @@
   "authBannerEyebrow": "مساحة للرفاهية الرقمية",
   "authBannerTitle": "حياة أكثر.\nشاشة أقل.",
   "authBannerBody": "أضف المزيد من التوازن إلى يومك، عادةً تلو الأخرى.",
-
   "pairEnterCode": "أدخل رمز الربط الذي أعطاك إياه والدك.",
   "pairScanNotFound": "هذا الرمز غير متاح هنا. اطلب من والدك رمز الربط.",
   "pairCodeNotFound": "لم يتم العثور على هذا الرمز. تحقق منه مع والدك.",
@@ -156,7 +144,6 @@
   "pairDemoHint": "جرّب {code} لمعاينة حساب طفل. إلى أن يتم ربط خادم، يعمل الربط العائلي على هذا الجهاز فقط.",
   "pairStopCamera": "إيقاف الكاميرا",
   "pairOpenCamera": "فتح الكاميرا",
-
   "accountPasswordChanged": "تم تغيير كلمة المرور التجريبية. لم يتم حفظ أي كلمة مرور.",
   "accountDeleteTitle": "حذف الحساب؟",
   "accountDeleteMessage": "هل تريد حذف هذا الملف التجريبي وملفات الأطفال التابعة له من هذا الجهاز؟",
@@ -179,61 +166,31 @@
   "accountParentManages": "يدير والدك ملفك الشخصي وإعدادات وقت الشاشة.",
   "accountActions": "إجراءات الحساب",
   "accountUnlinkDevice": "إلغاء ربط هذا الجهاز",
-
   "loadErrorTitle": "حدث خطأ ما",
   "loadErrorMessage": "تعذّر تحميل بياناتك. تحقق من اتصالك وحاول مرة أخرى.",
   "loadErrorRetry": "حاول مرة أخرى",
-
-  "focusCompleteTitle": "اكتملت جلسة التركيز",
-  "focusCompleteDetail": "خصصت {duration} للتركيز.",
-  "focusCompleteToast": "اكتملت جلسة التركيز. خذ لحظة للتمدد.",
-
   "notificationsTitle": "الإشعارات",
-  "notificationsPaused": "متوقفة أثناء التركيز",
   "notificationsUnread": "{count} غير مقروءة",
   "notificationsCaughtUp": "لا يوجد جديد",
   "notificationsMarkAllRead": "تعليم الكل كمقروء",
-  "notificationsPausedEmpty": "ستعود التحديثات عند إيقاف جلسة التركيز مؤقتًا أو إنهائها.",
   "notificationsEmpty": "لا توجد إشعارات لعرضها.",
   "notificationTimeUpcoming": "قريبًا",
   "notificationTimeToday": "اليوم",
-  "notificationTimeJustNow": "الآن",
   "notificationLimitTitle": "بلغ {app} حده",
   "notificationLimitDetail": "استخدمته لمدة {duration} اليوم.",
   "notificationWeeklyTitle": "نشاطك الأسبوعي جاهز",
   "notificationWeeklyDetail": "اطّلع على تغيّر وقت الشاشة لديك هذا الأسبوع.",
-
   "profileSheetPreferences": "التفضيلات",
-
   "overviewHello": "مرحبًا، {name}",
   "overviewGreeting": "{greeting}، {name}",
   "overviewTitle": "المزيد من التوازن.",
   "overviewDescription": "تابع وقت الشاشة وأفسح المجال لما يهمك حقًا.",
-
-  "focusEyebrow": "جلسة تركيز",
-  "focusTitle": "شيء واحد في كل مرة.",
-  "focusBody": "اضبط مؤقتًا وامنح شيئًا واحدًا\nكامل انتباهك.",
-  "focusAlertsHidden": "تنبيهات Screenora مخفية",
-  "focusAppsBlocked": "{count} تطبيقات محظورة",
-  "focusReset": "إعادة ضبط مؤقت التركيز",
-  "focusPause": "إيقاف مؤقت",
-  "focusResume": "استئناف الجلسة",
-  "focusStart": "ابدأ التركيز",
-  "focusCustomize": "تخصيص",
-  "focusSettingsTitle": "إعدادات التركيز",
-  "focusTimer": "مؤقت التركيز",
-  "focusHideNotifications": "إخفاء إشعارات Screenora",
-  "focusAppsToBlock": "تطبيقات تُحظر أثناء التركيز",
-  "focusDemoNote": "تجريبي فقط. لا تتأثر التطبيقات الأخرى وإشعارات الجهاز.",
-  "focusSave": "حفظ إعدادات التركيز",
-
   "permissionsFinishSetup": "أكمل إعداد Screenora",
   "permissionsAllowAccess": "السماح بالوصول",
   "permissionsUsageBody": "يتيح الوصول إلى بيانات الاستخدام لـ Screenora قياس الوقت الذي تقضيه في كل تطبيق. حتى ذلك الحين، يعرض كل تطبيق 0 دقيقة ولا يمكن بلوغ أي حد.",
   "permissionsAllowUsage": "السماح بالوصول إلى الاستخدام",
   "permissionsOverlayBody": "يتيح «الظهور فوق التطبيقات الأخرى» لـ Screenora تغطية التطبيق عند انتهاء حده أو حدك اليومي لوقت الشاشة.",
   "permissionsAllowOverlay": "السماح بالظهور فوق التطبيقات",
-
   "screenTimeTitle": "وقت الشاشة",
   "screenTimeWithinGoal": "ضمن الهدف",
   "screenTimeOverGoal": "تجاوز الهدف",
@@ -246,16 +203,13 @@
   "screenTimeMoreThanYesterday": "أكثر من الأمس بـ {percent}%",
   "screenTimeOver": " زيادة",
   "screenTimeLeft": " متبقية",
-
   "topAppsTitle": "الأكثر استخدامًا",
   "topAppsAll": "كل التطبيقات",
-
   "weeklyTitle": "النشاط الأسبوعي",
   "weeklyAverage": "المتوسط اليومي",
   "weeklyNoActivity": "لا يوجد نشاط بعد",
   "weeklyThisWeek": "هذا الأسبوع",
   "weeklyLastWeek": "الأسبوع الماضي",
-
   "appLimitsEyebrow": "حدود رقمية",
   "appLimitsDescription": "حدّد هدفًا يوميًا لكل تطبيق واطّلع على الوقت الذي استخدمته.",
   "limitRuleRemoved": "تمت إزالة قاعدة {app}.",
@@ -271,15 +225,12 @@
   "appLimitsEmptySection": "لا توجد تطبيقات في هذا القسم.",
   "appLimitsNoLimit": "بدون حد",
   "appLimitsSetLimit": "تعيين حد",
-  "appLimitsBlockedByFocus": "محظور أثناء التركيز",
   "appLimitsUsed": "{category} · استُخدم {duration}",
-
   "dailyGoalTitle": "الهدف اليومي لوقت الشاشة",
   "dailyGoalAcrossApps": "لكل التطبيقات",
   "dailyGoalSetByParent": "حدده والدك",
   "dailyGoalUnlimited": "وقت شاشة غير محدود · تبقى قواعد التطبيقات سارية",
   "dailyGoalSave": "حفظ الهدف",
-
   "limitEditorTitle": "حد {app}",
   "limitEditorUsedToday": "{category} · استُخدم {duration} اليوم",
   "limitEditorAllowance": "الوقت المسموح يوميًا",
@@ -288,7 +239,6 @@
   "limitEditorBlock": "حظر التطبيق",
   "limitEditorUnblock": "إلغاء حظر التطبيق",
   "limitEditorRemove": "إزالة الحد",
-
   "schedulesEyebrow": "وقت بعيد عن الشاشة",
   "schedulesDescription": "خطّط لوقت بعيد عن شاشتك بما يناسب إيقاع يومك.",
   "schedulesYours": "جداولك",
@@ -308,7 +258,6 @@
   "schedulePaused": "متوقف",
   "weekdayScheduled": "{day}، مجدول",
   "weekdayNotScheduled": "{day}، غير مجدول",
-
   "childSignOutTitle": "تسجيل خروج {name}؟",
   "childSignOutMessage": "سيتم إلغاء ربط جهازه وإنشاء رمز ربط جديد.",
   "childSignOut": "تسجيل خروج الطفل",
@@ -320,7 +269,6 @@
   "childDeviceAlerts": "تنبيهات الجهاز",
   "childDeviceAlertsDetail": "نبّهني إذا انقطع اتصال جهاز {name}.",
   "childSchedules": "جداول {name}",
-
   "childrenEyebrow": "مساحة العائلة",
   "childrenDescription": "حدّد قواعد وقت الشاشة لكل طفل واربط جهازه.",
   "childrenYours": "أطفالك",
@@ -330,21 +278,17 @@
   "childrenFootnote": "إلى أن يتم ربط خادم، تبقى قواعد العائلة على هذا الهاتف. لا تتم مزامنتها مع أجهزة أخرى ولا تحظر التطبيقات.",
   "childrenDailyGoal": "هدف يومي {duration}",
   "childrenAppRules": "{goal} · {count} قواعد تطبيقات",
-
   "addChildTitle": "إضافة طفل",
   "addChildName": "اسم الطفل",
   "addChildNameHint": "مثال: ليو",
   "addChildCreate": "إنشاء الملف",
-
   "pairingCodeCopied": "تم نسخ الرمز.",
   "pairingLinkTitle": "ربط جهاز {name}",
   "pairingInstructions": "على هاتف الطفل، افتح Screenora واضغط على «ربط جهاز طفل»، ثم امسح رمز QR هذا أو أدخل رمز الربط.",
   "pairingQrLabel": "رمز QR لربط {name}",
-
   "usageOver": "{duration} زيادة",
   "usageLeft": "{duration} متبقية",
   "usageSemantics": "استُخدم {used} من {limit}",
-
   "settingsEyebrow": "مساحتك",
   "settingsTitle": "التفضيلات",
   "settingsDescription": "اجعل Screenora خاصًا بك، من ألوانه إلى تذكيراتك.",
@@ -357,7 +301,6 @@
   "settingsRemindersDetail": "عرض الجداول القادمة في لوحة الإشعارات.",
   "settingsFamily": "إضافة أطفال إلى حسابك",
   "settingsFamilyDetail": "فعّل قسم الأطفال لإدارة الملفات والحدود والجداول.",
-
   "appearanceTitle": "المظهر",
   "appearanceSubtitle": "اختر شكل Screenora على هذا الجهاز.",
   "appearanceLightTheme": "المظهر الفاتح",

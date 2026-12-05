@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/toast.dart';
 import '../../l10n/l10n.dart';
 import '../../state/active_profile.dart';
-import '../../state/family_controller.dart';
-import '../../state/session_controller.dart';
-import '../../state/settings_controller.dart';
+import '../../state/family/family_cubit.dart';
+import '../../state/session/session_cubit.dart';
+import '../../state/settings/settings_cubit.dart';
 import '../account/account_screen.dart';
 import '../widgets/app_card.dart';
 import '../widgets/common.dart';
@@ -22,10 +22,10 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   Future<void> _setFamilyEnabled(BuildContext context, bool enabled) async {
-    final email = context.read<SessionController>().personal?.email;
+    final email = context.read<SessionCubit>().state.personal?.email;
     if (email == null) return;
-    final settings = context.read<SettingsController>();
-    final family = context.read<FamilyController>();
+    final settings = context.read<SettingsCubit>();
+    final family = context.read<FamilyCubit>();
     await settings.setFamilyEnabled(email, enabled);
     if (enabled) {
       await family.addSampleChildIfEmpty();
@@ -37,7 +37,8 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final profile = ActiveProfile.watch(context);
-    final settings = context.watch<SettingsController>();
+    final settings = context.read<SettingsCubit>();
+    final prefs = context.watch<SettingsCubit>().state;
     final l = context.l10n;
 
     return ListView(
@@ -76,7 +77,7 @@ class SettingsScreen extends StatelessWidget {
                   icon: AppIcon.bell,
                   title: l.settingsReminders,
                   subtitle: l.settingsRemindersDetail,
-                  value: settings.remindersEnabled,
+                  value: prefs.remindersEnabled,
                   onChanged: settings.setRemindersEnabled,
                 ),
                 const CardDivider(),
@@ -85,7 +86,7 @@ class SettingsScreen extends StatelessWidget {
                   tone: Tone.sage,
                   title: l.settingsFamily,
                   subtitle: l.settingsFamilyDetail,
-                  value: settings.familyEnabled,
+                  value: prefs.familyEnabled,
                   onChanged: (enabled) => _setFamilyEnabled(context, enabled),
                 ),
               ],

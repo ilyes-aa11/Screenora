@@ -26,7 +26,6 @@ class AppLimitsView extends StatefulWidget {
     required this.dailyGoal,
     this.onGoalChanged,
     this.onLimitChanged,
-    this.focusBlockedApps = const [],
     this.initialEditApp,
   });
 
@@ -37,7 +36,6 @@ class AppLimitsView extends StatefulWidget {
 
   /// Called with `null` to remove a rule and `0` to block the app.
   final void Function(TrackedApp app, int? limit)? onLimitChanged;
-  final List<String> focusBlockedApps;
 
   /// Opens this app's editor as soon as the view appears.
   final String? initialEditApp;
@@ -180,14 +178,12 @@ class _AppLimitsViewState extends State<AppLimitsView> {
                   title: l.appLimitsActive,
                   icon: AppIcon.target,
                   apps: limited,
-                  focusBlockedApps: widget.focusBlockedApps,
                   onEdit: _editable ? _openEditor : null,
                 ),
                 _AppGroup(
                   title: l.appLimitsWithout,
                   icon: AppIcon.apps,
                   apps: unlimited,
-                  focusBlockedApps: widget.focusBlockedApps,
                   onEdit: _editable ? _openEditor : null,
                 ),
               ],
@@ -206,14 +202,12 @@ class _AppGroup extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.apps,
-    required this.focusBlockedApps,
     required this.onEdit,
   });
 
   final String title;
   final AppIcon icon;
   final List<TrackedApp> apps;
-  final List<String> focusBlockedApps;
   final ValueChanged<TrackedApp>? onEdit;
 
   @override
@@ -233,7 +227,6 @@ class _AppGroup extends StatelessWidget {
             if (i > 0) const CardDivider(),
             _AppLimitRow(
               app: apps[i],
-              blockedByFocus: focusBlockedApps.contains(apps[i].name),
               onEdit: onEdit == null ? null : () => onEdit!(apps[i]),
             ),
           ],
@@ -244,10 +237,9 @@ class _AppGroup extends StatelessWidget {
 }
 
 class _AppLimitRow extends StatelessWidget {
-  const _AppLimitRow({required this.app, required this.blockedByFocus, required this.onEdit});
+  const _AppLimitRow({required this.app, required this.onEdit});
 
   final TrackedApp app;
-  final bool blockedByFocus;
   final VoidCallback? onEdit;
 
   String _limitLabel(AppLocalizations l) {
@@ -276,15 +268,6 @@ class _AppLimitRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(app.name, style: textTheme.titleSmall),
-                    if (blockedByFocus)
-                      Text(
-                        l.appLimitsBlockedByFocus,
-                        style: TextStyle(
-                          color: colors.accent,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
                     Text(
                       l.appLimitsUsed(
                         l.category(app.category),

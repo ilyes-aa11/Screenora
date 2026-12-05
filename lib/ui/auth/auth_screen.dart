@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/l10n.dart';
-import '../../state/session_controller.dart';
+import '../../state/session/session_cubit.dart';
 import '../widgets/app_button.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/feature_icon.dart';
@@ -44,7 +44,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final session = context.read<SessionController>();
+    final session = context.read<SessionCubit>();
     await _attempt(
       () => _isSignUp
           ? session.signUp(_username.text, _email.text, _password.text)
@@ -53,7 +53,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _signInWithGoogle() {
-    return _attempt(context.read<SessionController>().signInWithGoogle);
+    return _attempt(context.read<SessionCubit>().signInWithGoogle);
   }
 
   Future<void> _attempt(Future<void> Function() request) async {
@@ -76,7 +76,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
-    final busy = context.select<SessionController, bool>((s) => s.isBusy);
+    final busy = context.select<SessionCubit, bool>((cubit) => cubit.state.isBusy);
     final l = context.l10n;
 
     return Scaffold(
@@ -272,7 +272,7 @@ class _StoryBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradient = context.colors.focusGradient;
+    final gradient = context.colors.bannerGradient;
     final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(22),

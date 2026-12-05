@@ -6,7 +6,6 @@ enum NotificationKind {
   schedule(AppIcon.moon),
   appLimit(AppIcon.apps),
   report(AppIcon.chart),
-  focus(AppIcon.spark),
   family(AppIcon.shield);
 
   const NotificationKind(this.icon);
@@ -39,7 +38,7 @@ class AppNotification {
   final String title;
   final String detail;
 
-  /// Human-readable time, e.g. `Today` or `Just now`.
+  /// Human-readable time, e.g. `Today` or `Upcoming`.
   final String timeLabel;
 
   /// Tab to open when the notification is tapped.

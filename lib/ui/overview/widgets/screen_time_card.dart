@@ -1,14 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../l10n/l10n.dart';
-import '../../../state/screen_time_controller.dart';
+import '../../../state/screen_time/screen_time_cubit.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
 import '../../widgets/feature_icon.dart';
@@ -44,8 +44,8 @@ class ScreenTimeCard extends StatelessWidget {
                 ? l.screenTimeOverGoal
                 : l.screenTimeGoalReached;
 
-    final yesterday = context.select<ScreenTimeController, int?>(
-      (s) => s.weeklyActivity?.yesterday(DateTime.now()),
+    final yesterday = context.select<ScreenTimeCubit, int?>(
+      (cubit) => cubit.state.weeklyActivity?.yesterday(DateTime.now()),
     );
     final change = (yesterday == null || yesterday == 0)
         ? 0
