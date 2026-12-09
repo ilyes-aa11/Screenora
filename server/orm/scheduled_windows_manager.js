@@ -1,4 +1,5 @@
 const database = require('./database_connection');
+const { weekdaysToMask } = require('../utils/rule_format');
 
 class ScheduledWindowsManager {
     // weekdays is Sunday-first; the schema uses Mon=1 through Sun=64.
@@ -12,45 +13,35 @@ class ScheduledWindowsManager {
         return mask;
     }
 
-    async setPersonalScheduledWindow(userId, label, startTime, endTime, weekdays) {
+    // Replaces all of the account's own windows in one transaction. Each item
+    // is the app's Schedule JSON (weekdays 0 = Monday ... 6 = Sunday).
+    async replacePersonalScheduledWindows(userId, schedules) {
+        let connection;
         try {
-            const mask = this.getWeekdaysMask(weekdays);
-            const [result] = await database.execute(
-                'INSERT INTO personal_scheduled_windows (account_id, label, start_time, end_time, days_of_week) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE start_time = ?, end_time = ?, days_of_week = ?',
-                [userId, label, startTime, endTime, mask, startTime, endTime, mask]
-            );
-            return result.affectedRows;
-        } catch (error) {
-            console.error('Error setting personal scheduled window:', error);
-            return -1;
-        }
-    }
-
-    async getPersonalScheduledWindows(userId) {
-        try {
-            const [rows] = await database.execute(
-                'SELECT window_id, label, start_time, end_time, days_of_week, enabled FROM personal_scheduled_windows WHERE account_id = ?',
+            connection = await database.getConnection();
+            await connection.beginTransaction();
+            await connection.execute(
+                'DELETE FROM personal_scheduled_windows WHERE account_id = ?',
                 [userId]
             );
-            return rows;
+            for (const item of schedules) {
+                await connection.execute(
+                    `INSERT INTO personal_scheduled_windows
+                       (account_id, label, start_time, end_time, days_of_week, enabled)
+                     VALUES (?, ?, ?, ?, ?, ?)`,
+                    [userId, item.name.trim(), item.start, item.end, weekdaysToMask(item.weekdays), item.enabled === false ? 0 : 1]
+                );
+            }
+            await connection.commit();
+            return schedules.length;
         }
         catch (error) {
-            console.error('Error getting personal scheduled windows:', error);
+            console.error('Error replacing personal scheduled windows:', error);
+            if (connection) await connection.rollback().catch(() => {});
             return -1;
         }
-    }
-
-    async deletePersonalScheduledWindow(userId, windowId) {
-        try {
-            const [result] = await database.execute(
-                'DELETE FROM personal_scheduled_windows WHERE account_id = ? AND window_id = ?',
-                [userId, windowId]
-            );
-            return result.affectedRows;
-        }
-        catch (error) {
-            console.error('Error deleting personal scheduled window:', error);
-            return -1;
+        finally {
+            if (connection) connection.release();
         }
     }
 
@@ -96,6 +87,50 @@ class ScheduledWindowsManager {
         catch (error) {
             console.error('Error getting parental scheduled windows:', error);
             return -1;
+        }
+    }
+
+    // Replaces all of a profile's windows in one transaction. Each item is the
+    // app's Schedule JSON (weekdays 0 = Monday ... 6 = Sunday).
+    async replaceParentalScheduledWindows(parentId, profileId, schedules) {
+        let connection;
+        try {
+            connection = await database.getConnection();
+            await connection.beginTransaction();
+
+            const [profiles] = await connection.execute(
+                'SELECT profile_id FROM child_profile WHERE parent_id = ? AND profile_id = ? FOR UPDATE',
+                [parentId, profileId]
+            );
+            if (profiles.length === 0) {
+                await connection.rollback();
+                return -2;
+            }
+
+            await connection.execute(
+                'DELETE FROM parental_scheduled_windows WHERE profile_id = ?',
+                [profileId]
+            );
+            for (const item of schedules) {
+                const mask = weekdaysToMask(item.weekdays);
+                await connection.execute(
+                    `INSERT INTO parental_scheduled_windows
+                       (profile_id, label, start_time, end_time, days_of_week, enabled)
+                     VALUES (?, ?, ?, ?, ?, ?)`,
+                    [profileId, item.name.trim(), item.start, item.end, mask, item.enabled === false ? 0 : 1]
+                );
+            }
+
+            await connection.commit();
+            return schedules.length;
+        }
+        catch (error) {
+            console.error('Error replacing parental scheduled windows:', error);
+            if (connection) await connection.rollback().catch(() => {});
+            return -1;
+        }
+        finally {
+            if (connection) connection.release();
         }
     }
 

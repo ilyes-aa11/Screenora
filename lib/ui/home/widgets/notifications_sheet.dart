@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../data/local/demo_data.dart';
 import '../../../data/models/app_notification.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/active_profile.dart';
@@ -27,8 +26,6 @@ class NotificationsSheet extends StatelessWidget {
 
   Tone _toneFor(NotificationKind kind) => switch (kind) {
         NotificationKind.appLimit => Tone.warm,
-        NotificationKind.report => Tone.sage,
-        NotificationKind.family => Tone.alert,
         NotificationKind.schedule => Tone.accent,
       };
 
@@ -135,26 +132,26 @@ class _NotificationTile extends StatelessWidget {
   final Tone tone;
   final VoidCallback onTap;
 
-  // The sample notifications are stored in English; show the known ones in
-  // the current language. The schedule reminder's text is built from the
-  // schedule, so it is already translated.
-
-  String _title(AppLocalizations l) => switch (item.id) {
-        NotificationIds.tiktokLimit => l.notificationLimitTitle(item.appName ?? item.title),
-        NotificationIds.weeklyReport => l.notificationWeeklyTitle,
-        _ => item.title,
+  String _title(AppLocalizations l) => switch (item.kind) {
+        NotificationKind.schedule => item.schedule?.name ?? '',
+        NotificationKind.appLimit => l.notificationLimitTitle(item.appName ?? ''),
       };
 
-  String _detail(AppLocalizations l) => switch (item.id) {
-        NotificationIds.tiktokLimit => l.notificationLimitDetail(Formatters.duration(45)),
-        NotificationIds.weeklyReport => l.notificationWeeklyDetail,
-        _ => item.detail,
-      };
+  String _detail(AppLocalizations l) {
+    final schedule = item.schedule;
+    final app = item.app;
+    return switch (item.kind) {
+      NotificationKind.schedule when schedule != null =>
+        '${schedule.timeLabel} · ${schedule.daysLabel}',
+      NotificationKind.appLimit when app != null =>
+        l.notificationLimitDetail(Formatters.duration(app.minutesUsed)),
+      _ => '',
+    };
+  }
 
-  String _timeLabel(AppLocalizations l) => switch (item.timeLabel) {
-        'Upcoming' => l.notificationTimeUpcoming,
-        'Today' => l.notificationTimeToday,
-        _ => item.timeLabel,
+  String _timeLabel(AppLocalizations l) => switch (item.kind) {
+        NotificationKind.schedule => l.notificationTimeUpcoming,
+        NotificationKind.appLimit => l.notificationTimeToday,
       };
 
   @override

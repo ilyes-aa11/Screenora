@@ -3,6 +3,12 @@ const express = require('express');
 const app = express();
 const port = process.env.PORT;
 
+// Every token is signed with this; refuse to start with a guessable default.
+if (!process.env.JWT_SECRET) {
+    console.error('JWT_SECRET is not set (see server/.env)');
+    process.exit(1);
+}
+
 app.use(express.json());
 
 // ROUTERS

@@ -11,8 +11,12 @@ function authenticateToken(req, res, next) {
 
     try {
         // get the user id from the JWT token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'default_secret');
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const { id, mode } = decoded;
+        // Child device tokens (audience 'child') are not account tokens.
+        if (decoded.aud !== undefined || (mode !== 'personal' && mode !== 'parental')) {
+            return res.status(403).json({ message: 'Forbidden' });
+        }
         req.userId = id;
         req.mode = mode;
         next();

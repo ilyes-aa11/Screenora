@@ -67,7 +67,7 @@ extension L10nContext on BuildContext {
 
 extension AppLocalizationsX on AppLocalizations {
   /// Display name for an app category. Categories are stored in English
-  /// (from Android or the sample data); unknown ones are shown unchanged.
+  /// (from Android); unknown ones are shown unchanged.
   String category(String name) {
     return switch (name) {
       'Games' => categoryGames,

@@ -1,19 +1,25 @@
 import 'dart:math';
 
 import '../models/child_profile.dart';
+import '../models/schedule.dart';
+import '../models/session.dart';
+import '../models/tracked_app.dart';
 import '../repositories/family_repository.dart';
-import 'demo_data.dart';
 import 'local_store.dart';
 
 /// Keeps child profiles on this device.
 ///
 /// Pairing therefore only works on the same phone (sign out, then link as the
-/// child). A backend makes pairing work across devices.
+/// child). A profile's id and pairing code are the same value here, and the
+/// code doesn't expire. A backend makes pairing work across devices.
 class LocalFamilyRepository implements FamilyRepository {
   LocalFamilyRepository(this._store);
 
   final LocalStore _store;
   final _random = Random.secure();
+
+  /// Daily screen limit a new profile starts with: 3 hours.
+  static const _defaultChildGoal = 180;
 
   @override
   Future<List<ChildProfile>> fetchChildren(String parentEmail) async {
@@ -21,69 +27,78 @@ class LocalFamilyRepository implements FamilyRepository {
   }
 
   @override
+  Future<ChildProfile?> fetchForChild(ChildSession session) async {
+    final child = _find(session.profileId);
+    // Unlinked when the parent signed the device out.
+    return child != null && child.linked ? child : null;
+  }
+
+  @override
+  Future<List<TrackedApp>?> fetchChildApps(ChildProfile child) async => null;
+
+  /// Local-only: the profile whose pairing code is [code], if any.
   Future<ChildProfile?> findByCode(String code) async {
     final normalized = code.trim().toUpperCase();
-    if (normalized == DemoData.demoChildCode) return DemoData.demoChild;
     for (final child in _all()) {
-      if (child.code == normalized) return child;
+      if (child.pairingCode == normalized) return child;
     }
     return null;
   }
 
+  /// Local-only: marks the profile with [code] as linked. Returns `null` if
+  /// the code is unknown.
+  Future<ChildProfile?> linkDevice(String code) async {
+    final child = await findByCode(code);
+    if (child == null) return null;
+    final linked = child.copyWith(linked: true);
+    await _replace(linked);
+    return linked;
+  }
+
   @override
-  Future<ChildProfile> addChild({
-    required String parentEmail,
-    required String name,
-    bool isSample = false,
-  }) async {
-    final child = isSample
-        ? DemoData.demoChild.copyWith(
-            code: _newPairingCode(),
-            parentEmail: parentEmail,
-            isSample: true,
-            linked: true,
-          )
-        : ChildProfile(
-            code: _newPairingCode(),
-            name: name,
-            parentEmail: parentEmail,
-            dailyGoal: DemoData.defaultChildGoal,
-          );
+  Future<ChildProfile> addChild({required String parentEmail, required String name}) async {
+    final code = _newPairingCode();
+    final child = ChildProfile(
+      id: code,
+      pairingCode: code,
+      name: name,
+      parentEmail: parentEmail,
+      dailyGoal: _defaultChildGoal,
+    );
     await _save([..._all(), child]);
     return child;
   }
 
   @override
-  Future<void> updateChild(ChildProfile child) async {
-    await _save([
-      for (final item in _all()) item.code == child.code ? child : item,
-    ]);
+  Future<void> setDailyGoal(String childId, int minutes) =>
+      _update(childId, (child) => child.copyWith(dailyGoal: minutes));
+
+  @override
+  Future<void> setAppLimit(String childId, String appId, int? minutes) =>
+      _update(childId, (child) => child.withAppLimit(appId, minutes));
+
+  @override
+  Future<void> saveSchedules(String childId, List<Schedule> schedules) =>
+      _update(childId, (child) => child.copyWith(schedules: schedules));
+
+  @override
+  Future<void> setAlertsEnabled(String childId, bool enabled) =>
+      _update(childId, (child) => child.copyWith(alertsEnabled: enabled));
+
+  @override
+  Future<void> removeChild(String childId) async {
+    await _save(_all().where((child) => child.id != childId).toList());
   }
 
   @override
-  Future<void> removeChild(String code) async {
-    await _save(_all().where((child) => child.code != code).toList());
+  Future<void> regeneratePairingCode(String childId) {
+    final code = _newPairingCode();
+    return _update(childId, (child) => child.copyWith(pairingCode: () => code));
   }
 
   @override
-  Future<ChildProfile> regeneratePairingCode(String code) async {
-    final current = _all().firstWhere((child) => child.code == code);
-    final updated = current.copyWith(code: _newPairingCode(), linked: false, isSample: false);
-    await _save([
-      for (final item in _all()) item.code == code ? updated : item,
-    ]);
-    return updated;
-  }
-
-  @override
-  Future<ChildProfile?> linkDevice(String code) async {
-    final child = await findByCode(code);
-    if (child == null) return null;
-    if (child.code == DemoData.demoChildCode) return child;
-    final linked = child.copyWith(linked: true, isSample: false);
-    await updateChild(linked);
-    return linked;
-  }
+  Future<void> unlinkDevice(String childId) =>
+      _update(childId, (child) => child.copyWith(linked: false));
 
   @override
   Future<ChildStatus> fetchStatus(ChildProfile child) async {
@@ -93,15 +108,41 @@ class LocalFamilyRepository implements FamilyRepository {
   }
 
   @override
+  Future<void> reportDevice(ChildSession session, List<TrackedApp> installedApps) async {
+    // Nobody to report to: parent and child share this phone.
+  }
+
+  @override
   Future<void> removeAllForParent(String parentEmail) async {
     await _save(_all().where((child) => child.parentEmail != parentEmail).toList());
+  }
+
+  ChildProfile? _find(String childId) {
+    for (final child in _all()) {
+      if (child.id == childId) return child;
+    }
+    return null;
+  }
+
+  Future<void> _update(String childId, ChildProfile Function(ChildProfile) change) async {
+    final child = _find(childId);
+    if (child != null) await _replace(change(child));
+  }
+
+  Future<void> _replace(ChildProfile child) async {
+    await _save([
+      for (final item in _all()) item.id == child.id ? child : item,
+    ]);
   }
 
   List<ChildProfile> _all() {
     return _store.read<List<ChildProfile>>(
           StorageKeys.children,
           (json) => (json! as List<dynamic>)
-              .map((e) => ChildProfile.fromJson(e as Map<String, dynamic>))
+              .cast<Map<String, dynamic>>()
+              // Older versions added an example profile; it isn't a real child.
+              .where((e) => e['isSample'] != true)
+              .map(ChildProfile.fromJson)
               .toList(),
         ) ??
         <ChildProfile>[];

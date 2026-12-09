@@ -121,6 +121,8 @@ abstract final class AppTheme {
         filled: true,
         fillColor: c.paper,
         hintStyle: TextStyle(color: c.muted.withAlpha(170)),
+        // Let validation messages wrap instead of being cut off with "…".
+        errorMaxLines: 4,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),

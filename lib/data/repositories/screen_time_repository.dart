@@ -40,6 +40,9 @@ abstract interface class ScreenTimeRepository {
 
   Future<void> saveSchedules(String userId, List<Schedule> schedules);
 
+  /// This device's daily screen time for this week and last week. Days with
+  /// no data (no usage access, history Android no longer keeps, later this
+  /// week) are `null`.
   Future<WeeklyActivity> fetchWeeklyActivity(String userId);
 
   /// Removes all stored data for [userId].

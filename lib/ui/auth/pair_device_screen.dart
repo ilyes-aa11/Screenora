@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
-import '../../data/local/demo_data.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../state/session/session_cubit.dart';
 import '../widgets/app_button.dart';
@@ -37,7 +37,18 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
       setState(() => _error = context.l10n.pairEnterCode);
       return;
     }
-    final paired = await context.read<SessionCubit>().pairDevice(code);
+    final l = context.l10n;
+    final bool paired;
+    try {
+      paired = await context.read<SessionCubit>().pairDevice(code);
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+      return;
+    } catch (_) {
+      // Network failures and other unexpected errors.
+      if (mounted) setState(() => _error = l.pairFailed);
+      return;
+    }
     if (!mounted) return;
     if (paired) {
       // The app behind this screen now shows the child's home.
@@ -107,7 +118,7 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
               autocorrect: false,
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(
-                hintText: l.pairCodeHint(DemoData.demoChildCode),
+                hintText: l.pairCodeHint,
                 counterText: '',
               ),
               onChanged: (_) => setState(() => _error = null),
@@ -130,8 +141,6 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
                 notFoundMessage: l.pairCodeNotFound,
               ),
             ),
-            const SizedBox(height: 16),
-            _DemoHint(text: l.pairDemoHint(DemoData.demoChildCode)),
           ],
         ),
       ),
@@ -193,31 +202,6 @@ class _ScannerWindow extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// The demo hint with the demo code in bold, wherever the translation puts it.
-class _DemoHint extends StatelessWidget {
-  const _DemoHint({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    const code = DemoData.demoChildCode;
-    final start = text.indexOf(code);
-    final style = Theme.of(context).textTheme.bodySmall;
-    if (start < 0) return Text(text, style: style);
-    return Text.rich(
-      TextSpan(
-        style: style,
-        children: [
-          TextSpan(text: text.substring(0, start)),
-          const TextSpan(text: code, style: TextStyle(fontWeight: FontWeight.w800)),
-          TextSpan(text: text.substring(start + code.length)),
-        ],
       ),
     );
   }

@@ -9,17 +9,18 @@ import '../../state/session/session_cubit.dart';
 abstract final class SessionActions {
   static Future<void> signOut(BuildContext context) async {
     final session = context.read<SessionCubit>();
-    _resetUi(context);
+    resetUi(context);
     await session.signOut();
   }
 
-  static Future<void> deleteAccount(BuildContext context) async {
-    final session = context.read<SessionCubit>();
-    _resetUi(context);
-    await session.deleteAccount();
+  /// Deletes the account. Throws (leaving the UI as it is) if [password] is
+  /// wrong or the request fails; call [resetUi] afterwards on success.
+  static Future<void> deleteAccount(BuildContext context, String? password) {
+    return context.read<SessionCubit>().deleteAccount(password);
   }
 
-  static void _resetUi(BuildContext context) {
+  /// Closes pushed screens and dialogs so the sign-in screen shows cleanly.
+  static void resetUi(BuildContext context) {
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 }

@@ -328,10 +328,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignInSubtitle => 'Sign in to your Screenora workspace.';
 
   @override
-  String get authUsername => 'Username';
+  String get authFullName => 'Full name';
 
   @override
-  String get authUsernameHint => 'Your name';
+  String get authFullNameHint => 'Your full name';
 
   @override
   String get authEmail => 'Email';
@@ -343,7 +343,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authPassword => 'Password';
 
   @override
-  String get authPasswordHint => 'Enter any demo password';
+  String get authPasswordHint => 'Enter your password';
 
   @override
   String get authConfirmPassword => 'Confirm password';
@@ -379,14 +379,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLinkChildDevice => 'Link a child device';
 
   @override
-  String get authUsernameEmpty => 'Enter a username';
+  String get authFullNameEmpty => 'Enter your full name';
 
   @override
-  String get authUsernameShort => 'Username must be at least 4 characters';
+  String get authFullNameShort => 'Full name must be at least 4 characters';
 
   @override
-  String get authUsernameChars =>
-      'Username can only contain letters, numbers, underscores, or hyphens';
+  String get authFullNameChars =>
+      'Full name can only contain letters and spaces';
 
   @override
   String get authEmailEmpty => 'Enter your email';
@@ -424,6 +424,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairEnterCode => 'Enter the pairing code from your parent.';
 
   @override
+  String get pairFailed =>
+      'Couldn’t link this device. Check your connection and try again.';
+
+  @override
   String get pairScanNotFound =>
       'That code isn’t available here. Ask your parent for their pairing code.';
 
@@ -445,17 +449,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairCodeLabel => 'Pairing code';
 
   @override
-  String pairCodeHint(String code) {
-    return 'e.g. $code';
-  }
+  String get pairCodeHint => 'Code from your parent’s app';
 
   @override
   String get pairLinkDevice => 'Link device';
-
-  @override
-  String pairDemoHint(String code) {
-    return 'Try $code to preview a child account. Until a backend is connected, family pairing only works on this device.';
-  }
 
   @override
   String get pairStopCamera => 'Stop camera';
@@ -464,21 +461,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairOpenCamera => 'Open camera';
 
   @override
-  String get accountPasswordChanged =>
-      'Demo password change complete. No password was stored.';
+  String get accountPasswordChanged => 'Password changed.';
 
   @override
   String get accountDeleteTitle => 'Delete account?';
 
   @override
   String get accountDeleteMessage =>
-      'Delete this demo profile and its child profiles from this device?';
+      'Delete this profile and its child profiles?';
 
   @override
   String get accountKeep => 'Keep account';
 
   @override
   String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeletePasswordTitle => 'Enter your password';
+
+  @override
+  String get accountDeletePasswordMessage =>
+      'To permanently delete your account, enter its password.';
+
+  @override
+  String get accountShowPassword => 'Show password';
+
+  @override
+  String get accountHidePassword => 'Hide password';
+
+  @override
+  String get accountDeleteFailed =>
+      'Couldn’t delete the account. Check your connection and try again.';
+
+  @override
+  String get accountDeleted => 'Account deleted';
 
   @override
   String get accountUnlinkTitle => 'Unlink this device?';
@@ -515,13 +531,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountChangePassword => 'Change password';
 
   @override
-  String get accountNewPassword => 'New demo password';
+  String get authGoogleFailed =>
+      'Couldn\'t sign in with Google. Check your connection and try again.';
+
+  @override
+  String get authGoogleNotConfigured =>
+      'Google sign-in isn\'t set up in this build.';
+
+  @override
+  String get accountNoPassword => 'Not set (Google)';
+
+  @override
+  String get accountSetPassword => 'Set password';
+
+  @override
+  String get accountPasswordSet =>
+      'Password set. You can now also sign in with your email.';
+
+  @override
+  String get accountDeleteGoogleNote =>
+      'To confirm, you\'ll choose your Google account again.';
+
+  @override
+  String get accountNewPassword => 'New password';
 
   @override
   String get accountNewPasswordHint => 'Use a placeholder password';
 
   @override
-  String get accountSavePassword => 'Save demo password';
+  String get accountSavePassword => 'Save password';
+
+  @override
+  String get accountCurrentPassword => 'Current password';
+
+  @override
+  String get accountCurrentPasswordHint => 'Enter your current password';
+
+  @override
+  String get accountConfirmNewPassword => 'Confirm new password';
+
+  @override
+  String get accountConfirmNewPasswordHint => 'Re-enter the new password';
+
+  @override
+  String get accountShowPasswords => 'Show passwords';
+
+  @override
+  String get accountHidePasswords => 'Hide passwords';
+
+  @override
+  String get accountPasswordSameAsOld =>
+      'The new password must be different from the current one';
+
+  @override
+  String get accountPasswordChangeFailed =>
+      'Couldn’t change the password. Check your connection and try again.';
 
   @override
   String get accountParentManages =>
@@ -575,13 +639,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String notificationLimitDetail(String duration) {
     return 'You’ve used $duration today.';
   }
-
-  @override
-  String get notificationWeeklyTitle => 'Your weekly activity is ready';
-
-  @override
-  String get notificationWeeklyDetail =>
-      'See how your screen time has changed this week.';
 
   @override
   String get profileSheetPreferences => 'Preferences';
@@ -700,7 +757,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String limitBlocked(String app) {
-    return '$app blocked in this demo.';
+    return '$app blocked.';
   }
 
   @override
@@ -1038,4 +1095,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceDarkDetail => 'Cool and calm';
+
+  @override
+  String pairingNoCode(String name) {
+    return 'No pairing code is active. Create one when $name’s phone is ready; it can be used once.';
+  }
+
+  @override
+  String get pairingCreateCode => 'Create pairing code';
+
+  @override
+  String pairingExpiresAt(String time) {
+    return 'Expires at $time';
+  }
+
+  @override
+  String childLinkedDevice(String device) {
+    return 'Linked phone: $device';
+  }
+
+  @override
+  String childAppsPending(String name) {
+    return '$name’s apps appear here once their phone is linked.';
+  }
+
+  @override
+  String get familySaveFailed =>
+      'Couldn’t save the change. Check your connection and try again.';
+
+  @override
+  String get familyModeFailed =>
+      'Couldn’t change family mode. Check your connection and try again.';
 }

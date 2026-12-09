@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/toast.dart';
 import '../../data/models/child_profile.dart';
 import '../../l10n/l10n.dart';
 import '../../state/family/family_cubit.dart';
@@ -19,9 +20,9 @@ import 'widgets/add_child_dialog.dart';
 class ChildrenScreen extends StatelessWidget {
   const ChildrenScreen({super.key});
 
-  void _openChild(BuildContext context, String code) {
+  void _openChild(BuildContext context, String childId) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => ChildDetailScreen(code: code)),
+      MaterialPageRoute<void>(builder: (_) => ChildDetailScreen(childId: childId)),
     );
   }
 
@@ -29,8 +30,12 @@ class ChildrenScreen extends StatelessWidget {
     final family = context.read<FamilyCubit>();
     final name = await showAddChildDialog(context);
     if (name == null || !context.mounted) return;
-    final child = await family.addChild(name);
-    if (context.mounted) _openChild(context, child.code);
+    try {
+      final child = await family.addChild(name);
+      if (context.mounted) _openChild(context, child.id);
+    } catch (_) {
+      Toast.show(L10n.current.familySaveFailed);
+    }
   }
 
   @override
@@ -73,7 +78,7 @@ class ChildrenScreen extends StatelessWidget {
                   _ChildTile(
                     child: children[i],
                     status: family.statusOf(children[i]),
-                    onTap: () => _openChild(context, children[i].code),
+                    onTap: () => _openChild(context, children[i].id),
                   ),
                 ],
               const SizedBox(height: 10),

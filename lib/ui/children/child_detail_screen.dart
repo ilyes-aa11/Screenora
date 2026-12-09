@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/icons/app_icon.dart';
 import '../../core/utils/toast.dart';
 import '../../data/models/child_profile.dart';
+import '../../data/models/tracked_app.dart';
 import '../../l10n/l10n.dart';
 import '../../state/family/family_cubit.dart';
 import '../../state/screen_time/screen_time_cubit.dart';
@@ -18,17 +19,31 @@ import 'widgets/pairing_card.dart';
 
 /// Everything a parent manages for one child: pairing, alerts, limits, schedules.
 class ChildDetailScreen extends StatefulWidget {
-  const ChildDetailScreen({super.key, required this.code});
+  const ChildDetailScreen({super.key, required this.childId});
 
-  final String code;
+  final String childId;
 
   @override
   State<ChildDetailScreen> createState() => _ChildDetailScreenState();
 }
 
 class _ChildDetailScreenState extends State<ChildDetailScreen> {
-  /// Kept in state because signing the child out issues a new code.
-  late String _code = widget.code;
+  @override
+  void initState() {
+    super.initState();
+    final family = context.read<FamilyCubit>();
+    final child = family.state.findChild(widget.childId);
+    if (child != null) _guard(family.loadChildApps(child));
+  }
+
+  /// Runs a save and tells the parent if it didn't go through.
+  Future<void> _guard(Future<void> action) async {
+    try {
+      await action;
+    } catch (_) {
+      Toast.show(L10n.current.familySaveFailed);
+    }
+  }
 
   Future<void> _signChildOut(ChildProfile child) async {
     final l = context.l10n;
@@ -39,8 +54,11 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
       confirmLabel: l.childSignOut,
     );
     if (!confirmed || !mounted) return;
-    final updated = await context.read<FamilyCubit>().signChildOut(child.code);
-    if (mounted) setState(() => _code = updated.code);
+    final family = context.read<FamilyCubit>();
+    await _guard(family.signChildOut(child.id));
+    // The phone is gone, so its app list is too.
+    final updated = family.state.findChild(child.id);
+    if (updated != null) await _guard(family.loadChildApps(updated));
   }
 
   Future<void> _removeChild(ChildProfile child) async {
@@ -54,13 +72,29 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
     if (!confirmed || !mounted) return;
     final family = context.read<FamilyCubit>();
     Navigator.of(context).pop();
-    await family.removeChild(child.code);
+    await _guard(family.removeChild(child.id));
   }
 
   @override
   Widget build(BuildContext context) {
+    // The child's phone just paired (picked up by the periodic refresh):
+    // fetch the apps it reported so limits can be set.
+    return BlocListener<FamilyCubit, FamilyState>(
+      listenWhen: (before, after) =>
+          before.findChild(widget.childId)?.linked == false &&
+          after.findChild(widget.childId)?.linked == true,
+      listener: (context, state) {
+        final child = state.findChild(widget.childId);
+        if (child != null) _guard(context.read<FamilyCubit>().loadChildApps(child));
+      },
+      child: Builder(builder: _buildContent),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     final family = context.read<FamilyCubit>();
-    final child = context.watch<FamilyCubit>().state.findChild(_code);
+    final familyState = context.watch<FamilyCubit>().state;
+    final child = familyState.findChild(widget.childId);
     final l = context.l10n;
 
     if (child == null) {
@@ -71,8 +105,14 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
     }
 
     final usage = context.watch<ScreenTimeCubit>().state.apps;
-    final childApps = [for (final app in usage) app.withLimit(child.limits[app.name])];
-    final total = usage.fold<int>(0, (sum, app) => sum + app.minutesUsed);
+    // Apps on the child's phone when the repository knows them (no usage data);
+    // otherwise (offline, same phone) this device's apps.
+    final known = familyState.childApps.containsKey(child.id);
+    final reported = familyState.childApps[child.id];
+    final source = known && reported != null ? reported : (known ? usage : const <TrackedApp>[]);
+    final childApps = [for (final app in source) app.withLimit(child.limits[app.appId])];
+    final total = childApps.fold<int>(0, (sum, app) => sum + app.minutesUsed);
+    final deviceName = child.deviceName;
 
     return Scaffold(
       appBar: AppBar(
@@ -83,19 +123,28 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            PairingCard(child: child),
-            const SizedBox(height: 16),
+            if (!child.linked || child.hasLivePairingCode()) ...[
+              PairingCard(
+                child: child,
+                onCreateCode: () => _guard(family.regeneratePairingCode(child.id)),
+              ),
+              const SizedBox(height: 16),
+            ],
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SectionHeader(title: l.childDeviceControls),
+                  if (child.linked && deviceName != null) ...[
+                    Footnote(l.childLinkedDevice(deviceName)),
+                    const SizedBox(height: 8),
+                  ],
                   SwitchRow(
                     icon: AppIcon.bell,
                     title: l.childDeviceAlerts,
                     subtitle: l.childDeviceAlertsDetail(child.name),
                     value: child.alertsEnabled,
-                    onChanged: (value) => family.updateChild(child.copyWith(alertsEnabled: value)),
+                    onChanged: (value) => _guard(family.setAlertsEnabled(child, value)),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -121,22 +170,30 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
               ),
             ),
             const SizedBox(height: 16),
+            if (known && childApps.isEmpty) ...[
+              Footnote(l.childAppsPending(child.name)),
+              const SizedBox(height: 8),
+            ],
             AppLimitsView(
               apps: childApps,
               totalMinutes: total,
               dailyGoal: child.dailyGoal,
-              onGoalChanged: (goal) => family.updateChild(child.copyWith(dailyGoal: goal)),
-              onLimitChanged: (app, limit) {
-                family.updateChild(child.withAppLimit(app.name, limit));
-                Toast.show(limitSavedMessage(app.name, limit));
+              onGoalChanged: (goal) => _guard(family.setDailyGoal(child, goal)),
+              onLimitChanged: (app, limit) async {
+                try {
+                  await family.setAppLimit(child, app.appId, limit);
+                  Toast.show(limitSavedMessage(app.name, limit));
+                } catch (_) {
+                  Toast.show(L10n.current.familySaveFailed);
+                }
               },
             ),
             const SizedBox(height: 16),
             SchedulesSection(
               title: l.childSchedules(child.name),
               schedules: child.schedules,
-              apps: usage,
-              onChanged: (schedules) => family.updateChild(child.copyWith(schedules: schedules)),
+              apps: source,
+              onChanged: (schedules) => _guard(family.saveSchedules(child, schedules)),
             ),
           ],
         ),

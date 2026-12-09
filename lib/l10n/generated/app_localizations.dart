@@ -712,17 +712,17 @@ abstract class AppLocalizations {
   /// **'Sign in to your Screenora workspace.'**
   String get authSignInSubtitle;
 
-  /// No description provided for @authUsername.
+  /// No description provided for @authFullName.
   ///
   /// In en, this message translates to:
-  /// **'Username'**
-  String get authUsername;
+  /// **'Full name'**
+  String get authFullName;
 
-  /// No description provided for @authUsernameHint.
+  /// No description provided for @authFullNameHint.
   ///
   /// In en, this message translates to:
-  /// **'Your name'**
-  String get authUsernameHint;
+  /// **'Your full name'**
+  String get authFullNameHint;
 
   /// No description provided for @authEmail.
   ///
@@ -745,7 +745,7 @@ abstract class AppLocalizations {
   /// No description provided for @authPasswordHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter any demo password'**
+  /// **'Enter your password'**
   String get authPasswordHint;
 
   /// No description provided for @authConfirmPassword.
@@ -814,23 +814,23 @@ abstract class AppLocalizations {
   /// **'Link a child device'**
   String get authLinkChildDevice;
 
-  /// No description provided for @authUsernameEmpty.
+  /// No description provided for @authFullNameEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Enter a username'**
-  String get authUsernameEmpty;
+  /// **'Enter your full name'**
+  String get authFullNameEmpty;
 
-  /// No description provided for @authUsernameShort.
+  /// No description provided for @authFullNameShort.
   ///
   /// In en, this message translates to:
-  /// **'Username must be at least 4 characters'**
-  String get authUsernameShort;
+  /// **'Full name must be at least 4 characters'**
+  String get authFullNameShort;
 
-  /// No description provided for @authUsernameChars.
+  /// No description provided for @authFullNameChars.
   ///
   /// In en, this message translates to:
-  /// **'Username can only contain letters, numbers, underscores, or hyphens'**
-  String get authUsernameChars;
+  /// **'Full name can only contain letters and spaces'**
+  String get authFullNameChars;
 
   /// No description provided for @authEmailEmpty.
   ///
@@ -898,6 +898,12 @@ abstract class AppLocalizations {
   /// **'Enter the pairing code from your parent.'**
   String get pairEnterCode;
 
+  /// No description provided for @pairFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t link this device. Check your connection and try again.'**
+  String get pairFailed;
+
   /// No description provided for @pairScanNotFound.
   ///
   /// In en, this message translates to:
@@ -937,20 +943,14 @@ abstract class AppLocalizations {
   /// No description provided for @pairCodeHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. {code}'**
-  String pairCodeHint(String code);
+  /// **'Code from your parent’s app'**
+  String get pairCodeHint;
 
   /// No description provided for @pairLinkDevice.
   ///
   /// In en, this message translates to:
   /// **'Link device'**
   String get pairLinkDevice;
-
-  /// No description provided for @pairDemoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Try {code} to preview a child account. Until a backend is connected, family pairing only works on this device.'**
-  String pairDemoHint(String code);
 
   /// No description provided for @pairStopCamera.
   ///
@@ -967,7 +967,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountPasswordChanged.
   ///
   /// In en, this message translates to:
-  /// **'Demo password change complete. No password was stored.'**
+  /// **'Password changed.'**
   String get accountPasswordChanged;
 
   /// No description provided for @accountDeleteTitle.
@@ -979,7 +979,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteMessage.
   ///
   /// In en, this message translates to:
-  /// **'Delete this demo profile and its child profiles from this device?'**
+  /// **'Delete this profile and its child profiles?'**
   String get accountDeleteMessage;
 
   /// No description provided for @accountKeep.
@@ -993,6 +993,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete account'**
   String get accountDelete;
+
+  /// No description provided for @accountDeletePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get accountDeletePasswordTitle;
+
+  /// No description provided for @accountDeletePasswordMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'To permanently delete your account, enter its password.'**
+  String get accountDeletePasswordMessage;
+
+  /// No description provided for @accountShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get accountShowPassword;
+
+  /// No description provided for @accountHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get accountHidePassword;
+
+  /// No description provided for @accountDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t delete the account. Check your connection and try again.'**
+  String get accountDeleteFailed;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get accountDeleted;
 
   /// No description provided for @accountUnlinkTitle.
   ///
@@ -1060,10 +1096,46 @@ abstract class AppLocalizations {
   /// **'Change password'**
   String get accountChangePassword;
 
+  /// No description provided for @authGoogleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in with Google. Check your connection and try again.'**
+  String get authGoogleFailed;
+
+  /// No description provided for @authGoogleNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t set up in this build.'**
+  String get authGoogleNotConfigured;
+
+  /// No description provided for @accountNoPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set (Google)'**
+  String get accountNoPassword;
+
+  /// No description provided for @accountSetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Set password'**
+  String get accountSetPassword;
+
+  /// No description provided for @accountPasswordSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Password set. You can now also sign in with your email.'**
+  String get accountPasswordSet;
+
+  /// No description provided for @accountDeleteGoogleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, you\'ll choose your Google account again.'**
+  String get accountDeleteGoogleNote;
+
   /// No description provided for @accountNewPassword.
   ///
   /// In en, this message translates to:
-  /// **'New demo password'**
+  /// **'New password'**
   String get accountNewPassword;
 
   /// No description provided for @accountNewPasswordHint.
@@ -1075,8 +1147,56 @@ abstract class AppLocalizations {
   /// No description provided for @accountSavePassword.
   ///
   /// In en, this message translates to:
-  /// **'Save demo password'**
+  /// **'Save password'**
   String get accountSavePassword;
+
+  /// No description provided for @accountCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get accountCurrentPassword;
+
+  /// No description provided for @accountCurrentPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password'**
+  String get accountCurrentPasswordHint;
+
+  /// No description provided for @accountConfirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get accountConfirmNewPassword;
+
+  /// No description provided for @accountConfirmNewPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter the new password'**
+  String get accountConfirmNewPasswordHint;
+
+  /// No description provided for @accountShowPasswords.
+  ///
+  /// In en, this message translates to:
+  /// **'Show passwords'**
+  String get accountShowPasswords;
+
+  /// No description provided for @accountHidePasswords.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide passwords'**
+  String get accountHidePasswords;
+
+  /// No description provided for @accountPasswordSameAsOld.
+  ///
+  /// In en, this message translates to:
+  /// **'The new password must be different from the current one'**
+  String get accountPasswordSameAsOld;
+
+  /// No description provided for @accountPasswordChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t change the password. Check your connection and try again.'**
+  String get accountPasswordChangeFailed;
 
   /// No description provided for @accountParentManages.
   ///
@@ -1167,18 +1287,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You’ve used {duration} today.'**
   String notificationLimitDetail(String duration);
-
-  /// No description provided for @notificationWeeklyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your weekly activity is ready'**
-  String get notificationWeeklyTitle;
-
-  /// No description provided for @notificationWeeklyDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'See how your screen time has changed this week.'**
-  String get notificationWeeklyDetail;
 
   /// No description provided for @profileSheetPreferences.
   ///
@@ -1381,7 +1489,7 @@ abstract class AppLocalizations {
   /// No description provided for @limitBlocked.
   ///
   /// In en, this message translates to:
-  /// **'{app} blocked in this demo.'**
+  /// **'{app} blocked.'**
   String limitBlocked(String app);
 
   /// No description provided for @limitSaved.
@@ -1953,6 +2061,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cool and calm'**
   String get appearanceDarkDetail;
+
+  /// No description provided for @pairingNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No pairing code is active. Create one when {name}’s phone is ready; it can be used once.'**
+  String pairingNoCode(String name);
+
+  /// No description provided for @pairingCreateCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Create pairing code'**
+  String get pairingCreateCode;
+
+  /// No description provided for @pairingExpiresAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires at {time}'**
+  String pairingExpiresAt(String time);
+
+  /// No description provided for @childLinkedDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked phone: {device}'**
+  String childLinkedDevice(String device);
+
+  /// No description provided for @childAppsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s apps appear here once their phone is linked.'**
+  String childAppsPending(String name);
+
+  /// No description provided for @familySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the change. Check your connection and try again.'**
+  String get familySaveFailed;
+
+  /// No description provided for @familyModeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t change family mode. Check your connection and try again.'**
+  String get familyModeFailed;
 }
 
 class _AppLocalizationsDelegate

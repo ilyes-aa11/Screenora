@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:screenora/data/local/demo_data.dart';
 import 'package:screenora/data/local/local_screen_time_repository.dart';
 import 'package:screenora/data/local/local_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -111,13 +110,47 @@ void main() {
     expect(jsonDecode(prefs.getString(StorageKeys.apps(user))!), {'com.a': 20, 'com.b': 0});
   });
 
-  test('falls back to sample apps when the native side is missing', () async {
+  test('shows no apps when the native side is missing', () async {
     messenger.setMockMethodCallHandler(channel, null);
     final r = await repo();
 
-    final apps = await r.fetchApps(user);
-
-    expect(apps, hasLength(DemoData.apps.length));
+    expect(await r.fetchApps(user), isEmpty);
     expect(await r.hasUsageAccess(), isTrue);
+  });
+
+  group('weekly activity', () {
+    final now = DateTime.now();
+    final todayIndex = now.weekday - 1;
+
+    test('comes from the device: last week, then this week up to today', () async {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method != 'getDailyScreenTime') return null;
+        final requested = (call.arguments as Map)['days'] as int;
+        expect(requested, 8 + todayIndex); // Monday of last week through today
+        // Oldest day has no data; the rest are 1, 2, 3… hours (+30 s, rounded down).
+        return [null, for (var i = 1; i < requested; i++) i * 3600000 + 30000];
+      });
+      final r = await repo();
+
+      final weekly = await r.fetchWeeklyActivity(user);
+
+      expect(weekly.weekStart, DateTime(now.year, now.month, now.day - todayIndex));
+      expect(weekly.previousWeek, [null, 60, 120, 180, 240, 300, 360]);
+      expect(weekly.currentWeek, [
+        for (var i = 0; i < 7; i++) i <= todayIndex ? (7 + i) * 60 : null,
+      ]);
+    });
+
+    test('is empty without usage access or off Android', () async {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        throw PlatformException(code: 'NO_PERMISSION');
+      });
+      final noAccess = await (await repo()).fetchWeeklyActivity(user);
+      expect([...noAccess.previousWeek, ...noAccess.currentWeek], everyElement(isNull));
+
+      messenger.setMockMethodCallHandler(channel, null);
+      final offDevice = await (await repo()).fetchWeeklyActivity(user);
+      expect([...offDevice.previousWeek, ...offDevice.currentWeek], everyElement(isNull));
+    });
   });
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/local/demo_data.dart';
 import '../data/models/child_profile.dart';
 import '../data/models/schedule.dart';
 import '../data/models/tracked_app.dart';
@@ -9,7 +8,6 @@ import '../l10n/l10n.dart';
 import 'family/family_cubit.dart';
 import 'screen_time/screen_time_cubit.dart';
 import 'session/session_cubit.dart';
-import 'settings/settings_cubit.dart';
 
 /// What the current user should see, combined from several cubits.
 ///
@@ -57,7 +55,6 @@ class ActiveProfile {
     final session = context.watch<SessionCubit>().state;
     final screenTime = context.watch<ScreenTimeCubit>().state;
     final family = context.watch<FamilyCubit>().state;
-    final settings = context.watch<SettingsCubit>().state;
 
     final child = session.isChild ? family.pairedChild : null;
     if (child != null) {
@@ -65,7 +62,7 @@ class ActiveProfile {
         name: child.name,
         isChild: true,
         familyEnabled: false,
-        apps: [for (final app in screenTime.apps) app.withLimit(child.limits[app.name])],
+        apps: [for (final app in screenTime.apps) app.withLimit(child.limits[app.appId])],
         schedules: child.schedules,
         dailyGoal: child.dailyGoal,
         pairedChild: child,
@@ -73,9 +70,9 @@ class ActiveProfile {
     }
 
     return ActiveProfile(
-      name: session.personal?.name ?? DemoData.defaultUserName,
+      name: session.personal?.name ?? '',
       isChild: false,
-      familyEnabled: settings.familyEnabled,
+      familyEnabled: session.personal?.parentalModeEnabled ?? false,
       apps: screenTime.apps,
       schedules: screenTime.schedules,
       dailyGoal: screenTime.dailyGoal,

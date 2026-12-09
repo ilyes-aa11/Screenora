@@ -5,10 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/navigation/app_tab.dart';
 import '../../core/theme/app_colors.dart';
+import '../../data/models/session.dart';
 import '../../l10n/l10n.dart';
 import '../../state/active_profile.dart';
+import '../../state/family/family_cubit.dart';
 import '../../state/navigation/navigation_cubit.dart';
 import '../../state/screen_time/screen_time_cubit.dart';
+import '../../state/session/session_cubit.dart';
 import '../app_limits/app_limits_screen.dart';
 import '../children/children_screen.dart';
 import '../overview/overview_screen.dart';
@@ -50,7 +53,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      context.read<ScreenTimeCubit>().refreshUsage();
+      _refresh();
       _startRefreshing();
     } else if (state == AppLifecycleState.paused) {
       _refreshTimer?.cancel();
@@ -59,10 +62,33 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   void _startRefreshing() {
     _refreshTimer?.cancel();
-    _refreshTimer = Timer.periodic(
-      _refreshInterval,
-      (_) => context.read<ScreenTimeCubit>().refreshUsage(),
-    );
+    _refreshTimer = Timer.periodic(_refreshInterval, (_) => _refresh());
+  }
+
+  /// Usage for everyone. A parent in family mode also picks up child status
+  /// and pairing. A child device picks up rule changes from the parent,
+  /// checks in, and leaves if the parent signed it out.
+  Future<void> _refresh() async {
+    final screenTime = context.read<ScreenTimeCubit>();
+    final family = context.read<FamilyCubit>();
+    final sessionCubit = context.read<SessionCubit>();
+    await screenTime.refreshUsage();
+
+    final session = sessionCubit.state.session;
+    if (session is PersonalSession && session.parentalModeEnabled) {
+      await family.refresh();
+      return;
+    }
+    if (session is! ChildSession) return;
+    try {
+      if (!await family.loadForChild(session)) {
+        await sessionCubit.signOut();
+        return;
+      }
+    } catch (_) {
+      // Server unreachable: keep the rules we have and try again next time.
+    }
+    await family.reportDevice(session, screenTime.state.apps);
   }
 
   /// Sends the rules that apply right now (own or a child's)

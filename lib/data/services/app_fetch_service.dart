@@ -82,6 +82,18 @@ class AppFetchService {
     return [for (final app in apps) app.withUsage(usage[app.appId] ?? 0)];
   }
 
+  /// Total screen time for each of the last [days] days, oldest first and
+  /// ending with today, in whole minutes. A day is `null` when Android no
+  /// longer keeps usage data that far back.
+  ///
+  /// Throws [UsagePermissionException] if Usage Access isn't granted.
+  static Future<List<int?>> fetchDailyScreenTime(int days) async {
+    final raw = await _guard(
+      () => channel.invokeListMethod<num?>('getDailyScreenTime', {'days': days}),
+    );
+    return [for (final ms in raw ?? const <num?>[]) ms == null ? null : _msToMinutes(ms)];
+  }
+
   static final _iconCache = <String, Uint8List?>{};
   static final _iconRequests = <String, Future<Uint8List?>>{};
 

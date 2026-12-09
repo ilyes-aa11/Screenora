@@ -40,24 +40,4 @@ class LocalSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> saveRemindersEnabled(bool enabled) => _store.write(StorageKeys.reminders, enabled);
-
-  @override
-  Future<bool> fetchFamilyEnabled(String email) async {
-    return _owners().contains(email);
-  }
-
-  @override
-  Future<void> saveFamilyEnabled(String email, bool enabled) {
-    final owners = _owners()..remove(email);
-    if (enabled) owners.add(email);
-    return _store.write(StorageKeys.familyOwners, owners.toList());
-  }
-
-  Set<String> _owners() {
-    return _store.read<Set<String>>(
-          StorageKeys.familyOwners,
-          (json) => (json! as List<dynamic>).cast<String>().toSet(),
-        ) ??
-        <String>{};
-  }
 }

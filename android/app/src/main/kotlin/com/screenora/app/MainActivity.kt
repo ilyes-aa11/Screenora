@@ -2,6 +2,7 @@ package com.screenora.app
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -62,6 +63,12 @@ class MainActivity : FlutterActivity() {
                         BlockerService.stop(applicationContext)
                         result.success(null)
                     }
+                    "getDeviceInfo" -> result.success(
+                        mapOf(
+                            "androidId" to Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID),
+                            "deviceName" to deviceName(),
+                        ),
+                    )
                     "getInstalledApps" -> runInBackground(result) { helper.getInstalledApps() }
                     "getAppIcon" -> {
                         val appId = call.argument<String>("appId")
@@ -80,6 +87,10 @@ class MainActivity : FlutterActivity() {
                     "getInstalledAppsWithUsage" -> withUsagePermission(helper, result) {
                         runInBackground(result) { helper.getInstalledAppsWithUsage() }
                     }
+                    "getDailyScreenTime" -> withUsagePermission(helper, result) {
+                        val days = call.argument<Int>("days") ?: 7
+                        runInBackground(result) { helper.getDailyScreenTime(days) }
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -94,6 +105,22 @@ class MainActivity : FlutterActivity() {
             action()
         } else {
             result.error("NO_PERMISSION", "Usage access not granted", null)
+        }
+    }
+
+    /**
+     * The name the user gave the phone in Settings ("Sam's Galaxy"), or
+     * "Manufacturer Model" when none is set. Neither needs a permission.
+     */
+    private fun deviceName(): String {
+        val userSet = Settings.Global.getString(contentResolver, "device_name")
+        if (!userSet.isNullOrBlank()) return userSet.trim()
+        val manufacturer = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+        val model = Build.MODEL
+        return if (model.startsWith(Build.MANUFACTURER, ignoreCase = true)) {
+            model.replaceFirstChar { it.uppercase() }
+        } else {
+            "$manufacturer $model"
         }
     }
 

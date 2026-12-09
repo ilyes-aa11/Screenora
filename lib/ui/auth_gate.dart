@@ -14,7 +14,11 @@ class AuthGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = context.select<SessionCubit, Session?>((cubit) => cubit.state.session);
     if (session == null) return const AuthScreen();
-    // A new key per session reloads all data when the user changes.
-    return HomeLoader(key: ObjectKey(session), session: session);
+    // A new key per user reloads all their data. Keyed by user, not by the
+    // session object, so a refreshed token (e.g. family mode) doesn't reload.
+    return HomeLoader(
+      key: ValueKey('${session.runtimeType}:${session.storageKey}'),
+      session: session,
+    );
   }
 }

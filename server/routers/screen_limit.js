@@ -1,34 +1,21 @@
 const express = require('express');
 const screenLimitsManager = require('../orm/screen_limits_manager');
 const { authenticateToken, authenticateMode } = require('../middlewares/authentication');
+const { parseProfileId, isMinutes } = require('../middlewares/rule_validation');
 const router = express.Router();
 
-router.post('/personal', authenticateToken, async (req, res) => {
-    const { limit } = req.body;
+// Used by the app: the account's own daily goal (0 = unlimited, clears it).
+router.put('/personal', authenticateToken, async (req, res) => {
+    const { limit } = req.body || {};
+    if (!isMinutes(limit)) return res.status(400).json({ message: 'limit must be a whole number of minutes from 0 to 1440' });
 
-    const result = await screenLimitsManager.setPersonalScreenLimit(req.userId, limit);
+    const result = limit === 0
+        ? await screenLimitsManager.clearPersonalScreenLimit(req.userId)
+        : await screenLimitsManager.setPersonalScreenLimit(req.userId, limit);
     if (result === -1) {
-        return res.status(500).json({ message: 'Error setting personal screen limit' });
+        return res.status(500).json({ message: 'Error saving daily goal' });
     }
-    res.status(200).json({ message: 'Personal screen limit set successfully' });
-});
-
-router.get('/personal', authenticateToken, async (req, res) => {
-    const result = await screenLimitsManager.getPersonalScreenLimit(req.userId);
-    if (result === -1) {
-        return res.status(500).json({ message: 'Error getting personal screen limit' });
-    }
-    res.status(200).json({ personalScreenLimit: result });
-});
-
-router.delete('/personal', authenticateToken, async (req, res) => {
-    const { screenLimitId } = req.body;
-
-    const result = await screenLimitsManager.deletePersonalScreenLimit(req.userId, screenLimitId);
-    if (result === -1) {
-        return res.status(500).json({ message: 'Error deleting personal screen limit' });
-    }
-    res.status(200).json({ message: 'Personal screen limit deleted successfully' });
+    res.status(200).json({ message: 'Daily goal saved' });
 });
 
 router.post('/parental', authenticateToken, authenticateMode, async (req, res) => {
@@ -75,5 +62,24 @@ router.delete('/parental', authenticateToken, authenticateMode, async (req, res)
 });
 
 
+
+// Used by the app. limit: daily goal in minutes; 0 = unlimited (removes it).
+router.put('/parental/:profileId', authenticateToken, authenticateMode, async (req, res) => {
+    const profileId = parseProfileId(req.params.profileId);
+    const { limit } = req.body || {};
+    if (profileId === null) return res.status(400).json({ message: 'Invalid profile id' });
+    if (!isMinutes(limit)) return res.status(400).json({ message: 'limit must be a whole number of minutes from 0 to 1440' });
+
+    const result = limit === 0
+        ? await screenLimitsManager.clearParentalScreenLimit(req.userId, profileId)
+        : await screenLimitsManager.setParentalScreenLimit(req.userId, profileId, limit);
+    if (result === -2) {
+        return res.status(404).json({ message: 'Child profile not found' });
+    }
+    if (result === -1) {
+        return res.status(500).json({ message: 'Error saving daily goal' });
+    }
+    res.status(200).json({ message: 'Daily goal saved' });
+});
 
 module.exports = router;

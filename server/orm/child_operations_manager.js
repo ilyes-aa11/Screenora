@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const database = require('./database_connection');
+const { scheduleFromRow } = require('../utils/rule_format');
 
 // Pairing codes: 8 chars from a 32-char alphabet with no I/O/0/1, so a parent
 // can read the code out loud without ambiguity. 32^8 ~= 1.1e12 combinations.
@@ -89,6 +90,11 @@ class ChildOperationsManager {
                     pairingExpiresAt: codeIsLive ? row.pairing_expires_at : null,
                 };
             });
+
+            const rules = await this.getRulesForProfiles(profiles.map((p) => p.profileId));
+            for (const profile of profiles) {
+                Object.assign(profile, rules.get(profile.profileId));
+            }
 
             return { status: RESULT.OK, profiles };
         }
@@ -439,6 +445,98 @@ class ChildOperationsManager {
             if (connection) connection.release();
         }
     }
+    // -----------------------------------------------------------------------
+    // Rules (what the child device enforces)
+    // -----------------------------------------------------------------------
+
+    // Map profileId -> { dailyGoal, limits, schedules }, in the shapes the app
+    // stores: dailyGoal 0 = unlimited, limits { packageName: minutes } with
+    // 0 = blocked, schedules like the app's Schedule JSON. Disabled rows are
+    // left out. Throws on database errors; callers catch.
+    async getRulesForProfiles(profileIds) {
+        const rules = new Map();
+        for (const id of profileIds) {
+            rules.set(id, { dailyGoal: 0, limits: {}, schedules: [] });
+        }
+        if (profileIds.length === 0) return rules;
+
+        const placeholders = profileIds.map(() => '?').join(', ');
+
+        const [goals] = await database.query(
+            `SELECT profile_id, limit_minutes FROM parental_screen_limits
+              WHERE enabled = 1 AND profile_id IN (${placeholders})`,
+            profileIds
+        );
+        for (const row of goals) {
+            rules.get(row.profile_id).dailyGoal = row.limit_minutes;
+        }
+
+        const [limits] = await database.query(
+            `SELECT profile_id, package_name, limit_minutes FROM parental_app_limits
+              WHERE enabled = 1 AND profile_id IN (${placeholders})`,
+            profileIds
+        );
+        for (const row of limits) {
+            rules.get(row.profile_id).limits[row.package_name] = row.limit_minutes;
+        }
+
+        const [windows] = await database.query(
+            `SELECT window_id, profile_id, label, start_time, end_time, days_of_week, enabled
+               FROM parental_scheduled_windows
+              WHERE profile_id IN (${placeholders})
+              ORDER BY window_id`,
+            profileIds
+        );
+        for (const row of windows) {
+            rules.get(row.profile_id).schedules.push(scheduleFromRow(row));
+        }
+
+        return rules;
+    }
+
+    // The rules for the profile a child device is linked to.
+    async getRulesForProfile(profileId) {
+        try {
+            const rules = await this.getRulesForProfiles([profileId]);
+            return { status: RESULT.OK, ...rules.get(profileId) };
+        }
+        catch (error) {
+            console.error('Error loading child rules:', error);
+            return { status: RESULT.ERROR };
+        }
+    }
+
+    // The apps installed on the device linked to a parent's profile, for the
+    // parent's app-limits screen. Empty when no device is linked yet.
+    async listChildPackages(parentId, profileId) {
+        try {
+            const [profiles] = await database.execute(
+                'SELECT child_id FROM child_profile WHERE profile_id = ? AND parent_id = ?',
+                [profileId, parentId]
+            );
+            if (profiles.length === 0) {
+                return { status: RESULT.NOT_FOUND };
+            }
+            if (profiles[0].child_id === null) {
+                return { status: RESULT.OK, packages: [] };
+            }
+
+            const [rows] = await database.execute(
+                `SELECT package_name, app_label FROM child_packages
+                  WHERE child_id = ? ORDER BY app_label`,
+                [profiles[0].child_id]
+            );
+            return {
+                status: RESULT.OK,
+                packages: rows.map((row) => ({ packageName: row.package_name, appLabel: row.app_label })),
+            };
+        }
+        catch (error) {
+            console.error('Error listing child packages:', error);
+            return { status: RESULT.ERROR };
+        }
+    }
+
 }
 
 const childOperationsManager = new ChildOperationsManager();

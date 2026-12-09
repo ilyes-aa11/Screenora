@@ -1,10 +1,13 @@
-import '../models/app_notification.dart';
 import '../models/session.dart';
 
-/// In-app updates for the signed-in user.
+/// Remembers which notifications the signed-in user read or deleted.
+///
+/// The notifications themselves are built from live data
+/// (see `NotificationsCubit.visible`).
 abstract interface class NotificationRepository {
-  /// All notifications that haven't been deleted.
-  Future<List<AppNotification>> fetchNotifications(Session session);
+  Future<Set<String>> fetchReadIds(Session session);
+
+  Future<Set<String>> fetchDismissedIds(Session session);
 
   Future<void> markRead(Session session, Iterable<String> ids);
 

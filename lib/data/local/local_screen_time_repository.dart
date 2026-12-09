@@ -6,7 +6,6 @@ import '../models/weekly_activity.dart';
 import '../repositories/screen_time_repository.dart';
 import '../services/app_blocker_service.dart';
 import '../services/app_fetch_service.dart';
-import 'demo_data.dart';
 import 'local_store.dart';
 
 /// Reads installed apps and today's usage from the device, and stores the
@@ -64,15 +63,22 @@ class LocalScreenTimeRepository implements ScreenTimeRepository {
   @override
   Future<void> stopBlocking() => AppBlockerService.stop();
 
+  /// Saved limits by app ID (`0` = blocked).
+  Future<Map<String, int>> readLimits(String userId) => _readLimits(userId, const []);
+
+  /// Replaces all saved limits, e.g. with the ones from the server.
+  Future<void> writeLimits(String userId, Map<String, int> limits) =>
+      _store.write(StorageKeys.apps(userId), limits);
+
   /// Installed apps with usage. Falls back to 0 minutes without usage access,
-  /// and to sample data where the native side doesn't exist.
+  /// and to no apps where the native side doesn't exist (tests, desktop).
   Future<List<TrackedApp>> _fetchDeviceApps() async {
     try {
       return await AppFetchService.fetchInstalledAppsWithUsage();
     } on UsagePermissionException {
       return AppFetchService.fetchInstalledApps();
     } on MissingPluginException {
-      return DemoData.apps;
+      return const [];
     }
   }
 
@@ -140,13 +146,26 @@ class LocalScreenTimeRepository implements ScreenTimeRepository {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final todayIndex = today.weekday - 1;
+    // Monday of last week through today.
+    final days = 7 + todayIndex + 1;
+
+    var history = <int?>[];
+    try {
+      history = await AppFetchService.fetchDailyScreenTime(days);
+    } on UsagePermissionException {
+      // No usage access: no history to show.
+    } on MissingPluginException {
+      // Not on Android (tests, desktop).
+    }
+    if (history.length != days) history = List<int?>.filled(days, null);
+
     return WeeklyActivity(
       weekStart: today.subtract(Duration(days: todayIndex)),
-      // Past days get sample data; today and later days are empty.
+      previousWeek: history.sublist(0, 7),
       currentWeek: [
-        for (var i = 0; i < 7; i++) i < todayIndex ? DemoData.currentWeekSamples[i] : null,
+        ...history.sublist(7),
+        for (var i = todayIndex + 1; i < 7; i++) null, // later this week
       ],
-      previousWeek: DemoData.previousWeek,
     );
   }
 

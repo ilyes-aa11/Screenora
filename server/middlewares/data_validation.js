@@ -1,8 +1,8 @@
 function ValidateSignUpBody(req, res, next) {
     const { username, email, password } = req.body;
-    // check that username has no special characters
-    if (!/^[a-zA-Z0-9_ ]+$/.test(username)) {
-        res.status(400).json({ message: 'Username must not contain special characters' });
+    // the username is the user's full name: letters (any script) and spaces only
+    if (typeof username !== 'string' || !/^[\p{L}\p{M} ]+$/u.test(username) || username.trim().length < 4) {
+        res.status(400).json({ message: 'Full name can only contain letters and spaces' });
         return;
     }
     // check that email is valid

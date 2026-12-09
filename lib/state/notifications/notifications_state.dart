@@ -1,14 +1,22 @@
 part of 'notifications_cubit.dart';
 
-/// Every notification for the signed-in user, read or unread.
+/// Which notifications the signed-in user has read or deleted.
 ///
-/// What is actually shown also depends on live data; see
+/// The notifications themselves come from live data; see
 /// [NotificationsCubit.visible].
 class NotificationsState extends Equatable {
-  const NotificationsState({this.items = const []});
+  const NotificationsState({this.readIds = const {}, this.dismissedIds = const {}});
 
-  final List<AppNotification> items;
+  final Set<String> readIds;
+  final Set<String> dismissedIds;
+
+  NotificationsState copyWith({Set<String>? readIds, Set<String>? dismissedIds}) {
+    return NotificationsState(
+      readIds: readIds ?? this.readIds,
+      dismissedIds: dismissedIds ?? this.dismissedIds,
+    );
+  }
 
   @override
-  List<Object?> get props => [items];
+  List<Object?> get props => [readIds, dismissedIds];
 }

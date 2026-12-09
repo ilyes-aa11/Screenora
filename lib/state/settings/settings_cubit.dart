@@ -2,13 +2,12 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/models/session.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../l10n/l10n.dart';
 
 part 'settings_state.dart';
 
-/// Theme, language, reminders and family mode.
+/// Theme, language and reminders (device preferences).
 ///
 /// Changes are shown at once, then saved through the repository.
 class SettingsCubit extends Cubit<SettingsState> {
@@ -25,13 +24,6 @@ class SettingsCubit extends Cubit<SettingsState> {
     ));
   }
 
-  /// Loads preferences tied to the signed-in account.
-  Future<void> loadForSession(Session session) async {
-    final familyEnabled =
-        session is PersonalSession ? await _repository.fetchFamilyEnabled(session.email) : false;
-    emit(state.copyWith(familyEnabled: familyEnabled));
-  }
-
   Future<void> setThemeMode(ThemeMode mode) async {
     emit(state.copyWith(themeMode: mode));
     await _repository.saveThemeMode(mode);
@@ -45,10 +37,5 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> setRemindersEnabled(bool enabled) async {
     emit(state.copyWith(remindersEnabled: enabled));
     await _repository.saveRemindersEnabled(enabled);
-  }
-
-  Future<void> setFamilyEnabled(String email, bool enabled) async {
-    emit(state.copyWith(familyEnabled: enabled));
-    await _repository.saveFamilyEnabled(email, enabled);
   }
 }

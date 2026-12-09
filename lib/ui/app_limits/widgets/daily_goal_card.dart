@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../data/local/demo_data.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
@@ -33,6 +32,9 @@ class DailyGoalCard extends StatefulWidget {
 }
 
 class _DailyGoalCardState extends State<DailyGoalCard> {
+  /// Goal suggested when it's first switched on: 4 h 30 min.
+  static const _defaultGoal = 270;
+
   /// Value in the editor; also remembered while the goal is switched off.
   late int _draft = widget.dailyGoal;
 
@@ -45,7 +47,7 @@ class _DailyGoalCardState extends State<DailyGoalCard> {
   }
 
   void _toggle(bool enabled) {
-    widget.onChanged?.call(enabled ? (_draft > 0 ? _draft : DemoData.defaultDailyGoal) : 0);
+    widget.onChanged?.call(enabled ? (_draft > 0 ? _draft : _defaultGoal) : 0);
   }
 
   @override

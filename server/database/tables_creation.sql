@@ -1,14 +1,16 @@
 CREATE TABLE account (
   account_id     BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   email          VARCHAR(255)    NOT NULL,
-  password_hash  VARCHAR(255)    NOT NULL,
+  password_hash  VARCHAR(255)    NULL,      -- NULL for accounts created with Google
+  google_sub     VARCHAR(255)    NULL,      -- Google user id, once signed in with Google
   display_name   VARCHAR(100)    NULL,
   email_verified TINYINT(1)      NOT NULL DEFAULT 0,
   parental_mode_enabled TINYINT(1) NOT NULL DEFAULT 0,
   created_at     TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (account_id),
-  UNIQUE KEY uq_accounts_email (email)
+  UNIQUE KEY uq_accounts_email (email),
+  UNIQUE KEY uq_accounts_google_sub (google_sub)
 );
 
 CREATE TABLE child_device (
@@ -74,7 +76,7 @@ CREATE TABLE personal_app_limits (
   updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (app_limit_id),
   UNIQUE KEY uq_account_package (account_id, package_name),
-  CONSTRAINT chk_personal_app_minutes CHECK (limit_minutes BETWEEN 1 AND 1440),
+  CONSTRAINT chk_personal_app_minutes CHECK (limit_minutes BETWEEN 0 AND 1440),  -- 0 = blocked
   CONSTRAINT fk_limit_account  FOREIGN KEY (account_id)  REFERENCES account (account_id)  ON DELETE CASCADE
 );
 
@@ -84,8 +86,8 @@ CREATE TABLE personal_scheduled_windows (
   label             VARCHAR(100)     NOT NULL, -- name of the scheduled window
   start_time        TIME             NOT NULL,
   end_time          TIME             NOT NULL,
-  -- Sun=1 Mon=2 Tue=4 Wed=8 Thu=16 Fri=32 Sat=64 (weekdays=31, weekends=96, all=127)
-  -- set as 1 for the start of the window (considers overnight windows for example from 22:00 to 7:00)
+  -- Mon=1 Tue=2 Wed=4 Thu=8 Fri=16 Sat=32 Sun=64 (weekdays=31, weekends=96, all=127); day the window starts on
+  -- (an overnight window such as 22:00-07:00 belongs to the day it starts)
   days_of_week      TINYINT UNSIGNED NOT NULL DEFAULT 127
                     COMMENT 'Bitmask: Mon=1 Tue=2 Wed=4 Thu=8 Fri=16 Sat=32 Sun=64',
   enabled           TINYINT(1)       NOT NULL DEFAULT 1,
@@ -121,7 +123,7 @@ CREATE TABLE parental_app_limits (
   updated_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (app_limit_id),
   UNIQUE KEY uq_profile_package (profile_id, package_name),
-  CONSTRAINT chk_parental_app_minutes CHECK (limit_minutes BETWEEN 1 AND 1440),
+  CONSTRAINT chk_parental_app_minutes CHECK (limit_minutes BETWEEN 0 AND 1440),  -- 0 = blocked
   CONSTRAINT fk_limit_profile FOREIGN KEY (profile_id) REFERENCES child_profile (profile_id) ON DELETE CASCADE
 );
 

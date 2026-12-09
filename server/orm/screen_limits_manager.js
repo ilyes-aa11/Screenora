@@ -4,8 +4,8 @@ class ScreenLimitsManager {
     async setPersonalScreenLimit(userId, limit) {
         try {
             const [result] = await database.execute(
-                'INSERT INTO personal_screen_limits (account_id, limit_minutes) VALUES (?, ?) ON DUPLICATE KEY UPDATE limit_minutes = ?',
-                [userId, limit, limit]
+                'INSERT INTO personal_screen_limits (account_id, limit_minutes) VALUES (?, ?) ON DUPLICATE KEY UPDATE limit_minutes = VALUES(limit_minutes)',
+                [userId, limit]
             );
             return result.affectedRows;
         }
@@ -15,30 +15,17 @@ class ScreenLimitsManager {
         }
     }
 
-    async getPersonalScreenLimit(userId) {
-        try {
-            const [rows] = await database.execute(
-                'SELECT screen_limit_id, limit_minutes as limit, enabled FROM personal_screen_limits WHERE account_id = ?',
-                [userId]
-            );  
-            return rows[0];
-        }
-        catch (error) {
-            console.error('Error getting personal screen limit:', error);
-            return -1;
-        }
-    }
-
-    async deletePersonalScreenLimit(userId, screenLimitId) {
+    // Removes the daily goal (unlimited); returns 0 if there was none.
+    async clearPersonalScreenLimit(userId) {
         try {
             const [result] = await database.execute(
-                'DELETE FROM personal_screen_limits WHERE account_id = ? AND screen_limit_id = ?',
-                [userId, screenLimitId]
+                'DELETE FROM personal_screen_limits WHERE account_id = ?',
+                [userId]
             );
             return result.affectedRows;
         }
         catch (error) {
-            console.error('Error deleting personal screen limit:', error);
+            console.error('Error clearing personal screen limit:', error);
             return -1;
         }
     }
@@ -83,6 +70,29 @@ class ScreenLimitsManager {
         }
         catch (error) {
             console.error('Error getting parental screen limit:', error);
+            return -1;
+        }
+    }
+
+    // Removes the daily goal (unlimited); returns 0 if there was none.
+    async clearParentalScreenLimit(parentId, profileId) {
+        try {
+            const [profiles] = await database.execute(
+                'SELECT profile_id FROM child_profile WHERE parent_id = ? AND profile_id = ?',
+                [parentId, profileId]
+            );
+            if (profiles.length === 0) {
+                return -2;
+            }
+
+            const [deleteResult] = await database.execute(
+                'DELETE FROM parental_screen_limits WHERE profile_id = ?',
+                [profileId]
+            );
+            return deleteResult.affectedRows;
+        }
+        catch (error) {
+            console.error('Error clearing parental screen limit:', error);
             return -1;
         }
     }

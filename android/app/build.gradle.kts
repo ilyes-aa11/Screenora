@@ -18,7 +18,7 @@ android {
     defaultConfig {
         applicationId = "com.screenora.app"
         // mobile_scanner (QR pairing) requires API 21+.
-        minSdk = maxOf(flutter.minSdkVersion, 21)
+        minSdk = maxOf(flutter.minSdkVersion, 24) // google_sign_in needs 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

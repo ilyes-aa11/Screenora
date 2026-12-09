@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:screenora/l10n/l10n.dart';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +8,7 @@ import 'package:screenora/app.dart';
 import 'package:screenora/app_dependencies.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> pumpApp(WidgetTester tester, List<Locale> phoneLocales, {Map<String, Object>? prefs}) async {
+Future<AppDependencies> pumpApp(WidgetTester tester, List<Locale> phoneLocales, {Map<String, Object>? prefs}) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   SharedPreferences.setMockInitialValues(prefs ?? {});
   tester.platformDispatcher.localesTestValue = phoneLocales;
@@ -15,6 +16,32 @@ Future<void> pumpApp(WidgetTester tester, List<Locale> phoneLocales, {Map<String
   final deps = await tester.runAsync(AppDependencies.create);
   await tester.pumpWidget(ScreenoraApp(dependencies: deps!));
   await tester.pump(const Duration(milliseconds: 100));
+  return deps;
+}
+
+/// Answers the native channel like a phone with a few apps and two weeks of
+/// history, so the tabs have real content to lay out. Other methods behave
+/// as if not on Android.
+void mockDevice(WidgetTester tester) {
+  const channel = MethodChannel('screenora/screen_time');
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(channel, (call) async {
+    switch (call.method) {
+      case 'hasUsagePermission' || 'canDrawOverlays':
+        return true;
+      case 'getInstalledAppsWithUsage':
+        return [
+          {'appId': 'com.video', 'name': 'Application vidéo au nom très long', 'category': 'Video', 'usageMs': 50 * 60000},
+          {'appId': 'com.chat', 'name': 'Messagerie', 'category': 'Social', 'usageMs': 125 * 60000},
+          {'appId': 'com.game', 'name': 'Jeu', 'category': 'Games', 'usageMs': 0},
+        ];
+      case 'getDailyScreenTime':
+        final days = (call.arguments as Map)['days'] as int;
+        return [null, for (var i = 1; i < days; i++) (90 + 37 * i) * 60000];
+    }
+    throw MissingPluginException();
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 }
 
 void main() {
@@ -43,12 +70,18 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.75;
       addTearDown(tester.view.reset);
-      await pumpApp(tester, [Locale(code)], prefs: {
+      mockDevice(tester);
+      final deps = await pumpApp(tester, [Locale(code)], prefs: {
         'session': '{"role":"personal","name":"Alex Morgan","email":"alex@example.com"}',
         'family_owners': '["alex@example.com"]',
+        // One app at its limit (shows an alert), one blocked.
+        'apps:alex@example.com': '{"com.video":45,"com.game":0}',
       });
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
       await tester.pump(const Duration(seconds: 1));
+      final screenTime = deps.screenTime.state;
+      expect(screenTime.apps, hasLength(3));
+      expect(screenTime.weeklyActivity!.previousWeek.whereType<int>(), hasLength(6));
 
       final l = lookupAppLocalizations(Locale(code));
       for (final tab in [l.tabAppLimits, l.tabSchedules, l.tabChildren, l.tabSettings, l.tabOverview]) {

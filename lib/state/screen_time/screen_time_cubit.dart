@@ -24,6 +24,9 @@ class ScreenTimeCubit extends Cubit<ScreenTimeState> {
   /// The rules last sent to the device, so unchanged rules aren't resent.
   String? _syncedRules;
 
+  /// The day [ScreenTimeState.weeklyActivity] was read, so it's re-read after midnight.
+  DateTime? _weeklyReadOn;
+
   Future<void> load(String userId) async {
     _userId = userId;
     final results = await Future.wait([
@@ -35,6 +38,7 @@ class ScreenTimeCubit extends Cubit<ScreenTimeState> {
       _repository.hasOverlayAccess(),
     ]);
     _syncedRules = null; // a new user: always send their rules
+    _weeklyReadOn = _today();
     emit(ScreenTimeState(
       apps: results[0] as List<TrackedApp>,
       dailyGoal: results[1] as int,
@@ -57,9 +61,16 @@ class ScreenTimeCubit extends Cubit<ScreenTimeState> {
         _repository.hasOverlayAccess(),
       ]);
       if (isClosed) return;
+      final usageAccess = results[1] as bool;
+      // A new day, or access just granted: the history has changed too.
+      final readWeekly = _weeklyReadOn != _today() || (usageAccess && !state.usageAccessGranted);
+      final weekly = readWeekly ? await _repository.fetchWeeklyActivity(_userId) : null;
+      if (isClosed) return;
+      if (weekly != null) _weeklyReadOn = _today();
       emit(state.copyWith(
         apps: results[0] as List<TrackedApp>,
-        usageAccessGranted: results[1] as bool,
+        weeklyActivity: weekly,
+        usageAccessGranted: usageAccess,
         overlayAccessGranted: results[2] as bool,
       ));
     } catch (error) {
@@ -67,6 +78,11 @@ class ScreenTimeCubit extends Cubit<ScreenTimeState> {
     } finally {
       _refreshing = false;
     }
+  }
+
+  static DateTime _today() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
   }
 
   Future<void> openUsageAccessSettings() => _repository.openUsageAccessSettings();

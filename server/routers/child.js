@@ -2,22 +2,26 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const { authenticateToken, authenticateMode } = require('../middlewares/authentication');
 const { authenticateChildDevice } = require('../middlewares/child_authentication');
+const { rateLimit } = require('../middlewares/rate_limit');
 const childOperationsManager = require('../orm/child_operations_manager');
 
 const RESULT = childOperationsManager.RESULT;
 const router = express.Router();
 
+// The pairing code is the only credential for /link, so slow down guessing.
+const linkRateLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 10 });
+
 // ---------------------------------------------------------------------------
 // Validation helpers
 // ---------------------------------------------------------------------------
 
-// Kept from your original check. Note it rejects accented letters, so "Amélie"
-// or an Arabic name fails: switch to /\p{L}/u if you want those.
+// Letters from any script (the app is used in Arabic and French: "Amélie",
+// "ليلى"), combining marks, digits, spaces, apostrophes and hyphens.
 function invalidChildName(childName) {
     return typeof childName !== 'string'
         || childName.trim() === ''
         || childName.trim().length > 100
-        || /[^a-zA-Z0-9 ]/.test(childName);
+        || !/^[\p{L}\p{M}\p{N} '’-]+$/u.test(childName.trim());
 }
 
 function parseId(raw) {
@@ -54,7 +58,7 @@ function invalidPackageList(packages) {
 router.post('/profile', authenticateToken, authenticateMode, async (req, res) => {
     const { childName } = req.body;
     if (invalidChildName(childName)) {
-        return res.status(400).json({ message: 'Child name must be a non-empty string with no special characters and no longer than 100 characters' });
+        return res.status(400).json({ message: 'Child name must be 1 to 100 letters, digits, spaces, apostrophes or hyphens' });
     }
 
     const result = await childOperationsManager.createChildProfile(req.userId, childName.trim());
@@ -100,6 +104,25 @@ router.delete('/profile/:profileId', authenticateToken, authenticateMode, async 
 // ---------------------------------------------------------------------------
 // Parent mode: pairing and unlinking
 // ---------------------------------------------------------------------------
+
+// Apps installed on the profile's linked device, for the parent's app-limits
+// screen. Limits are keyed by these package names.
+router.get('/profile/:profileId/packages', authenticateToken, authenticateMode, async (req, res) => {
+    const profileId = parseId(req.params.profileId);
+    if (profileId === null) {
+        return res.status(400).json({ message: 'Invalid profile id' });
+    }
+
+    const result = await childOperationsManager.listChildPackages(req.userId, profileId);
+
+    if (result.status === RESULT.NOT_FOUND) {
+        return res.status(404).json({ message: 'Child profile not found' });
+    }
+    if (result.status !== RESULT.OK) {
+        return res.status(500).json({ message: 'Error loading installed packages' });
+    }
+    return res.status(200).json({ packages: result.packages });
+});
 
 // Same endpoint for the first link and for a re-link after the child reinstalls
 // the app. A new code replaces any pending one.
@@ -165,8 +188,16 @@ router.delete('/profile/:profileId/device', authenticateToken, authenticateMode,
 // No authentication: the child app has no token yet. The pairing code is the
 // credential, which is why it is single use and short lived. Put a rate limit
 // in front of this route (for example 10 attempts per IP per hour).
-router.post('/link', async (req, res) => {
+router.post('/link', linkRateLimit, async (req, res) => {
     const { pairingCode, androidId, deviceName } = req.body;
+
+    if(!pairingCode || typeof pairingCode !== 'string' || pairingCode.trim() === '') {
+        return res.status(400).json({ message: 'Error, pairing code is required' });
+    }
+
+    if (!androidId) {
+        return res.status(400).json({ message: 'Error, Android ID is required' });
+    }
 
     if (typeof pairingCode !== 'string' || !/^[A-Za-z0-9]{8}$/.test(pairingCode.trim())) {
         return res.status(400).json({ message: 'Invalid pairing code' });
@@ -182,7 +213,7 @@ router.post('/link', async (req, res) => {
     const result = await childOperationsManager.linkChildDevice(
         pairingCode.trim().toUpperCase(),
         androidId === undefined ? null : androidId,
-        deviceName === undefined || deviceName === null ? null : deviceName.trim()
+        ( deviceName === undefined || deviceName === null ) ? null : deviceName.trim()
     );
 
     if (result.status === RESULT.INVALID_CODE) {
@@ -210,6 +241,7 @@ router.post('/link', async (req, res) => {
         message: 'Child device linked successfully',
         deviceToken,
         deviceId: result.deviceId,
+        profileId: result.profileId,
         childName: result.childName,
     });
 });
@@ -226,6 +258,21 @@ router.get('/device/me', authenticateChildDevice, async (req, res) => {
         deviceId: req.childDeviceId,
         profileId: req.childProfileId,
         childName: req.childName,
+    });
+});
+
+// The rules the parent set: { dailyGoal, limits: { packageName: minutes },
+// schedules }. dailyGoal 0 = unlimited, a limit of 0 = blocked.
+router.get('/device/rules', authenticateChildDevice, async (req, res) => {
+    const result = await childOperationsManager.getRulesForProfile(req.childProfileId);
+
+    if (result.status !== RESULT.OK) {
+        return res.status(500).json({ message: 'Error loading rules' });
+    }
+    return res.status(200).json({
+        dailyGoal: result.dailyGoal,
+        limits: result.limits,
+        schedules: result.schedules,
     });
 });
 

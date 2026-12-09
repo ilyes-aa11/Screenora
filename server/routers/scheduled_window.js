@@ -1,35 +1,22 @@
 const express = require('express');
 const scheduledWindowsManager = require('../orm/scheduled_windows_manager');
 const { authenticateToken,authenticateMode } = require('../middlewares/authentication');
+const { parseProfileId, scheduleListError } = require('../middlewares/rule_validation');
 const { ValidateScheduledWindowBody } = require('../middlewares/data_validation');
 const router = express.Router();
 
-router.post('/personal', authenticateToken, ValidateScheduledWindowBody, async (req, res) => {
-    const { label, startTime, endTime, weekdays } = req.body;
+// Used by the app: replaces all of the account's own windows with
+// { schedules: [{ name, start, end, weekdays, enabled }] }.
+router.put('/personal', authenticateToken, async (req, res) => {
+    const { schedules } = req.body || {};
+    const error = scheduleListError(schedules);
+    if (error) return res.status(400).json({ message: error });
 
-    const result = await scheduledWindowsManager.setPersonalScheduledWindow(req.userId, label, startTime, endTime, weekdays);
+    const result = await scheduledWindowsManager.replacePersonalScheduledWindows(req.userId, schedules);
     if (result === -1) {
-        return res.status(500).json({ message: 'Error setting personal scheduled window' });
+        return res.status(500).json({ message: 'Error saving schedules' });
     }
-    res.status(200).json({ message: 'Personal scheduled window set successfully' });
-});
-
-router.get('/personal', authenticateToken, async (req, res) => {
-    const result = await scheduledWindowsManager.getPersonalScheduledWindows(req.userId);
-    if (result === -1) {
-        return res.status(500).json({ message: 'Error getting personal scheduled windows' });
-    }
-    res.status(200).json({ personalScheduledWindows: result });
-});
-
-router.delete('/personal/:windowId', authenticateToken, async (req, res) => {
-    const { windowId } = req.params;
-
-    const result = await scheduledWindowsManager.deletePersonalScheduledWindow(req.userId, windowId);
-    if (result === -1) {
-        return res.status(500).json({ message: 'Error deleting personal scheduled window' });
-    }
-    res.status(200).json({ message: 'Personal scheduled window deleted successfully' });
+    res.status(200).json({ message: 'Schedules saved', count: result });
 });
 
 router.post('/parental', authenticateToken, authenticateMode, ValidateScheduledWindowBody, async (req, res) => {
@@ -69,6 +56,25 @@ router.delete('/parental/:profileId/:windowId', authenticateToken, authenticateM
         return res.status(500).json({ message: 'Error deleting parental scheduled window' });
     }
     res.status(200).json({ message: 'Parental scheduled window deleted successfully' });
+});
+
+// Used by the app: replaces every window of the profile with
+// { schedules: [{ name, start, end, weekdays, enabled }] }.
+router.put('/parental/:profileId', authenticateToken, authenticateMode, async (req, res) => {
+    const profileId = parseProfileId(req.params.profileId);
+    const { schedules } = req.body || {};
+    if (profileId === null) return res.status(400).json({ message: 'Invalid profile id' });
+    const error = scheduleListError(schedules);
+    if (error) return res.status(400).json({ message: error });
+
+    const result = await scheduledWindowsManager.replaceParentalScheduledWindows(req.userId, profileId, schedules);
+    if (result === -2) {
+        return res.status(404).json({ message: 'Child profile not found' });
+    }
+    if (result === -1) {
+        return res.status(500).json({ message: 'Error saving schedules' });
+    }
+    res.status(200).json({ message: 'Schedules saved', count: result });
 });
 
 module.exports = router;

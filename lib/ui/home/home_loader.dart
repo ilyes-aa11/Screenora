@@ -9,7 +9,6 @@ import '../../state/navigation/navigation_cubit.dart';
 import '../../state/notifications/notifications_cubit.dart';
 import '../../state/screen_time/screen_time_cubit.dart';
 import '../../state/session/session_cubit.dart';
-import '../../state/settings/settings_cubit.dart';
 import '../widgets/app_button.dart';
 import '../widgets/brand_mark.dart';
 import 'home_shell.dart';
@@ -36,23 +35,30 @@ class _HomeLoaderState extends State<HomeLoader> {
   Future<void> _load() async {
     final session = widget.session;
     final sessionCubit = context.read<SessionCubit>();
-    final settings = context.read<SettingsCubit>();
     final screenTime = context.read<ScreenTimeCubit>();
     final family = context.read<FamilyCubit>();
     final notifications = context.read<NotificationsCubit>();
     context.read<NavigationCubit>().reset();
 
-    await settings.loadForSession(session);
     await screenTime.load(session.storageKey);
     await notifications.load(session);
 
     switch (session) {
-      case PersonalSession(:final email):
-        await family.loadForParent(email);
-      case ChildSession(:final code):
-        final stillLinked = await family.loadForChild(code);
+      case PersonalSession(:final email, :final parentalModeEnabled):
+        // With a backend, child routes need family mode on the account.
+        if (parentalModeEnabled) {
+          await family.loadForParent(email);
+        } else {
+          family.clear();
+        }
+      case ChildSession():
+        final stillLinked = await family.loadForChild(session);
         // The parent removed this child or signed the device out.
-        if (!stillLinked) await sessionCubit.signOut();
+        if (!stillLinked) {
+          await sessionCubit.signOut();
+          return;
+        }
+        await family.reportDevice(session, screenTime.state.apps);
     }
   }
 

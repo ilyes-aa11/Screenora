@@ -2,11 +2,17 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/child_profile.dart';
+import '../../data/models/schedule.dart';
+import '../../data/models/session.dart';
+import '../../data/models/tracked_app.dart';
 import '../../data/repositories/family_repository.dart';
 
 part 'family_state.dart';
 
 /// Child profiles for a parent, or the paired profile on a child device.
+///
+/// Rule changes are shown at once, then saved. If saving fails, the profiles
+/// are reloaded from the repository and the error is rethrown for the UI.
 class FamilyCubit extends Cubit<FamilyState> {
   FamilyCubit(this._repository) : super(const FamilyState());
 
@@ -20,13 +26,46 @@ class FamilyCubit extends Cubit<FamilyState> {
     await _reload();
   }
 
-  /// Returns `false` if the profile no longer exists (e.g. it was removed or
-  /// the parent signed this device out).
-  Future<bool> loadForChild(String code) async {
+  /// Reloads the parent's children to pick up changes made elsewhere (a child
+  /// phone pairing or checking in). Best effort; does nothing on a child device.
+  Future<void> refresh() async {
+    if (_parentEmail.isEmpty) return;
+    try {
+      await _reload();
+    } catch (_) {
+      // Offline or server error: keep what is shown and try again next time.
+    }
+  }
+
+  /// Forgets the loaded children (family mode turned off, or never on).
+  void clear() {
     _parentEmail = '';
-    final child = await _repository.findByCode(code);
+    emit(const FamilyState());
+  }
+
+  /// Returns `false` if this device is no longer linked (the parent removed
+  /// the child or signed the device out).
+  Future<bool> loadForChild(ChildSession session) async {
+    _parentEmail = '';
+    final child = await _repository.fetchForChild(session);
     emit(FamilyState(pairedChild: child));
     return child != null;
+  }
+
+  /// On a child device: heartbeat plus the installed-app list. Best effort.
+  Future<void> reportDevice(ChildSession session, List<TrackedApp> installedApps) async {
+    try {
+      await _repository.reportDevice(session, installedApps);
+    } catch (_) {
+      // Offline or server error: the next refresh tries again.
+    }
+  }
+
+  /// Loads the apps on [child]'s phone into [FamilyState.childApps].
+  Future<void> loadChildApps(ChildProfile child) async {
+    final apps = await _repository.fetchChildApps(child);
+    if (isClosed) return;
+    emit(state.copyWith(childApps: {...state.childApps, child.id: apps}));
   }
 
   Future<ChildProfile> addChild(String name) async {
@@ -35,39 +74,72 @@ class FamilyCubit extends Cubit<FamilyState> {
     return child;
   }
 
-  /// Adds the example profile the first time family mode is turned on.
-  Future<void> addSampleChildIfEmpty() async {
-    if (state.children.isNotEmpty) return;
-    await _repository.addChild(parentEmail: _parentEmail, name: '', isSample: true);
+  Future<void> setDailyGoal(ChildProfile child, int minutes) => _save(
+        child.copyWith(dailyGoal: minutes),
+        () => _repository.setDailyGoal(child.id, minutes),
+      );
+
+  Future<void> setAppLimit(ChildProfile child, String appId, int? minutes) => _save(
+        child.withAppLimit(appId, minutes),
+        () => _repository.setAppLimit(child.id, appId, minutes),
+      );
+
+  Future<void> saveSchedules(ChildProfile child, List<Schedule> schedules) => _save(
+        child.copyWith(schedules: schedules),
+        () => _repository.saveSchedules(child.id, schedules),
+      );
+
+  Future<void> setAlertsEnabled(ChildProfile child, bool enabled) => _save(
+        child.copyWith(alertsEnabled: enabled),
+        () => _repository.setAlertsEnabled(child.id, enabled),
+      );
+
+  Future<void> removeChild(String id) async {
+    await _repository.removeChild(id);
     await _reload();
   }
 
-  Future<void> updateChild(ChildProfile child) async {
-    emit(FamilyState(
-      children: [for (final c in state.children) c.code == child.code ? child : c],
-      statuses: state.statuses,
-      pairedChild: state.pairedChild,
+  /// Issues a fresh pairing code (e.g. the last one expired).
+  Future<void> regeneratePairingCode(String id) async {
+    await _repository.regeneratePairingCode(id);
+    await _reload();
+  }
+
+  /// Signs the child's device out and issues a new code to link again.
+  Future<void> signChildOut(String id) async {
+    await _repository.unlinkDevice(id);
+    await _repository.regeneratePairingCode(id);
+    await _reload();
+  }
+
+  Future<void> _save(ChildProfile updated, Future<void> Function() persist) async {
+    emit(state.copyWith(
+      children: [for (final c in state.children) c.id == updated.id ? updated : c],
     ));
-    await _repository.updateChild(child);
-  }
-
-  Future<void> removeChild(String code) async {
-    await _repository.removeChild(code);
-    await _reload();
-  }
-
-  /// Signs the child's device out. Returns the profile with its new code.
-  Future<ChildProfile> signChildOut(String code) async {
-    final updated = await _repository.regeneratePairingCode(code);
-    await _reload();
-    return updated;
+    try {
+      await persist();
+    } catch (_) {
+      // Show what is really saved.
+      await _reload().catchError((Object _) {});
+      rethrow;
+    }
   }
 
   Future<void> _reload() async {
     final children = await _repository.fetchChildren(_parentEmail);
     final statuses = <String, ChildStatus>{
-      for (final child in children) child.code: await _repository.fetchStatus(child),
+      for (final child in children) child.id: await _repository.fetchStatus(child),
     };
-    emit(FamilyState(children: children, statuses: statuses));
+    if (isClosed) return;
+    final ids = {for (final child in children) child.id};
+    emit(FamilyState(
+      children: children,
+      statuses: statuses,
+      // Keep app lists only for children that still exist (and this parent's).
+      childApps: {
+        for (final entry in state.childApps.entries)
+          if (ids.contains(entry.key)) entry.key: entry.value,
+      },
+    ));
   }
 }

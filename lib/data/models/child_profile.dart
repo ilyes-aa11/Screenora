@@ -20,28 +20,40 @@ enum ChildStatus {
 
 /// A child profile managed by a parent account.
 ///
-/// [code] is the pairing code the child enters (or scans) to link a device.
+/// [id] identifies the child for good (the server's profile id). The
+/// [pairingCode] is only how a device gets linked: with a backend it is
+/// single-use and expires at [pairingExpiresAt]; offline it never
+/// expires and equals [id].
 class ChildProfile {
   const ChildProfile({
-    required this.code,
+    required this.id,
     required this.name,
     required this.parentEmail,
+    this.pairingCode,
+    this.pairingExpiresAt,
     this.dailyGoal = 180,
     this.limits = const {},
     this.schedules = const [],
     this.alertsEnabled = false,
     this.linked = false,
-    this.isSample = false,
+    this.deviceName,
+    this.lastSeenAt,
   });
 
-  final String code;
+  final String id;
   final String name;
   final String parentEmail;
+
+  /// The code the child enters (or scans) to link a device; `null` when none is pending.
+  final String? pairingCode;
+
+  /// When [pairingCode] stops working; `null` means it doesn't expire.
+  final DateTime? pairingExpiresAt;
 
   /// Daily screen-time goal in minutes. `0` means unlimited.
   final int dailyGoal;
 
-  /// App name → limit in minutes (`0` = blocked). Apps not listed have no rule.
+  /// App package id → limit in minutes (`0` = blocked). Apps not listed have no rule.
   final Map<String, int> limits;
   final List<Schedule> schedules;
 
@@ -51,49 +63,68 @@ class ChildProfile {
   /// Whether a device has been paired with this profile.
   final bool linked;
 
-  /// True for the example profile created when family mode is first enabled.
-  final bool isSample;
+  /// Name of the linked phone, when the server knows it.
+  final String? deviceName;
 
+  /// Last time the linked phone checked in, when the server knows it.
+  final DateTime? lastSeenAt;
+
+  /// Whether [pairingCode] can still be used to link a device.
+  bool hasLivePairingCode([DateTime? now]) {
+    final expires = pairingExpiresAt;
+    return pairingCode != null && (expires == null || expires.isAfter(now ?? DateTime.now()));
+  }
+
+  /// Nullable fields take a function so they can be cleared: `pairingCode: () => null`.
   ChildProfile copyWith({
-    String? code,
     String? name,
     String? parentEmail,
+    String? Function()? pairingCode,
+    DateTime? Function()? pairingExpiresAt,
     int? dailyGoal,
     Map<String, int>? limits,
     List<Schedule>? schedules,
     bool? alertsEnabled,
     bool? linked,
-    bool? isSample,
+    String? Function()? deviceName,
+    DateTime? Function()? lastSeenAt,
   }) {
     return ChildProfile(
-      code: code ?? this.code,
+      id: id,
       name: name ?? this.name,
       parentEmail: parentEmail ?? this.parentEmail,
+      pairingCode: pairingCode != null ? pairingCode() : this.pairingCode,
+      pairingExpiresAt: pairingExpiresAt != null ? pairingExpiresAt() : this.pairingExpiresAt,
       dailyGoal: dailyGoal ?? this.dailyGoal,
       limits: limits ?? this.limits,
       schedules: schedules ?? this.schedules,
       alertsEnabled: alertsEnabled ?? this.alertsEnabled,
       linked: linked ?? this.linked,
-      isSample: isSample ?? this.isSample,
+      deviceName: deviceName != null ? deviceName() : this.deviceName,
+      lastSeenAt: lastSeenAt != null ? lastSeenAt() : this.lastSeenAt,
     );
   }
 
-  /// Returns a copy with the rule for [appName] set, or removed when null.
-  ChildProfile withAppLimit(String appName, int? limit) {
+  /// Returns a copy with the rule for [appId] set, or removed when null.
+  ChildProfile withAppLimit(String appId, int? limit) {
     final next = Map<String, int>.of(limits);
     if (limit == null) {
-      next.remove(appName);
+      next.remove(appId);
     } else {
-      next[appName] = limit;
+      next[appId] = limit;
     }
     return copyWith(limits: next);
   }
 
   factory ChildProfile.fromJson(Map<String, dynamic> json) {
+    // Profiles saved before ids existed only have `code`, used as both.
+    final legacyCode = json['code'] as String?;
     return ChildProfile(
-      code: json['code'] as String,
+      id: json['id'] as String? ?? legacyCode!,
       name: json['name'] as String,
       parentEmail: json['parentEmail'] as String,
+      pairingCode: json.containsKey('pairingCode') ? json['pairingCode'] as String? : legacyCode,
+      pairingExpiresAt: _date(json['pairingExpiresAt']),
       dailyGoal: (json['dailyGoal'] as num?)?.toInt() ?? 180,
       limits: (json['limits'] as Map<String, dynamic>? ?? const {})
           .map((key, value) => MapEntry(key, (value as num).toInt())),
@@ -102,19 +133,26 @@ class ChildProfile {
           .toList(),
       alertsEnabled: json['alertsEnabled'] as bool? ?? false,
       linked: json['linked'] as bool? ?? false,
-      isSample: json['isSample'] as bool? ?? false,
+      deviceName: json['deviceName'] as String?,
+      lastSeenAt: _date(json['lastSeenAt']),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'code': code,
+        'id': id,
         'name': name,
         'parentEmail': parentEmail,
+        'pairingCode': pairingCode,
+        'pairingExpiresAt': pairingExpiresAt?.toUtc().toIso8601String(),
         'dailyGoal': dailyGoal,
         'limits': limits,
         'schedules': schedules.map((s) => s.toJson()).toList(),
         'alertsEnabled': alertsEnabled,
         'linked': linked,
-        'isSample': isSample,
+        'deviceName': deviceName,
+        'lastSeenAt': lastSeenAt?.toUtc().toIso8601String(),
       };
+
+  static DateTime? _date(Object? value) =>
+      value is String ? DateTime.tryParse(value)?.toLocal() : null;
 }

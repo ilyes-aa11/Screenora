@@ -329,10 +329,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authSignInSubtitle => 'Connectez-vous à votre espace Screenora.';
 
   @override
-  String get authUsername => 'Nom d’utilisateur';
+  String get authFullName => 'Nom complet';
 
   @override
-  String get authUsernameHint => 'Votre nom';
+  String get authFullNameHint => 'Votre nom complet';
 
   @override
   String get authEmail => 'E-mail';
@@ -344,7 +344,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authPassword => 'Mot de passe';
 
   @override
-  String get authPasswordHint => 'Saisissez un mot de passe de démo';
+  String get authPasswordHint => 'Saisissez votre mot de passe';
 
   @override
   String get authConfirmPassword => 'Confirmer le mot de passe';
@@ -381,15 +381,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authLinkChildDevice => 'Associer l’appareil d’un enfant';
 
   @override
-  String get authUsernameEmpty => 'Saisissez un nom d’utilisateur';
+  String get authFullNameEmpty => 'Saisissez votre nom complet';
 
   @override
-  String get authUsernameShort =>
-      'Le nom d’utilisateur doit comporter au moins 4 caractères';
+  String get authFullNameShort =>
+      'Le nom complet doit comporter au moins 4 caractères';
 
   @override
-  String get authUsernameChars =>
-      'Le nom d’utilisateur ne peut contenir que des lettres, des chiffres, des tirets bas ou des tirets';
+  String get authFullNameChars =>
+      'Le nom complet ne peut contenir que des lettres et des espaces';
 
   @override
   String get authEmailEmpty => 'Saisissez votre e-mail';
@@ -429,6 +429,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisis le code d’association donné par ton parent.';
 
   @override
+  String get pairFailed =>
+      'Impossible d’associer cet appareil. Vérifie ta connexion et réessaie.';
+
+  @override
   String get pairScanNotFound =>
       'Ce code n’est pas disponible ici. Demande à ton parent son code d’association.';
 
@@ -450,17 +454,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pairCodeLabel => 'Code d’association';
 
   @override
-  String pairCodeHint(String code) {
-    return 'ex. $code';
-  }
+  String get pairCodeHint => 'Code de l’appli de ton parent';
 
   @override
   String get pairLinkDevice => 'Associer l’appareil';
-
-  @override
-  String pairDemoHint(String code) {
-    return 'Essaie $code pour découvrir un compte enfant. Tant qu’aucun serveur n’est connecté, l’association familiale ne fonctionne que sur cet appareil.';
-  }
 
   @override
   String get pairStopCamera => 'Arrêter la caméra';
@@ -469,21 +466,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pairOpenCamera => 'Ouvrir la caméra';
 
   @override
-  String get accountPasswordChanged =>
-      'Changement de mot de passe de démo terminé. Aucun mot de passe n’a été enregistré.';
+  String get accountPasswordChanged => 'Mot de passe modifié.';
 
   @override
   String get accountDeleteTitle => 'Supprimer le compte ?';
 
   @override
   String get accountDeleteMessage =>
-      'Supprimer ce profil de démo et ses profils enfants de cet appareil ?';
+      'Supprimer ce profil et ses profils enfants ?';
 
   @override
   String get accountKeep => 'Garder le compte';
 
   @override
   String get accountDelete => 'Supprimer le compte';
+
+  @override
+  String get accountDeletePasswordTitle => 'Saisissez votre mot de passe';
+
+  @override
+  String get accountDeletePasswordMessage =>
+      'Pour supprimer définitivement votre compte, saisissez son mot de passe.';
+
+  @override
+  String get accountShowPassword => 'Afficher le mot de passe';
+
+  @override
+  String get accountHidePassword => 'Masquer le mot de passe';
+
+  @override
+  String get accountDeleteFailed =>
+      'Impossible de supprimer le compte. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get accountDeleted => 'Compte supprimé';
 
   @override
   String get accountUnlinkTitle => 'Dissocier cet appareil ?';
@@ -520,13 +536,63 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountChangePassword => 'Changer le mot de passe';
 
   @override
-  String get accountNewPassword => 'Nouveau mot de passe de démo';
+  String get authGoogleFailed =>
+      'Impossible de se connecter avec Google. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get authGoogleNotConfigured =>
+      'La connexion Google n\'est pas configurée dans cette version.';
+
+  @override
+  String get accountNoPassword => 'Aucun (Google)';
+
+  @override
+  String get accountSetPassword => 'Définir';
+
+  @override
+  String get accountPasswordSet =>
+      'Mot de passe défini. Vous pouvez aussi vous connecter avec votre e-mail.';
+
+  @override
+  String get accountDeleteGoogleNote =>
+      'Pour confirmer, vous choisirez à nouveau votre compte Google.';
+
+  @override
+  String get accountNewPassword => 'Nouveau mot de passe';
 
   @override
   String get accountNewPasswordHint => 'Utilisez un mot de passe fictif';
 
   @override
   String get accountSavePassword => 'Enregistrer le mot de passe';
+
+  @override
+  String get accountCurrentPassword => 'Mot de passe actuel';
+
+  @override
+  String get accountCurrentPasswordHint =>
+      'Saisissez votre mot de passe actuel';
+
+  @override
+  String get accountConfirmNewPassword => 'Confirmer le nouveau mot de passe';
+
+  @override
+  String get accountConfirmNewPasswordHint =>
+      'Saisissez à nouveau le nouveau mot de passe';
+
+  @override
+  String get accountShowPasswords => 'Afficher les mots de passe';
+
+  @override
+  String get accountHidePasswords => 'Masquer les mots de passe';
+
+  @override
+  String get accountPasswordSameAsOld =>
+      'Le nouveau mot de passe doit être différent de l’actuel';
+
+  @override
+  String get accountPasswordChangeFailed =>
+      'Impossible de changer le mot de passe. Vérifiez votre connexion et réessayez.';
 
   @override
   String get accountParentManages =>
@@ -580,14 +646,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String notificationLimitDetail(String duration) {
     return 'Vous l’avez utilisée $duration aujourd’hui.';
   }
-
-  @override
-  String get notificationWeeklyTitle =>
-      'Votre activité de la semaine est prête';
-
-  @override
-  String get notificationWeeklyDetail =>
-      'Découvrez comment votre temps d’écran a évolué cette semaine.';
 
   @override
   String get profileSheetPreferences => 'Préférences';
@@ -706,7 +764,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String limitBlocked(String app) {
-    return '$app bloquée dans cette démo.';
+    return '$app bloquée.';
   }
 
   @override
@@ -1046,4 +1104,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get appearanceDarkDetail => 'Frais et apaisant';
+
+  @override
+  String pairingNoCode(String name) {
+    return 'Aucun code d’association actif. Crée-en un quand le téléphone de $name est prêt ; il ne sert qu’une fois.';
+  }
+
+  @override
+  String get pairingCreateCode => 'Créer un code';
+
+  @override
+  String pairingExpiresAt(String time) {
+    return 'Expire à $time';
+  }
+
+  @override
+  String childLinkedDevice(String device) {
+    return 'Téléphone associé : $device';
+  }
+
+  @override
+  String childAppsPending(String name) {
+    return 'Les applis de $name s’afficheront ici une fois son téléphone associé.';
+  }
+
+  @override
+  String get familySaveFailed =>
+      'Impossible d’enregistrer la modification. Vérifie ta connexion et réessaie.';
+
+  @override
+  String get familyModeFailed =>
+      'Impossible de changer le mode famille. Vérifie ta connexion et réessaie.';
 }

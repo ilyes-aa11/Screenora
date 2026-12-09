@@ -9,13 +9,13 @@ classes.
 
 | Area | What it does |
 | --- | --- |
-| **Sign in** | Email / password, "Google" (demo), or link a child device by QR scan or pairing code (`DEMO-KIDS` opens a sample child). |
-| **Overview** | Today's screen-time ring vs. daily goal, weekly bar chart, top apps, featured schedule. |
+| **Sign in** | Email / password, Google (needs the server; hidden without it), or link a child device by QR scan or pairing code. |
+| **Overview** | Today's screen-time ring vs. daily goal, this week's and last week's daily screen time (read from the phone's usage history), top apps, featured schedule. |
 | **App limits** | Daily goal, search + category filters, per-app limit / block / remove. |
 | **Schedules** | Create, edit, toggle and remove time-away schedules with days and apps. |
 | **Children** | Parent mode: child profiles with QR pairing, device alerts, per-child limits and schedules. |
 | **Settings / Profile** | Light & dark theme, reminders, family mode, password change, sign out, delete account. |
-| **Notifications** | Bell panel; swipe left to delete, tap to jump to the related screen. |
+| **Notifications** | Bell panel built from live data: a reminder for the featured schedule, and an alert for each app that reached its limit today. Swipe left to delete, tap to jump to the related screen. |
 
 ## Run it
 
@@ -55,7 +55,8 @@ lib/
 ├── data/
 │   ├── models/               Plain Dart models with fromJson / toJson
 │   ├── repositories/         ⭐ Abstract interfaces the app depends on
-│   └── local/                Offline implementations (SharedPreferences + demo data)
+│   ├── api/                  Server implementations (used when API_URL is set)
+│   └── local/                Offline implementations (SharedPreferences + the device)
 │
 ├── state/                    Cubits (flutter_bloc), one folder each: <name>_cubit.dart + <name>_state.dart
 │   ├── session/              Sign in / out, pairing, delete account
@@ -83,66 +84,57 @@ Screens never touch storage or HTTP directly.
 
 ## Connecting your backend
 
-1. **Add an HTTP client**, e.g. `flutter pub add http` (or `dio`).
-2. **Implement the interfaces** in `lib/data/repositories/`. Each method maps
-   naturally to an endpoint, and every model already has `fromJson` / `toJson`.
+The server in `server/` already backs **accounts, child pairing and family
+rules**. Run it (copy `server/.env.example` to `server/.env` and fill it in, create the database from `server/database/tables_creation.sql`, then `cd server && npm install && npm start`) and build the app
+with its address:
 
-   ```dart
-   // lib/data/api/api_screen_time_repository.dart
-   class ApiScreenTimeRepository implements ScreenTimeRepository {
-     ApiScreenTimeRepository(this._client, this._baseUrl);
+```bash
+flutter run --dart-define=API_URL=http://192.168.1.20:3000   # 10.0.2.2 from an emulator
+```
 
-     final http.Client _client;
-     final String _baseUrl;
+With `API_URL` set, `lib/app_dependencies.dart` uses `ApiAuthRepository`,
+`ApiFamilyRepository` and `SyncedScreenTimeRepository` (`lib/data/api/`);
+without it, everything runs on the local (offline) repositories. The synced
+repository keeps personal rules on the phone (so blocking works offline) and
+backs them up to the account: changes are sent as they're made, ones that
+couldn't be sent are retried at the next sign-in, and a new phone restores the
+account's rules. Usage, permissions, the blocker and weekly activity stay
+on the device. On an existing database, run the files in
+`server/database/migrations/` once each, in order.
 
-     @override
-     Future<List<TrackedApp>> fetchApps(String userId) async {
-       final response = await _client.get(Uri.parse('$_baseUrl/users/$userId/apps'));
-       final list = jsonDecode(response.body) as List<dynamic>;
-       return list.map((e) => TrackedApp.fromJson(e as Map<String, dynamic>)).toList();
-     }
+**Google sign-in** needs an OAuth Web client ID: set it as `GOOGLE_CLIENT_ID`
+in `server/.env` and pass the same value to the app with
+`--dart-define=GOOGLE_SERVER_CLIENT_ID=….apps.googleusercontent.com`. An
+Android OAuth client (package `com.screenora.app` + the signing key's SHA-1)
+must exist in the same Google Cloud project. `POST /account/google` verifies
+the ID token, then signs in, links Google to the account with the same email,
+or creates a password-less account (it can set a password later, and deleting
+it is confirmed by picking the Google account again).
 
-     @override
-     Future<void> saveAppLimit(String userId, String appName, int? limit) async {
-       await _client.put(
-         Uri.parse('$_baseUrl/users/$userId/apps/${Uri.encodeComponent(appName)}/limit'),
-         headers: {'Content-Type': 'application/json'},
-         body: jsonEncode({'limit': limit}),
-       );
-     }
+To move the rest (settings, notifications) to the server,
+write another `Api…Repository` that takes the shared `ApiClient`. It adds the
+saved session's token to every request, and `ApiClient.errorFrom` turns an
+error response into an `ApiException` with the server's message. Then swap it
+in inside the `backendConfigured` branch of `app_dependencies.dart`.
 
-     // …the remaining methods follow the same pattern.
-   }
-   ```
+### Endpoints the app uses
 
-3. **Swap it in** — edit only `lib/app_dependencies.dart`:
-
-   ```dart
-   final ScreenTimeRepository screenTimeRepository =
-       ApiScreenTimeRepository(http.Client(), 'https://api.example.com');
-   ```
-
-4. **Auth tokens:** `PersonalSession` already has a `token` field. Return it
-   from your `AuthRepository.signIn`, and have your API client add it as a
-   header. Throw `AuthException('message')` on failure — the sign-in screen
-   shows the message.
-
-### Suggested endpoints
-
-| Repository method | Suggested endpoint |
+| Repository method | Endpoint |
 | --- | --- |
-| `AuthRepository.signIn / signUp` | `POST /auth/login`, `POST /auth/register` → `{name, email, token}` |
-| `AuthRepository.pairChildDevice(code)` | `POST /pairing/{code}` → child session |
-| `ScreenTimeRepository.fetchApps` | `GET /users/{id}/apps` → `[TrackedApp]` |
-| `ScreenTimeRepository.saveAppLimit` | `PUT /users/{id}/apps/{app}/limit` `{limit}` |
-| `fetchDailyGoal / saveDailyGoal` | `GET / PUT /users/{id}/goal` |
-| `fetchSchedules / saveSchedules` | `GET / PUT /users/{id}/schedules` |
-| `fetchWeeklyActivity` | `GET /users/{id}/activity/weekly` |
-| `FamilyRepository.fetchChildren` | `GET /parents/{email}/children` |
-| `addChild / updateChild / removeChild` | `POST / PUT / DELETE /children/{code}` |
-| `regeneratePairingCode` | `POST /children/{code}/regenerate` |
-| `fetchStatus` | `GET /children/{code}/status` → `active` / `idle` / `disconnected` |
-| `NotificationRepository.*` | `GET /notifications`, `POST /notifications/{id}/read`, `DELETE /notifications/{id}` |
+| `AuthRepository.signIn / signUp` | `POST /account/login`, `POST /account/register` → `{token, name, mode}` |
+| `changePassword / deleteAccount` | `PUT /account/update-password`, `DELETE /account/delete` |
+| `setParentalMode` | `PUT /account/update-mode` `{mode}` → new token |
+| `pairChildDevice(device, code)` | `POST /child/link` `{pairingCode, androidId, deviceName}` → `{deviceToken, profileId, childName}` |
+| `FamilyRepository.fetchChildren` | `GET /child/profiles` (each with `dailyGoal`, `limits`, `schedules`, device name, last seen) |
+| `addChild / removeChild` | `POST /child/profile` + `POST /child/profile/:id/pairing-code` · `DELETE /child/profile/:id` |
+| `regeneratePairingCode / unlinkDevice` | `POST /child/profile/:id/pairing-code` · `DELETE /child/profile/:id/device` |
+| `fetchChildApps` | `GET /child/profile/:id/packages` |
+| `setDailyGoal` | `PUT /screen_limit/parental/:id` `{limit}` (0 = unlimited) |
+| `setAppLimit` | `PUT` / `DELETE /app_limit/parental/:id/:packageName` `{limit}` (0 = blocked) |
+| `saveSchedules` | `PUT /scheduled_window/parental/:id` `{schedules}` (replaces all) |
+| `ScreenTimeRepository` (personal, synced) | `GET /account/rules` → `{dailyGoal, limits, schedules}` · `PUT` / `DELETE /app_limit/personal/:packageName` · `PUT /screen_limit/personal` · `PUT /scheduled_window/personal` `{schedules}` |
+| `fetchForChild` (child device) | `GET /child/device/me` (403 = unlinked) + `GET /child/device/rules` |
+| `reportDevice` (child device) | `PATCH /child/device` (heartbeat) + `PUT /child/device/packages` when the app list changes |
 
 JSON shapes are exactly what each model's `toJson()` produces (see
 `lib/data/models/`). Schedule times are `"HH:mm"`, weekdays are `0` (Monday)
@@ -153,11 +145,15 @@ to `6` (Sunday), and an app limit of `null` means no rule, `0` means blocked.
 - **Child devices are read-only.** A paired child sees the rules their parent
   set. For testing on one phone, the child's Profile screen has
   *Unlink this device*.
-- **Pairing without a backend** only works on the same phone: create a child
-  as the parent, sign out, then choose *Link a child device* and enter the code.
-- Limits, blocks and schedules are shown inside Screenora only — enforcing them
-  on the device would need Android's Usage Stats / Device Admin APIs.
-- Usage numbers are sample data until your backend (or a usage-stats plugin)
-  provides real values.
+- **Without a backend** any email and password sign in (the name given at
+  sign-up is kept per email), and pairing only works on the same phone: create
+  a child as the parent, sign out, then choose *Link a child device* and enter
+  the code.
+- **Usage comes from Android** (Usage Access): today's per-app time and the
+  daily totals for this week and last week. Days older than the history
+  Android keeps show no data. Off Android (tests, desktop) there are no apps
+  and no history.
+- App limits and the daily goal are enforced on the device by the native
+  blocker; schedules are shown inside Screenora only.
 - Brand logos come from [Simple Icons](https://simpleicons.org) (CC0); the
   brands themselves belong to their owners.

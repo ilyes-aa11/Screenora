@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/icons/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/password_validation.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../state/session/session_cubit.dart';
 import '../widgets/app_button.dart';
@@ -47,7 +49,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final session = context.read<SessionCubit>();
     await _attempt(
       () => _isSignUp
-          ? session.signUp(_username.text, _email.text, _password.text)
+          ? session.signUp(_username.text.trim(), _email.text, _password.text)
           : session.signIn(_email.text, _password.text),
     );
   }
@@ -60,6 +62,8 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() => _error = null);
     try {
       await request();
+    } on AuthCancelled {
+      // Closed the Google account picker: nothing to report.
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
     }
@@ -111,13 +115,15 @@ class _AuthScreenState extends State<AuthScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (_isSignUp) ...[
-                    _FieldLabel(l.authUsername),
+                    _FieldLabel(l.authFullName),
                     TextFormField(
                       controller: _username,
                       textInputAction: TextInputAction.next,
+                      keyboardType: TextInputType.name,
+                      textCapitalization: TextCapitalization.words,
                       autocorrect: false,
-                      decoration: InputDecoration(hintText: l.authUsernameHint),
-                      validator: _validateUsername,
+                      decoration: InputDecoration(hintText: l.authFullNameHint),
+                      validator: _validateFullName,
                     ),
                     const SizedBox(height: 14),
                   ],
@@ -167,25 +173,28 @@ class _AuthScreenState extends State<AuthScreen> {
               expand: true,
               onPressed: busy ? null : _submit,
             ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(child: Divider(color: colors.line)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(l.authOr, style: textTheme.bodySmall),
-                ),
-                Expanded(child: Divider(color: colors.line)),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _GoogleButton(
-              label: _isSignUp ? l.authSignUpWithGoogle : l.authSignInWithGoogle,
-              onPressed: busy ? null : _signInWithGoogle,
-            ),
+            if (context.read<SessionCubit>().supportsGoogleSignIn) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(child: Divider(color: colors.line)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(l.authOr, style: textTheme.bodySmall),
+                  ),
+                  Expanded(child: Divider(color: colors.line)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _GoogleButton(
+                label: _isSignUp ? l.authSignUpWithGoogle : l.authSignInWithGoogle,
+                onPressed: busy ? null : _signInWithGoogle,
+              ),
+            ],
             const SizedBox(height: 14),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   _isSignUp ? l.authHaveAccount : l.authNewHere,
@@ -215,12 +224,15 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  String? _validateUsername(String? value) {
+  /// Letters from any script (incl. accents and Arabic) and spaces only.
+  static final _fullNamePattern = RegExp(r'^[\p{L}\p{M} ]+$', unicode: true);
+
+  String? _validateFullName(String? value) {
     final l = context.l10n;
-    final username = value ?? '';
-    if (username.isEmpty) return l.authUsernameEmpty;
-    if (username.length < 4) return l.authUsernameShort;
-    if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(username)) return l.authUsernameChars;
+    final name = (value ?? '').trim();
+    if (name.isEmpty) return l.authFullNameEmpty;
+    if (name.length < 4) return l.authFullNameShort;
+    if (!_fullNamePattern.hasMatch(name)) return l.authFullNameChars;
     return null;
   }
 
@@ -232,24 +244,15 @@ class _AuthScreenState extends State<AuthScreen> {
     return null;
   }
 
+  /// Strength rules only apply when choosing a password. On sign-in they
+  /// would reveal the password policy, so just require a non-empty value.
   String? _validatePassword(String? value) {
-    final l = context.l10n;
-    final password = value ?? '';
-    if (password.isEmpty) return l.authPasswordEmpty;
-    if (password.length < 6) return l.authPasswordShort;
-    if (!RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)').hasMatch(password)) {
-      return l.authPasswordWeak;
-    }
-    return null;
+    if (_isSignUp) return PasswordValidation.newPassword(context.l10n, value);
+    return (value ?? '').isEmpty ? context.l10n.authPasswordEmpty : null;
   }
 
-  String? _validatePasswordConfirm(String? value) {
-    final l = context.l10n;
-    final passwordConfirm = value ?? '';
-    if (passwordConfirm.isEmpty) return l.authConfirmEmpty;
-    if (passwordConfirm != _password.text) return l.authPasswordMismatch;
-    return null;
-  }
+  String? _validatePasswordConfirm(String? value) =>
+      PasswordValidation.confirmation(context.l10n, value, _password.text);
 }
 
 class _FieldLabel extends StatelessWidget {

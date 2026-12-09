@@ -104,24 +104,75 @@ class ScreenTimeHelper(private val context: Context) {
     data class UsageSnapshot(val totals: Map<String, Long>, val foregroundPackage: String?)
 
     fun usageSnapshot(): UsageSnapshot {
-        val manager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val now = System.currentTimeMillis()
-        val midnight = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
+        val midnight = startOfDay(0)
+        // Start earlier to catch apps that were already open at midnight
+        val scan = scanForeground(midnight - LOOKBACK_MS, now)
 
         val totals = mutableMapOf<String, Long>()
+        for (session in scan.sessions) {
+            val duration = overlap(session, midnight, now)
+            if (duration > 0) totals[session.pkg] = (totals[session.pkg] ?: 0L) + duration
+        }
+        val launcher = launcherPackage()
+        launcher?.let { totals.remove(it) }
+        return UsageSnapshot(totals, scan.foreground?.takeIf { it != launcher })
+    }
+
+    /**
+     * Total foreground time for each of the last [days] days, oldest first and
+     * ending with today, in milliseconds.
+     *
+     * Counts the same apps as today's total in the app (launchable apps, minus
+     * Screenora and the home screen). A day is `null` when it ended before the
+     * oldest usage event Android still keeps, so missing history isn't shown as 0.
+     */
+    fun getDailyScreenTime(days: Int): List<Long?> {
+        if (days <= 0) return emptyList()
+        val now = System.currentTimeMillis()
+        // dayStarts[i] is the start of day i; one extra entry ends the last day
+        val dayStarts = (days - 1 downTo -1).map { startOfDay(-it) }
+        val scan = scanForeground(dayStarts.first() - LOOKBACK_MS, now)
+
+        val counted = getInstalledApps().mapNotNull { it["appId"] }.toMutableSet()
+        launcherPackage()?.let { counted.remove(it) }
+
+        return (0 until days).map { i ->
+            val dayStart = dayStarts[i]
+            val dayEnd = minOf(dayStarts[i + 1], now)
+            val firstEvent = scan.firstEventAt
+            if (firstEvent == null || dayEnd <= firstEvent) {
+                null
+            } else {
+                scan.sessions
+                    .filter { it.pkg in counted }
+                    .sumOf { overlap(it, dayStart, dayEnd) }
+            }
+        }
+    }
+
+    /** One stretch of time an app was on screen. */
+    private data class ForegroundSession(val pkg: String, val start: Long, val end: Long)
+
+    private class ForegroundScan(
+        val sessions: List<ForegroundSession>,
+        /** The app on screen right now, if any (may be the launcher). */
+        val foreground: String?,
+        /** Timestamp of the oldest event returned, or null if there were none. */
+        val firstEventAt: Long?,
+    )
+
+    /** Rebuilds foreground sessions from the usage events between [from] and [now]. */
+    private fun scanForeground(from: Long, now: Long): ForegroundScan {
+        val manager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val sessions = mutableListOf<ForegroundSession>()
         val activeScreens = mutableMapOf<String, MutableSet<String>>()
         val startTimes = mutableMapOf<String, Long>()
+        var firstEventAt: Long? = null
 
         fun closeSession(pkg: String, end: Long) {
             val start = startTimes.remove(pkg) ?: return
-            // Count only the part after midnight
-            val duration = end - maxOf(start, midnight)
-            if (duration > 0) totals[pkg] = (totals[pkg] ?: 0L) + duration
+            if (end > start) sessions.add(ForegroundSession(pkg, start, end))
         }
 
         fun closeAll(end: Long) {
@@ -129,12 +180,12 @@ class ScreenTimeHelper(private val context: Context) {
             activeScreens.clear()
         }
 
-        // Start earlier to catch apps that were already open at midnight
-        val events = manager.queryEvents(midnight - 12 * 60 * 60 * 1000L, now)
+        val events = manager.queryEvents(from, now)
         val event = UsageEvents.Event()
 
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
+            if (firstEventAt == null) firstEventAt = event.timeStamp
             val pkg = event.packageName
             val screen = event.className ?: ""
 
@@ -162,10 +213,21 @@ class ScreenTimeHelper(private val context: Context) {
         // The app still open with the latest start is the one on screen.
         val foreground = startTimes.maxByOrNull { it.value }?.key
         closeAll(now) // apps still open right now
-        val launcher = launcherPackage()
-        launcher?.let { totals.remove(it) }
-        return UsageSnapshot(totals, foreground?.takeIf { it != launcher })
+        return ForegroundScan(sessions, foreground, firstEventAt)
     }
+
+    /** How much of [session] falls between [from] and [to]. */
+    private fun overlap(session: ForegroundSession, from: Long, to: Long): Long =
+        maxOf(0L, minOf(session.end, to) - maxOf(session.start, from))
+
+    /** Local midnight [offsetDays] from today (negative = past). */
+    private fun startOfDay(offsetDays: Int): Long = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+        add(Calendar.DAY_OF_MONTH, offsetDays)
+    }.timeInMillis
 
     fun launcherPackage(): String? {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
@@ -193,5 +255,8 @@ class ScreenTimeHelper(private val context: Context) {
     private companion object {
         /** 48dp at xxxhdpi, sharp enough for every badge size in the UI. */
         const val ICON_SIZE_PX = 192
+
+        /** How far before a range to read events, to catch apps already open. */
+        const val LOOKBACK_MS = 12 * 60 * 60 * 1000L
     }
 }

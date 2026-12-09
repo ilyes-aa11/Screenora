@@ -328,10 +328,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authSignInSubtitle => 'سجّل الدخول إلى مساحتك في Screenora.';
 
   @override
-  String get authUsername => 'اسم المستخدم';
+  String get authFullName => 'الاسم الكامل';
 
   @override
-  String get authUsernameHint => 'اسمك';
+  String get authFullNameHint => 'اسمك الكامل';
 
   @override
   String get authEmail => 'البريد الإلكتروني';
@@ -343,7 +343,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authPassword => 'كلمة المرور';
 
   @override
-  String get authPasswordHint => 'أدخل أي كلمة مرور تجريبية';
+  String get authPasswordHint => 'أدخل كلمة المرور';
 
   @override
   String get authConfirmPassword => 'تأكيد كلمة المرور';
@@ -379,15 +379,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authLinkChildDevice => 'ربط جهاز طفل';
 
   @override
-  String get authUsernameEmpty => 'أدخل اسم مستخدم';
+  String get authFullNameEmpty => 'أدخل اسمك الكامل';
 
   @override
-  String get authUsernameShort =>
-      'يجب أن يتكون اسم المستخدم من 4 أحرف على الأقل';
+  String get authFullNameShort =>
+      'يجب أن يتكون الاسم الكامل من 4 أحرف على الأقل';
 
   @override
-  String get authUsernameChars =>
-      'يمكن أن يحتوي اسم المستخدم على أحرف وأرقام وشرطات سفلية أو شرطات فقط';
+  String get authFullNameChars =>
+      'يمكن أن يحتوي الاسم الكامل على أحرف ومسافات فقط';
 
   @override
   String get authEmailEmpty => 'أدخل بريدك الإلكتروني';
@@ -426,6 +426,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pairEnterCode => 'أدخل رمز الربط الذي أعطاك إياه والدك.';
 
   @override
+  String get pairFailed =>
+      'تعذّر ربط هذا الجهاز. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
   String get pairScanNotFound =>
       'هذا الرمز غير متاح هنا. اطلب من والدك رمز الربط.';
 
@@ -447,17 +451,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pairCodeLabel => 'رمز الربط';
 
   @override
-  String pairCodeHint(String code) {
-    return 'مثال: $code';
-  }
+  String get pairCodeHint => 'الرمز من تطبيق والدك';
 
   @override
   String get pairLinkDevice => 'ربط الجهاز';
-
-  @override
-  String pairDemoHint(String code) {
-    return 'جرّب $code لمعاينة حساب طفل. إلى أن يتم ربط خادم، يعمل الربط العائلي على هذا الجهاز فقط.';
-  }
 
   @override
   String get pairStopCamera => 'إيقاف الكاميرا';
@@ -466,21 +463,40 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pairOpenCamera => 'فتح الكاميرا';
 
   @override
-  String get accountPasswordChanged =>
-      'تم تغيير كلمة المرور التجريبية. لم يتم حفظ أي كلمة مرور.';
+  String get accountPasswordChanged => 'تم تغيير كلمة المرور.';
 
   @override
   String get accountDeleteTitle => 'حذف الحساب؟';
 
   @override
   String get accountDeleteMessage =>
-      'هل تريد حذف هذا الملف التجريبي وملفات الأطفال التابعة له من هذا الجهاز؟';
+      'هل تريد حذف هذا الملف وملفات الأطفال التابعة له؟';
 
   @override
   String get accountKeep => 'الاحتفاظ بالحساب';
 
   @override
   String get accountDelete => 'حذف الحساب';
+
+  @override
+  String get accountDeletePasswordTitle => 'أدخل كلمة المرور';
+
+  @override
+  String get accountDeletePasswordMessage =>
+      'لحذف حسابك نهائيًا، أدخل كلمة المرور الخاصة به.';
+
+  @override
+  String get accountShowPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get accountHidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get accountDeleteFailed =>
+      'تعذّر حذف الحساب. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get accountDeleted => 'تم حذف الحساب';
 
   @override
   String get accountUnlinkTitle => 'إلغاء ربط هذا الجهاز؟';
@@ -517,13 +533,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountChangePassword => 'تغيير كلمة المرور';
 
   @override
-  String get accountNewPassword => 'كلمة مرور تجريبية جديدة';
+  String get authGoogleFailed =>
+      'تعذّر تسجيل الدخول باستخدام Google. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get authGoogleNotConfigured =>
+      'تسجيل الدخول باستخدام Google غير مُعدّ في هذا الإصدار.';
+
+  @override
+  String get accountNoPassword => 'غير مُعيّنة (Google)';
+
+  @override
+  String get accountSetPassword => 'تعيين كلمة المرور';
+
+  @override
+  String get accountPasswordSet =>
+      'تم تعيين كلمة المرور. يمكنك الآن تسجيل الدخول ببريدك الإلكتروني أيضًا.';
+
+  @override
+  String get accountDeleteGoogleNote =>
+      'للتأكيد، ستختار حساب Google الخاص بك مرة أخرى.';
+
+  @override
+  String get accountNewPassword => 'كلمة مرور جديدة';
 
   @override
   String get accountNewPasswordHint => 'استخدم كلمة مرور مؤقتة';
 
   @override
-  String get accountSavePassword => 'حفظ كلمة المرور التجريبية';
+  String get accountSavePassword => 'حفظ كلمة المرور';
+
+  @override
+  String get accountCurrentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get accountCurrentPasswordHint => 'أدخل كلمة المرور الحالية';
+
+  @override
+  String get accountConfirmNewPassword => 'تأكيد كلمة المرور الجديدة';
+
+  @override
+  String get accountConfirmNewPasswordHint => 'أعد إدخال كلمة المرور الجديدة';
+
+  @override
+  String get accountShowPasswords => 'إظهار كلمات المرور';
+
+  @override
+  String get accountHidePasswords => 'إخفاء كلمات المرور';
+
+  @override
+  String get accountPasswordSameAsOld =>
+      'يجب أن تختلف كلمة المرور الجديدة عن الحالية';
+
+  @override
+  String get accountPasswordChangeFailed =>
+      'تعذّر تغيير كلمة المرور. تحقق من اتصالك وحاول مرة أخرى.';
 
   @override
   String get accountParentManages =>
@@ -577,13 +641,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String notificationLimitDetail(String duration) {
     return 'استخدمته لمدة $duration اليوم.';
   }
-
-  @override
-  String get notificationWeeklyTitle => 'نشاطك الأسبوعي جاهز';
-
-  @override
-  String get notificationWeeklyDetail =>
-      'اطّلع على تغيّر وقت الشاشة لديك هذا الأسبوع.';
 
   @override
   String get profileSheetPreferences => 'التفضيلات';
@@ -702,7 +759,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String limitBlocked(String app) {
-    return 'تم حظر $app في هذا العرض التجريبي.';
+    return 'تم حظر $app.';
   }
 
   @override
@@ -1038,4 +1095,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appearanceDarkDetail => 'هادئ ومنعش';
+
+  @override
+  String pairingNoCode(String name) {
+    return 'لا يوجد رمز ربط نشط. أنشئ رمزًا عندما يكون هاتف $name جاهزًا؛ يُستخدم مرة واحدة فقط.';
+  }
+
+  @override
+  String get pairingCreateCode => 'إنشاء رمز ربط';
+
+  @override
+  String pairingExpiresAt(String time) {
+    return 'تنتهي صلاحيته عند $time';
+  }
+
+  @override
+  String childLinkedDevice(String device) {
+    return 'الهاتف المرتبط: $device';
+  }
+
+  @override
+  String childAppsPending(String name) {
+    return 'ستظهر تطبيقات $name هنا بعد ربط هاتفه.';
+  }
+
+  @override
+  String get familySaveFailed =>
+      'تعذّر حفظ التغيير. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get familyModeFailed =>
+      'تعذّر تغيير وضع العائلة. تحقّق من اتصالك وحاول مرة أخرى.';
 }

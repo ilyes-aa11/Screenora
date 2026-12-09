@@ -4,8 +4,8 @@ class AppLimitsManager {
     async setPersonalAppLimit(userId, packageName, limit) {
         try {
             const [result] = await database.execute(
-                'INSERT INTO personal_app_limits (account_id, package_name, limit_minutes) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE limit_minutes = ?',
-                [userId, packageName, limit, limit]
+                'INSERT INTO personal_app_limits (account_id, package_name, limit_minutes) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE limit_minutes = VALUES(limit_minutes)',
+                [userId, packageName, limit]
             );
             return result.affectedRows;
         }
@@ -15,34 +15,12 @@ class AppLimitsManager {
         }
     }
 
-    async getPersonalAppLimits(userId, packageName = null) {
-        try {
-            if(packageName) {
-                var [rows] = await database.execute(
-                    'SELECT app_limit_id, package_name, limit_minutes as limit, enabled FROM personal_app_limits WHERE account_id = ? AND package_name = ?',
-                    [userId, packageName]
-                );
-                return rows[0];
-            }
-            else {
-                var [rows] = await database.execute(
-                    'SELECT app_limit_id, package_name, limit_minutes as limit, enabled FROM personal_app_limits WHERE account_id = ?',
-                    [userId]
-                );
-                return rows;
-            }
-        }
-        catch (error) {
-            console.error('Error getting app limits:', error);
-            return -1;
-        }
-    }
-
-    async deletePersonalAppLimit(userId, appLimitId) {
+    // Removes the rule for one app; returns 0 if there was none.
+    async deletePersonalAppLimit(userId, packageName) {
         try {
             const [result] = await database.execute(
-                'DELETE FROM personal_app_limits WHERE account_id = ? AND app_limit_id = ?',
-                [userId, appLimitId]
+                'DELETE FROM personal_app_limits WHERE account_id = ? AND package_name = ?',
+                [userId, packageName]
             );
             return result.affectedRows;
         }
@@ -100,6 +78,29 @@ class AppLimitsManager {
         }
         catch (error) {
             console.error('Error getting parental app limits:', error);
+            return -1;
+        }
+    }
+
+    // Removes the rule for one app; returns 0 if there was none.
+    async deleteParentalAppLimitByPackage(parentId, profileId, packageName) {
+        try {
+            const [profiles] = await database.execute(
+                'SELECT profile_id FROM child_profile WHERE parent_id = ? AND profile_id = ?',
+                [parentId, profileId]
+            );
+            if (profiles.length === 0) {
+                return -2;
+            }
+
+            const [deleteResult] = await database.execute(
+                'DELETE FROM parental_app_limits WHERE profile_id = ? AND package_name = ?',
+                [profileId, packageName]
+            );
+            return deleteResult.affectedRows;
+        }
+        catch (error) {
+            console.error('Error deleting parental app limit:', error);
             return -1;
         }
     }

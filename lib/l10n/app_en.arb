@@ -152,12 +152,12 @@
   "authWelcomeBack": "Welcome back",
   "authCreateSubtitle": "A little more balance starts here.",
   "authSignInSubtitle": "Sign in to your Screenora workspace.",
-  "authUsername": "Username",
-  "authUsernameHint": "Your name",
+  "authFullName": "Full name",
+  "authFullNameHint": "Your full name",
   "authEmail": "Email",
   "authEmailHint": "you@example.com",
   "authPassword": "Password",
-  "authPasswordHint": "Enter any demo password",
+  "authPasswordHint": "Enter your password",
   "authConfirmPassword": "Confirm password",
   "authConfirmPasswordHint": "Re-enter your password",
   "authCreateAccount": "Create account",
@@ -169,9 +169,9 @@
   "authHaveAccount": "Already have an account?",
   "authNewHere": "New to Screenora?",
   "authLinkChildDevice": "Link a child device",
-  "authUsernameEmpty": "Enter a username",
-  "authUsernameShort": "Username must be at least 4 characters",
-  "authUsernameChars": "Username can only contain letters, numbers, underscores, or hyphens",
+  "authFullNameEmpty": "Enter your full name",
+  "authFullNameShort": "Full name must be at least 4 characters",
+  "authFullNameChars": "Full name can only contain letters and spaces",
   "authEmailEmpty": "Enter your email",
   "authEmailInvalid": "Enter a valid email",
   "authPasswordEmpty": "Enter a password",
@@ -183,36 +183,28 @@
   "authBannerTitle": "More life.\nLess screen.",
   "authBannerBody": "Build a little more balance into your day, one habit at a time.",
   "pairEnterCode": "Enter the pairing code from your parent.",
+  "pairFailed": "Couldn’t link this device. Check your connection and try again.",
   "pairScanNotFound": "That code isn’t available here. Ask your parent for their pairing code.",
   "pairCodeNotFound": "That code wasn’t found. Check it with your parent.",
   "pairEyebrow": "CHILD ACCESS",
   "pairTitle": "Link your device",
   "pairSubtitle": "Scan the QR code your parent shows you, or enter their pairing code below.",
   "pairCodeLabel": "Pairing code",
-  "pairCodeHint": "e.g. {code}",
-  "@pairCodeHint": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
+  "pairCodeHint": "Code from your parent’s app",
   "pairLinkDevice": "Link device",
-  "pairDemoHint": "Try {code} to preview a child account. Until a backend is connected, family pairing only works on this device.",
-  "@pairDemoHint": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
   "pairStopCamera": "Stop camera",
   "pairOpenCamera": "Open camera",
-  "accountPasswordChanged": "Demo password change complete. No password was stored.",
+  "accountPasswordChanged": "Password changed.",
   "accountDeleteTitle": "Delete account?",
-  "accountDeleteMessage": "Delete this demo profile and its child profiles from this device?",
+  "accountDeleteMessage": "Delete this profile and its child profiles?",
   "accountKeep": "Keep account",
   "accountDelete": "Delete account",
+  "accountDeletePasswordTitle": "Enter your password",
+  "accountDeletePasswordMessage": "To permanently delete your account, enter its password.",
+  "accountShowPassword": "Show password",
+  "accountHidePassword": "Hide password",
+  "accountDeleteFailed": "Couldn’t delete the account. Check your connection and try again.",
+  "accountDeleted": "Account deleted",
   "accountUnlinkTitle": "Unlink this device?",
   "accountUnlinkMessage": "You’ll need your parent’s pairing code to link it again.",
   "accountUnlinkConfirm": "Unlink device",
@@ -224,9 +216,23 @@
   "accountEmail": "Email",
   "accountPassword": "Password",
   "accountChangePassword": "Change password",
-  "accountNewPassword": "New demo password",
+  "authGoogleFailed": "Couldn't sign in with Google. Check your connection and try again.",
+  "authGoogleNotConfigured": "Google sign-in isn't set up in this build.",
+  "accountNoPassword": "Not set (Google)",
+  "accountSetPassword": "Set password",
+  "accountPasswordSet": "Password set. You can now also sign in with your email.",
+  "accountDeleteGoogleNote": "To confirm, you'll choose your Google account again.",
+  "accountNewPassword": "New password",
   "accountNewPasswordHint": "Use a placeholder password",
-  "accountSavePassword": "Save demo password",
+  "accountSavePassword": "Save password",
+  "accountCurrentPassword": "Current password",
+  "accountCurrentPasswordHint": "Enter your current password",
+  "accountConfirmNewPassword": "Confirm new password",
+  "accountConfirmNewPasswordHint": "Re-enter the new password",
+  "accountShowPasswords": "Show passwords",
+  "accountHidePasswords": "Hide passwords",
+  "accountPasswordSameAsOld": "The new password must be different from the current one",
+  "accountPasswordChangeFailed": "Couldn’t change the password. Check your connection and try again.",
   "accountParentManages": "Your parent manages your profile and screen-time settings.",
   "accountActions": "Account actions",
   "accountUnlinkDevice": "Unlink this device",
@@ -263,8 +269,6 @@
       }
     }
   },
-  "notificationWeeklyTitle": "Your weekly activity is ready",
-  "notificationWeeklyDetail": "See how your screen time has changed this week.",
   "profileSheetPreferences": "Preferences",
   "overviewHello": "Hello, {name}",
   "@overviewHello": {
@@ -343,7 +347,7 @@
       }
     }
   },
-  "limitBlocked": "{app} blocked in this demo.",
+  "limitBlocked": "{app} blocked.",
   "@limitBlocked": {
     "placeholders": {
       "app": {
@@ -583,5 +587,40 @@
   "appearanceLight": "Light",
   "appearanceDark": "Dark",
   "appearanceLightDetail": "Warm and airy",
-  "appearanceDarkDetail": "Cool and calm"
+  "appearanceDarkDetail": "Cool and calm",
+  "pairingNoCode": "No pairing code is active. Create one when {name}’s phone is ready; it can be used once.",
+  "@pairingNoCode": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingCreateCode": "Create pairing code",
+  "pairingExpiresAt": "Expires at {time}",
+  "@pairingExpiresAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "childLinkedDevice": "Linked phone: {device}",
+  "@childLinkedDevice": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "childAppsPending": "{name}’s apps appear here once their phone is linked.",
+  "@childAppsPending": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familySaveFailed": "Couldn’t save the change. Check your connection and try again.",
+  "familyModeFailed": "Couldn’t change family mode. Check your connection and try again."
 }

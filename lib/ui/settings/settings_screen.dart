@@ -22,14 +22,21 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   Future<void> _setFamilyEnabled(BuildContext context, bool enabled) async {
-    final email = context.read<SessionCubit>().state.personal?.email;
+    final session = context.read<SessionCubit>();
+    final email = session.state.personal?.email;
     if (email == null) return;
-    final settings = context.read<SettingsCubit>();
     final family = context.read<FamilyCubit>();
-    await settings.setFamilyEnabled(email, enabled);
-    if (enabled) {
-      await family.addSampleChildIfEmpty();
-      Toast.show(L10n.current.settingsChildrenEnabled);
+    try {
+      // Saved on the account; with a backend this also renews the token.
+      await session.setParentalMode(enabled);
+      if (enabled) {
+        await family.loadForParent(email);
+        Toast.show(L10n.current.settingsChildrenEnabled);
+      } else {
+        family.clear();
+      }
+    } catch (_) {
+      Toast.show(L10n.current.familyModeFailed);
     }
   }
 
@@ -86,7 +93,7 @@ class SettingsScreen extends StatelessWidget {
                   tone: Tone.sage,
                   title: l.settingsFamily,
                   subtitle: l.settingsFamilyDetail,
-                  value: prefs.familyEnabled,
+                  value: profile.familyEnabled,
                   onChanged: (enabled) => _setFamilyEnabled(context, enabled),
                 ),
               ],

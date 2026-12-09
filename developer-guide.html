@@ -529,7 +529,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
       <div class="icon">📱</div>
       <h4>Flutter app <span class="tag">lib/</span></h4>
       <p class="small muted">UI, state (cubits), rules, sessions, localization. Persists to SharedPreferences through repositories.</p>
-      <ul><li>Screens &amp; widgets</li><li>6 cubits</li><li>Local repositories + demo data</li></ul>
+      <ul><li>Screens &amp; widgets</li><li>6 cubits</li><li>Local (offline) repositories</li></ul>
     </div>
     <div class="link-line"><div class="wire"></div><div class="lbl">MethodChannel<br><b>screenora/screen_time</b></div></div>
     <div class="card rt hover">
@@ -579,7 +579,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         </details>
         <details><summary>data/ <span class="d">models, interfaces, implementations, platform services</span></summary>
           <details><summary>models/ <span class="d">plain immutable Dart classes with fromJson/toJson</span></summary>
-            <div class="f">session.dart <span class="d">sealed Session → PersonalSession(name, email, token) | ChildSession(code)</span></div>
+            <div class="f">session.dart <span class="d">sealed Session → PersonalSession(name, email, token) | ChildSession(profileId, childName, token)</span></div>
             <div class="f">tracked_app.dart <span class="d">app + minutesUsed + limit (null = no rule, 0 = blocked, &gt;0 = minutes)</span></div>
             <div class="f">child_profile.dart <span class="d">ChildProfile + ChildStatus enum</span></div>
             <div class="f">schedule.dart <span class="d">time window: start/end minutes, weekdays 0=Mon…6=Sun, apps, enabled</span></div>
@@ -592,14 +592,17 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
           <details><summary>local/ <span class="d">today’s implementations (offline)</span></summary>
             <div class="f">local_store.dart <span class="d">JSON wrapper over SharedPreferences + StorageKeys</span></div>
             <div class="f">local_*_repository.dart <span class="d">one per interface</span></div>
-            <div class="f">demo_data.dart <span class="d">sample apps, schedules, child “Leo” (code DEMO-KIDS), notifications</span></div>
           </details>
           <details><summary>services/ <span class="d">MethodChannel wrappers</span></summary>
             <div class="f">app_fetch_service.dart <span class="d">installed apps, usage, icons (cached), usage permission</span></div>
             <div class="f">app_blocker_service.dart <span class="d">overlay permission, setRules, setLanguage, stop</span></div>
+            <div class="f">device_info_service.dart <span class="d">Android ID + device name for pairing (ChildDevice)</span></div>
+            <div class="f">google_sign_in_service.dart <span class="d">Google account picker → ID token (needs <code>--dart-define=GOOGLE_SERVER_CLIENT_ID</code>)</span></div>
           </details>
-          <details><summary>api/ <span class="d">placeholder for HTTP repositories</span></summary>
-            <div class="f">api_auth_repository.dart <span class="d">empty file, nothing implemented yet</span></div>
+          <details><summary>api/ <span class="d">server implementations, used when <code>API_URL</code> is set</span></summary>
+            <div class="f">api_client.dart <span class="d">JSON over HTTP with the session token, ApiException, isNetworkError</span></div>
+            <div class="f">api_auth_repository.dart · api_family_repository.dart <span class="d">/account/*, /child/*, /…/parental</span></div>
+            <div class="f">synced_screen_time_repository.dart <span class="d">wraps the local impl; backs personal rules up to /…/personal + GET /account/rules</span></div>
           </details>
         </details>
         <details><summary><span class="star">★</span> state/ <span class="d">cubits: one folder each, cubit + state (part file)</span></summary>
@@ -607,15 +610,15 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
           <div class="f">settings/ <span class="d">SettingsCubit: theme, language, reminders, family mode</span></div>
           <div class="f">screen_time/ <span class="d">ScreenTimeCubit: apps, goal, schedules, weekly activity, permissions, blocking sync</span></div>
           <div class="f">family/ <span class="d">FamilyCubit: child profiles, statuses, paired child</span></div>
-          <div class="f">notifications/ <span class="d">NotificationsCubit: items, read, dismiss, visible()</span></div>
+          <div class="f">notifications/ <span class="d">NotificationsCubit: read / dismissed ids, visible() builds the list from live data</span></div>
           <div class="f">navigation/ <span class="d">NavigationCubit: current tab + “edit this app” request</span></div>
           <div class="f"><span class="star">★</span> active_profile.dart <span class="d">combines 4 cubits into “what this user sees”</span></div>
         </details>
         <details><summary>ui/ <span class="d">screens, grouped by feature</span></summary>
           <div class="f">auth_gate.dart <span class="d">signed out → AuthScreen, signed in → HomeLoader</span></div>
-          <div class="f">auth/ <span class="d">sign in / sign up / Google (demo), pair-device screen (QR scanner or code)</span></div>
+          <div class="f">auth/ <span class="d">sign in / sign up / Google (server only), pair-device screen (QR scanner or code)</span></div>
           <div class="f">home/ <span class="d">HomeLoader (loads data), HomeShell (app bar, tabs, nav bar), notification + profile sheets</span></div>
-          <div class="f">overview/ <span class="d">screen-time ring, weekly chart, top apps, schedule strip, permissions card</span></div>
+          <div class="f">overview/ <span class="d">screen-time ring, weekly chart (device history), top apps, schedule strip, permissions card</span></div>
           <div class="f">app_limits/ <span class="d">daily goal card, searchable app list, limit editor sheet</span></div>
           <div class="f">schedules/ · children/ · settings/ · account/</div>
           <div class="f">widgets/ <span class="d">shared: AppCard, AppButton, SvgIcon (mirrorInRtl), UsageMeter, AppPicker, dialogs…</span></div>
@@ -642,7 +645,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
       </details>
       <details><summary>test/ <span class="d">unit, cubit and widget smoke tests</span></summary>
         <div class="f">state/cubits_test.dart <span class="d">bloc_test for 5 cubits</span></div>
-        <div class="f">app_blocker_service_test.dart · app_fetch_service_test.dart · local_screen_time_repository_test.dart</div>
+        <div class="f">app_blocker_service_test.dart · app_fetch_service_test.dart · local_screen_time_repository_test.dart · synced_screen_time_repository_test.dart</div>
         <div class="f">formatters_test.dart · localization_test.dart · models_test.dart · app_language_smoke_test.dart</div>
       </details>
     </details>
@@ -747,7 +750,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
   ...
   SettingsState copyWith({ThemeMode? themeMode, AppLanguage? language, ...});
   <span class="k">@override</span>
-  List&lt;Object?&gt; <span class="k">get</span> props =&gt; [themeMode, language, remindersEnabled, familyEnabled];
+  List&lt;Object?&gt; <span class="k">get</span> props =&gt; [themeMode, language, remindersEnabled];
 }                                                 <span class="c">// ⚠ every field MUST be in props</span></code></pre>
   <div class="callout warn"><span class="ico">⚠️</span><p><strong>Equatable decides whether a new state is emitted.</strong> <code>emit()</code> ignores a state equal to the current one. If you add a field and forget to add it to <code>props</code> (and to <code>copyWith</code>), changes to that field will silently not rebuild anything.</p></div>
 </section>
@@ -799,16 +802,18 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <tr><td><code>hasUsagePermission</code> / <code>openUsageSettings</code></td><td>AppFetchService</td><td>Checks / opens Usage Access settings</td></tr>
         <tr><td><code>getInstalledApps</code></td><td>AppFetchService</td><td>Launchable apps (no usage needed), background thread</td></tr>
         <tr><td><code>getInstalledAppsWithUsage</code></td><td>AppFetchService</td><td>Apps + today’s ms since midnight. Fails with <code>NO_PERMISSION</code> without Usage Access</td></tr>
+        <tr><td><code>getDailyScreenTime</code> <span class="small muted">{days}</span></td><td>AppFetchService</td><td>Total ms per day for the last <em>days</em> days, oldest first, ending today. Same apps as today’s total (launchable apps minus Screenora and the home screen). <code>null</code> for days before the oldest event Android keeps. Permission-guarded</td></tr>
         <tr><td><code>getTodayUsageByApp</code> · <code>getTodayScreenTime</code></td><td>AppFetchService</td><td>Usage maps / total (permission-guarded)</td></tr>
         <tr><td><code>getAppIcon</code></td><td>AppFetchService</td><td>PNG bytes, cached in Dart memory per app</td></tr>
         <tr><td><code>canDrawOverlays</code> / <code>openOverlaySettings</code></td><td>AppBlockerService</td><td>“Display over other apps” permission</td></tr>
         <tr><td><code>setBlockingRules</code> <span class="small muted">{limits, dailyGoal}</span></td><td>AppBlockerService</td><td>Saves <code>BlockingRules</code>, starts the service (or stops it if empty)</td></tr>
         <tr><td><code>setLanguage</code> <span class="small muted">{language}</span></td><td>AppBlockerService</td><td>Saves language for <code>NativeStrings</code>; restarts a running service so its notification is re-posted</td></tr>
         <tr><td><code>stopBlocking</code></td><td>AppBlockerService</td><td>Clears rules, stops the service (sign-out)</td></tr>
+        <tr><td><code>getDeviceInfo</code></td><td>DeviceInfoService</td><td><code>{androidId, deviceName}</code>: <code>Settings.Secure.ANDROID_ID</code> and the user-set phone name (else manufacturer + model). Sent when pairing a child device</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="callout good"><span class="ico">🧪</span><p>Every Dart call catches <code>MissingPluginException</code> and falls back (demo apps, “permission granted”, no-op). That is why widget tests and desktop runs work without Android. Keep this pattern for new methods.</p></div>
+  <div class="callout good"><span class="ico">🧪</span><p>Every Dart call catches <code>MissingPluginException</code> and falls back (no apps, no history, “permission granted”, no-op). That is why widget tests and desktop runs work without Android. Keep this pattern for new methods.</p></div>
 
   <h3>The enforcement loop</h3>
   <div class="loop reveal">
@@ -913,32 +918,35 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
 <section id="storage">
   <span class="eyebrow">10 · On-device data</span>
   <h2>Persistence</h2>
-  <p class="lead">All Dart-side persistence goes through <code>LocalStore</code>, a JSON wrapper around SharedPreferences. Every key is declared in <code>StorageKeys</code> (<code>lib/data/local/local_store.dart</code>). Per-user keys use <code>Session.storageKey</code>: the email for adults, the pairing code for child devices.</p>
+  <p class="lead">All Dart-side persistence goes through <code>LocalStore</code>, a JSON wrapper around SharedPreferences. Every key is declared in <code>StorageKeys</code> (<code>lib/data/local/local_store.dart</code>). Per-user keys use <code>Session.storageKey</code>: the email for adults, the child profile id for child devices (the pairing code offline, where it doubles as the profile id). On the server the pairing code is single-use and expires after 15 minutes, so it is never used as an identity.</p>
   <div class="table-wrap reveal">
     <table>
       <thead><tr><th>Key</th><th>Written by</th><th>Shape</th></tr></thead>
       <tbody>
-        <tr><td><code>session</code></td><td>LocalAuthRepository</td><td><code>{role:"personal", name, email, token}</code> or <code>{role:"child", code}</code></td></tr>
+        <tr><td><code>session</code></td><td>Local/ApiAuthRepository</td><td><code>{role:"personal", name, email, parentalModeEnabled, token}</code> or <code>{role:"child", profileId, childName, token}</code>. <code>ApiClient</code> reads the token from here for every request</td></tr>
         <tr><td><code>theme_mode</code> · <code>language</code> · <code>schedule_reminders</code></td><td>LocalSettingsRepository</td><td>device preferences. <code>language</code> is removed for “phone language”</td></tr>
-        <tr><td><code>family_owners</code></td><td>LocalSettingsRepository</td><td>list of emails with family mode on</td></tr>
-        <tr><td><code>children</code></td><td>LocalFamilyRepository</td><td>list of <code>ChildProfile</code> JSON (all parents)</td></tr>
+        <tr><td><code>family_owners</code></td><td>LocalAuthRepository</td><td>offline only: emails with family mode on (copied into <code>PersonalSession.parentalModeEnabled</code>)</td></tr>
+        <tr><td><code>account_names</code></td><td>LocalAuthRepository</td><td>offline only: <code>{email: name}</code> given at sign-up</td></tr>
+        <tr><td><code>children</code></td><td>LocalFamilyRepository</td><td>offline only: list of <code>ChildProfile</code> JSON (all parents; <code>id</code> = pairing code)</td></tr>
+        <tr><td><code>paired_child</code> · <code>child_alerts</code></td><td>ApiFamilyRepository</td><td>backend only: the child device's last profile (used offline) · <code>{childId: true}</code> device-alert switches</td></tr>
+        <tr><td><code>rules_sync:&lt;user&gt;</code></td><td>SyncedScreenTimeRepository</td><td>backend only: <code>"clean"</code> (matches the server) · <code>"dirty"</code> (changes waiting to be sent) · missing (never synced on this phone)</td></tr>
         <tr><td><code>apps:&lt;user&gt;</code></td><td>LocalScreenTimeRepository</td><td><code>{appId: minutes}</code>, limits only. The app list and usage always come fresh from the device. (Old list format is migrated on read.)</td></tr>
         <tr><td><code>goal:&lt;user&gt;</code> · <code>schedules:&lt;user&gt;</code></td><td>LocalScreenTimeRepository</td><td>int minutes · list of schedule JSON (<code>"HH:mm"</code> times)</td></tr>
-        <tr><td><code>read:&lt;user&gt;</code> · <code>dismissed:&lt;user&gt;</code></td><td>LocalNotificationRepository</td><td>sets of notification ids</td></tr>
+        <tr><td><code>read:&lt;user&gt;</code> · <code>dismissed:&lt;user&gt;</code></td><td>LocalNotificationRepository</td><td>notification ids read / deleted (last 200). Ids: <code>schedule:&lt;scheduleId&gt;</code>, <code>limit:&lt;appId&gt;:&lt;y-m-d&gt;</code></td></tr>
         <tr><td><em>native</em> <code>screenora_blocker</code> → <code>rules</code>, <code>language</code></td><td>Kotlin (BlockingRules, NativeStrings)</td><td><code>{limits:{pkg:min}, dailyGoal}</code> · <code>"en" | "ar" | "fr"</code></td></tr>
       </tbody>
     </table>
   </div>
-  <div class="callout info"><span class="ico">🎭</span><p><strong>What is real and what is demo:</strong> the installed apps, per-app minutes, permissions and blocking are real on Android. Sign-in accepts any credentials (the name is always “Alex Morgan”), weekly activity for past days is sample data, notifications come from <code>DemoData</code>, and child pairing only works on the same phone (or with code <code>DEMO-KIDS</code>).</p></div>
+  <div class="callout info"><span class="ico">🎭</span><p><strong>Without a server:</strong> apps, per-app minutes, the weekly history, permissions and blocking all come from the phone. Sign-in accepts any credentials (the name given at sign-up is kept per email, otherwise the part of the email before the @), Google sign-in is hidden, notifications are built from live data, and child pairing only works on the same phone. There is no sample data anywhere; off Android (tests, desktop) the app has no apps and no history.</p></div>
 </section>
 
 <!-- ═══════════════════════════ 11. Server ═══════════════════════════ -->
 <section id="server">
   <span class="eyebrow">11 · server/</span>
   <h2>The backend server</h2>
-  <p class="lead">A Node (≥ 24) Express 5 API over MySQL using <code>mysql2</code>, <code>bcrypt</code>, <code>jsonwebtoken</code> and <code>dotenv</code>. Run with <code>npm start</code> inside <code>server/</code>; configuration comes from <code>server/.env</code> (<code>PORT</code>, <code>JWT_SECRET</code>, <code>DATABASE_*</code>), which is git-ignored.</p>
+  <p class="lead">A Node (≥ 24) Express 5 API over MySQL using <code>mysql2</code>, <code>bcrypt</code>, <code>jsonwebtoken</code> and <code>dotenv</code>. Run with <code>npm start</code> inside <code>server/</code>; configuration comes from <code>server/.env</code> (<code>PORT</code>, <code>JWT_SECRET</code>, <code>DATABASE_*</code>, and <code>GOOGLE_CLIENT_ID</code> for Google sign-in, verified with <code>google-auth-library</code> in <code>utils/google_auth.js</code>), which is git-ignored.</p>
 
-  <div class="callout danger"><span class="ico">🔌</span><p><strong>The Flutter app does not call this server yet.</strong> <code>lib/data/api/api_auth_repository.dart</code> is an empty placeholder and there is no HTTP package in <code>pubspec.yaml</code>. Hooking it up means writing <code>Api*Repository</code> classes and swapping them in <code>app_dependencies.dart</code>.</p></div>
+  <div class="callout"><span class="ico">🔌</span><p><strong>Accounts, pairing and family rules use this server when the app is built with <code>--dart-define=API_URL=http://&lt;host&gt;:&lt;port&gt;</code>.</strong> <code>app_dependencies.dart</code> then registers <code>ApiAuthRepository</code>, <code>ApiFamilyRepository</code> and <code>SyncedScreenTimeRepository</code> (<code>lib/data/api/</code>, sharing one <code>ApiClient</code> that adds the saved session's token to every request). Without <code>API_URL</code> the app runs on the local (offline) repositories. <code>SyncedScreenTimeRepository</code> wraps <code>LocalScreenTimeRepository</code>: usage, permissions, the blocker and weekly activity stay on the device, while personal limits, goal and schedules are saved locally first and backed up to the account (retried at the next sign-in if offline). Settings and notifications stay on the device either way.</p></div>
 
   <h3>Request pipeline</h3>
   <div class="grid g3 reveal">
@@ -952,12 +960,12 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
     <table>
       <thead><tr><th>Router</th><th>Routes</th><th>Auth</th></tr></thead>
       <tbody>
-        <tr><td><code>/account</code></td><td><code>POST /register</code> · <code>POST /login</code> · <code>PUT /update-mode</code></td><td>login returns JWT <code>{id, mode}</code>; update-mode re-issues it</td></tr>
-        <tr><td><code>/app_limit</code></td><td><code>POST|GET /personal</code>, <code>GET /personal/:packageName</code>, <code>DELETE /personal/:appLimitId</code> · <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental</code></td><td>token; parental routes need <code>mode=parental</code></td></tr>
-        <tr><td><code>/screen_limit</code></td><td><code>POST|GET|DELETE /personal</code> · <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental</code></td><td>same</td></tr>
-        <tr><td><code>/scheduled_window</code></td><td><code>POST|GET /personal</code>, <code>DELETE /personal/:windowId</code> · <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental/:profileId/:windowId</code></td><td>same + body validation</td></tr>
-        <tr><td><code>/child</code> (parent)</td><td><code>POST /profile</code>, <code>GET /profiles</code>, <code>DELETE /profile/:id</code>, <code>POST|DELETE /profile/:id/pairing-code</code>, <code>DELETE /profile/:id/device</code></td><td>token + parental</td></tr>
-        <tr><td><code>/child</code> (device)</td><td><code>POST /link</code> · <code>GET /device/me</code> · <code>PATCH /device</code> · <code>PUT /device/packages</code></td><td><code>/link</code> is open (the code is the credential); the rest use the child device token</td></tr>
+        <tr><td><code>/account</code></td><td><code>POST /register</code> · <code>POST /login</code> · <code>POST /google</code> · <code>PUT /update-password</code> · <code>PUT /update-mode</code> · <code>DELETE /delete</code> · <strong>app:</strong> <code>GET /rules</code> → the account's own <code>{dailyGoal, limits, schedules}</code></td><td>login returns JWT <code>{id, mode}</code>; update-mode re-issues it (the app swaps it into the session). <code>/google</code> takes a Google ID token: signs in, links Google to the same email, or creates a password-less account (<code>hasPassword: false</code>); such an account sets a password without the old one and confirms delete with a fresh <code>idToken</code></td></tr>
+        <tr><td><code>/app_limit</code></td><td><strong>app:</strong> <code>PUT|DELETE /personal/:packageName</code> <code>{limit}</code> (0 = blocked) · <strong>app:</strong> <code>PUT|DELETE /parental/:profileId/:packageName</code> <code>{limit}</code> (0 = blocked) · older <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental</code></td><td>token; parental routes need <code>mode=parental</code></td></tr>
+        <tr><td><code>/screen_limit</code></td><td><strong>app:</strong> <code>PUT /personal</code> <code>{limit}</code> (0 = unlimited) · <strong>app:</strong> <code>PUT /parental/:profileId</code> <code>{limit}</code> (0 = unlimited, removes the row) · older <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental</code></td><td>same</td></tr>
+        <tr><td><code>/scheduled_window</code></td><td><strong>app:</strong> <code>PUT /personal</code> <code>{schedules}</code> (replaces all) · <strong>app:</strong> <code>PUT /parental/:profileId</code> <code>{schedules: [Schedule JSON]}</code> (replaces all; weekdays 0=Mon, overnight allowed) · older <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental/:profileId/:windowId</code></td><td>same + body validation</td></tr>
+        <tr><td><code>/child</code> (parent)</td><td><code>POST /profile</code>, <code>GET /profiles</code> (with each profile's <code>dailyGoal</code>, <code>limits</code>, <code>schedules</code>, device name, last seen), <code>DELETE /profile/:id</code>, <code>GET /profile/:id/packages</code>, <code>POST|DELETE /profile/:id/pairing-code</code>, <code>DELETE /profile/:id/device</code></td><td>token + parental</td></tr>
+        <tr><td><code>/child</code> (device)</td><td><code>POST /link</code> · <code>GET /device/me</code> · <code>GET /device/rules</code> · <code>PATCH /device</code> · <code>PUT /device/packages</code></td><td><code>/link</code> is open (the code is the credential) and rate-limited to 10/hour per IP; the rest use the child device token</td></tr>
       </tbody>
     </table>
   </div>
@@ -975,25 +983,24 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
   <div class="grid g3 reveal">
     <div class="card"><h4>Accounts</h4><p class="small"><code>account</code> (email, password_hash, display_name, parental_mode_enabled)</p></div>
     <div class="card"><h4>Family</h4><p class="small"><code>child_profile</code> (parent_id, child_name, pairing_code + expiry, child_id) · <code>child_device</code> (UUID, android_id, fcm_token, last_seen_at) · <code>child_packages</code></p></div>
-    <div class="card"><h4>Rules</h4><p class="small"><code>personal_*</code> and <code>parental_*</code> versions of <code>screen_limits</code>, <code>app_limits</code> (package_name, 1–1440 min) and <code>scheduled_windows</code> (TIME start/end, weekday bitmask)</p></div>
+    <div class="card"><h4>Rules</h4><p class="small"><code>personal_*</code> and <code>parental_*</code> versions of <code>screen_limits</code>, <code>app_limits</code> (package_name, 0–1440 min, 0 = blocked; run <code>database/migrations/001_allow_blocked_app_limits.sql</code> on older databases; <code>002_google_sign_in.sql</code> adds <code>account.google_sub</code> and makes <code>password_hash</code> nullable) and <code>scheduled_windows</code> (TIME start/end, weekday bitmask Mon=1 … Sun=64)</p></div>
   </div>
 
-  <h3>Before you wire the app to it</h3>
+  <h3>How the app and server line up</h3>
   <div class="acc">
-    <details><summary>Mismatches between the app’s models and the server’s API</summary><div class="inner">
+    <details><summary>Conventions shared by the app and the server</summary><div class="inner">
       <ul>
-        <li><strong>Blocked apps:</strong> the app uses limit <code>0</code> = blocked, but the DB constrains <code>limit_minutes BETWEEN 1 AND 1440</code>. You need a way to store “blocked”.</li>
-        <li><strong>Child limits:</strong> <code>ChildProfile.limits</code> is keyed by <em>app name</em>. The server (and personal limits) use <em>package names</em>.</li>
-        <li><strong>Schedules:</strong> the app stores <code>weekdays</code> as ints (0=Mon) and allows overnight windows (22:00–07:00). The validator expects 7 booleans and rejects <code>startTime &gt;= endTime</code>. The SQL comments disagree on whether Sunday or Monday is bit 1.</li>
-        <li><strong>Pairing codes:</strong> local codes look like <code>SC-1A2B3C4D</code>, the server’s like <code>K7PM2QXA</code> (8 chars, validated by <code>^[A-Za-z0-9]{8}$</code>).</li>
-        <li><strong>Sessions:</strong> <code>PersonalSession</code> needs <code>name</code> and <code>email</code>, but <code>/account/login</code> returns only <code>{message, token}</code>.</li>
+        <li><strong>Child identity:</strong> a child is its <code>profile_id</code> (<code>ChildProfile.id</code>, <code>ChildSession.profileId</code>). The pairing code is single-use and expires after 15 minutes, so the app never keys anything on it.</li>
+        <li><strong>Limits:</strong> keyed by package name everywhere (personal and child), <code>0</code> = blocked. A parent can only limit apps the linked phone reported (<code>child_packages</code>).</li>
+        <li><strong>Schedules:</strong> the app's <code>Schedule</code> JSON goes over the wire as is (weekdays 0=Mon…6=Sun, <code>"HH:mm"</code>, overnight allowed); the server stores a bitmask with bit <em>n</em> = weekday <em>n</em>.</li>
+        <li><strong>Family mode</strong> is <code>account.parental_mode_enabled</code>, carried in the JWT. Turning it on in Settings calls <code>PUT /account/update-mode</code> and replaces the token in <code>PersonalSession</code>.</li>
+        <li><strong>Pairing codes:</strong> offline codes look like <code>SC-1A2B3C4D</code> and never expire, the server's like <code>K7PM2QXA</code>.</li>
       </ul>
     </div></details>
-    <details><summary>Server bugs spotted while writing this guide</summary><div class="inner">
+    <details><summary>Still open</summary><div class="inner">
       <ul>
-        <li><code>POST /account/login</code> reads <code>mode</code> before <code>let mode</code> is declared later in the same function. That throws a <code>ReferenceError</code>, so login currently always fails with a 500.</li>
-        <li><code>authenticateToken</code> and login fall back to <code>'default_secret'</code> when <code>JWT_SECRET</code> is missing, while the child token code requires it. Make sure <code>JWT_SECRET</code> is always set.</li>
-        <li>Child names are limited to <code>[a-zA-Z0-9 ]</code>, so accented and Arabic names are rejected (noted in a comment in <code>routers/child.js</code>).</li>
+        <li>Device alerts (“alert me if the connection is lost”) have no column on the server; <code>ApiFamilyRepository</code> keeps that switch on the parent's phone.</li>
+        <li>The link rate limiter is in memory (per process, reset on restart).</li>
       </ul>
     </div></details>
   </div>
@@ -1009,7 +1016,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
       <ol>
         <li>Add a getter/saver pair to the interface in <code>data/repositories/settings_repository.dart</code>, implement it in <code>data/local/local_settings_repository.dart</code>, and add the key to <code>StorageKeys</code>.</li>
         <li>In <code>settings_state.dart</code>: add the field, constructor default, <code>copyWith</code> parameter <strong>and</strong> <code>props</code> entry.</li>
-        <li>In <code>settings_cubit.dart</code>: load it (in <code>loadDevicePreferences</code> or <code>loadForSession</code>) and add a <code>setX()</code> that emits and then saves.</li>
+        <li>In <code>settings_cubit.dart</code>: load it in <code>loadDevicePreferences</code> and add a <code>setX()</code> that emits and then saves. (Settings are device preferences; an account setting belongs on the session, like <code>parentalModeEnabled</code>.)</li>
         <li>In the widget: <code>context.select&lt;SettingsCubit, T&gt;((c) =&gt; c.state.x)</code> to show it, <code>context.read&lt;SettingsCubit&gt;().setX(v)</code> to change it.</li>
         <li>Add a <code>blocTest</code> in <code>test/state/cubits_test.dart</code>.</li>
       </ol>
@@ -1049,19 +1056,17 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
     </div></details>
     <details><summary>…connect the real backend?</summary><div class="inner">
       <ol>
-        <li><code>flutter pub add http</code> (or dio).</li>
-        <li>Write <code>lib/data/api/api_auth_repository.dart</code> etc. implementing the existing interfaces. Throw <code>AuthException('message')</code> on auth failure; the sign-in screen shows it.</li>
-        <li>Store the JWT in <code>PersonalSession.token</code> and add it as a <code>Bearer</code> header in your client.</li>
-        <li>Swap implementations <strong>only</strong> in <code>app_dependencies.dart</code>. Nothing else should need to change.</li>
-        <li>Keep the <code>ScreenTimeRepository</code> methods that talk to the device (<code>fetchApps</code> usage, permissions, <code>applyBlockingRules</code>) delegating to the native services. Only limits/goal/schedules move to the API.</li>
-        <li>Resolve the mismatches listed in the server section first.</li>
+        <li>Accounts, pairing and family already work: run the server and build with <code>--dart-define=API_URL=http://&lt;host&gt;:&lt;port&gt;</code> (from an emulator the host machine is <code>10.0.2.2</code>).</li>
+        <li>For the rest (settings, notifications), write a class in <code>lib/data/api/</code> that takes the shared <code>ApiClient</code>: it already adds the session's token, and <code>ApiClient.errorFrom</code> turns a response into an <code>ApiException</code> with the server's message. Auth methods throw <code>AuthException</code>, which the sign-in and account screens show.</li>
+        <li>Swap implementations <strong>only</strong> in <code>app_dependencies.dart</code>, inside the <code>backendConfigured</code> branch.</li>
+        <li>To keep a feature working offline, follow <code>SyncedScreenTimeRepository</code>: wrap the local repository, delegate device work to it, save locally first and push to the server, retrying what failed.</li>
       </ol>
     </div></details>
     <details><summary>…add a new kind of notification?</summary><div class="inner">
       <ol>
-        <li>Notifications come from <code>NotificationRepository.fetchNotifications</code> (today: <code>DemoData.notifications</code>). Add an <code>AppNotification</code> with a <code>kind</code>, <code>target</code> tab and optional <code>appName</code>.</li>
-        <li>If it should show only under some live condition, add a case to <code>NotificationsCubit.visible()</code> keyed by its id (see <code>NotificationIds</code>).</li>
-        <li>Localize its title/detail in <code>notifications_sheet.dart</code> (demo notifications are translated by id).</li>
+        <li>Notifications are built from live data in <code>NotificationsCubit.visible()</code>. Add a <code>NotificationKind</code> (icon) and produce an <code>AppNotification</code> there with a stable <code>id</code>, a <code>target</code> tab and the data it is about (<code>schedule</code> / <code>app</code>). Put the date in the id if it should come back daily after being deleted.</li>
+        <li>Pass any new inputs through <code>watchVisibleNotifications</code> (<code>lib/ui/home/visible_notifications.dart</code>).</li>
+        <li>Write its title, detail and time label per kind in <code>notifications_sheet.dart</code>, using ARB strings (all three files).</li>
       </ol>
     </div></details>
     <details><summary>…make schedules actually block apps?</summary><div class="inner">
@@ -1084,7 +1089,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
     <div class="card hover"><span class="tag alert">state</span><h4>Never mutate state in place</h4><p class="small">Build new lists and maps (<code>[for (…) …]</code>, <code>copyWith</code>). Equatable compares by value, so emitting a mutated copy of the same list compares equal and nothing rebuilds.</p></div>
     <div class="card hover"><span class="tag alert">state</span><h4>Every state field is in <code>props</code></h4><p class="small">Otherwise <code>emit</code> treats the new state as unchanged.</p></div>
     <div class="card hover"><span class="tag warm">semantics</span><h4>Limit values are a contract</h4><p class="small"><code>null</code> = no rule, <code>0</code> = blocked, <code>&gt; 0</code> = minutes per day. Same meaning in Dart (<code>TrackedApp</code>), storage, the channel and Kotlin (<code>BlockReason.decide</code>).</p></div>
-    <div class="card hover"><span class="tag warm">semantics</span><h4>Two keys for app limits</h4><p class="small">Personal limits are keyed by <strong>package id</strong> (<code>appId</code>). Child limits (<code>ChildProfile.limits</code>) are keyed by <strong>app name</strong> and mapped onto device apps by name in <code>ActiveProfile</code>.</p></div>
+    <div class="card hover"><span class="tag warm">semantics</span><h4>App limits are keyed by package id</h4><p class="small">Personal and child limits (<code>ChildProfile.limits</code>) both use the <strong>package id</strong> (<code>appId</code>), matching the server and the native blocker. Child limits saved by older versions under app names no longer match any app.</p></div>
     <div class="card hover"><span class="tag">session</span><h4><code>HomeLoader</code> is keyed by session</h4><p class="small"><code>AuthGate</code> uses <code>ObjectKey(session)</code>. A new session builds a new loader that reloads every cubit. Per-user data must be loaded there, not in <code>AppDependencies</code>.</p></div>
     <div class="card hover"><span class="tag">session</span><h4>Sign-out must stop blocking</h4><p class="small">Native rules outlive the app. <code>SessionCubit.signOut</code>/<code>deleteAccount</code> call <code>stopBlocking()</code> first; keep it that way or the next user inherits the previous user’s blocks.</p></div>
     <div class="card hover"><span class="tag sage">native</span><h4>Channel names are stringly typed</h4><p class="small"><code>screenora/screen_time</code> and every method name must match <code>MainActivity</code>. A typo gives <code>notImplemented</code> at runtime, not a compile error.</p></div>
@@ -1203,45 +1208,47 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
     AuthGate: { band: 0, path: 'lib/ui/auth_gate.dart', rel: ['SessionCubit', 'AuthScreen', 'HomeLoader'],
       text: 'Root of the navigator. Selects only <code>state.session</code> from SessionCubit: null → <code>AuthScreen</code>, otherwise <code>HomeLoader(key: ObjectKey(session))</code>. The key means a different session always gets a fresh loader.' },
     AuthScreen: { band: 0, path: 'lib/ui/auth/auth_screen.dart', rel: ['SessionCubit', 'AuthRepository'],
-      text: 'Sign in, sign up, “Google” (demo) and a link to the pair-device screen. Selects <code>isBusy</code> for the spinner. Shows the message of any <code>AuthException</code> thrown by the repository.' },
+      text: 'Sign in, sign up, Google (only when <code>SessionCubit.supportsGoogleSignIn</code>, i.e. with the server) and a link to the pair-device screen. Selects <code>isBusy</code> for the spinner. Shows the message of any <code>AuthException</code> thrown by the repository.' },
     HomeLoader: { band: 0, path: 'lib/ui/home/home_loader.dart', rel: ['SessionCubit', 'SettingsCubit', 'ScreenTimeCubit', 'FamilyCubit', 'NotificationsCubit', 'NavigationCubit', 'HomeShell'],
       text: 'Loads all per-user data in order (settings → screen time → notifications → family), with loading and retry views. On a child device it signs out if the profile no longer exists.' },
     HomeShell: { band: 0, path: 'lib/ui/home/home_shell.dart', rel: ['ActiveProfile', 'NavigationCubit', 'ScreenTimeCubit'],
-      text: 'App bar + current tab (AnimatedSwitcher) + NavigationBar. Hides the Children tab unless family mode is on. Refreshes usage on resume and every minute, and calls <code>syncBlocking</code> after each build. Android back goes to Overview first.' },
+      text: 'App bar + current tab (AnimatedSwitcher) + NavigationBar. Hides the Children tab unless family mode is on. Refreshes usage on resume and every minute (plus <code>family.refresh()</code> for a parent in family mode, and the child-device check-in on a child phone), and calls <code>syncBlocking</code> after each build. Android back goes to Overview first.' },
     'Tab screens': { band: 0, path: 'lib/ui/{overview,app_limits,schedules,children,settings}/', rel: ['ActiveProfile', 'ScreenTimeCubit', 'FamilyCubit', 'SettingsCubit', 'NavigationCubit'],
       text: 'Feature screens. They read <code>ActiveProfile.watch</code> or select specific fields, and call cubit methods. Editing is disabled when <code>profile.canEdit</code> is false (child device).' },
     'Shared widgets': { band: 0, path: 'lib/ui/widgets/', rel: [],
       text: 'Stateless building blocks (AppCard, AppButton, SvgIcon, UsageMeter, AppPicker, DurationInput, WeekdaySelector, dialogs). They take plain values and callbacks, with no cubit access. Keep them that way so they stay reusable.' },
     // State
-    SessionCubit: { band: 1, path: 'lib/state/session/', rel: ['AuthRepository', 'FamilyRepository', 'ScreenTimeRepository', 'SettingsRepository', 'NotificationRepository', 'AuthGate', 'AuthScreen'],
-      text: 'Who is signed in. Owns sign-in/up, pairing, password change, sign-out and account deletion. The only cubit that uses several repositories, for clean-up on sign-out and deletion.' },
-    SettingsCubit: { band: 1, path: 'lib/state/settings/', rel: ['SettingsRepository', 'Tab screens', 'ActiveProfile'],
-      text: 'Theme, language, reminders (device-wide) and family mode (per account). The root BlocBuilder listens to it to rebuild MaterialApp.' },
+    SessionCubit: { band: 1, path: 'lib/state/session/', rel: ['AuthRepository', 'FamilyRepository', 'ScreenTimeRepository', 'NotificationRepository', 'DeviceInfoService', 'AuthGate', 'AuthScreen'],
+      text: 'Who is signed in. Owns sign-in/up, pairing, family mode (<code>setParentalMode</code>), password change, sign-out and account deletion. The only cubit that uses several repositories, for clean-up on sign-out and deletion.' },
+    SettingsCubit: { band: 1, path: 'lib/state/settings/', rel: ['SettingsRepository', 'Tab screens'],
+      text: 'Theme, language and reminders (device-wide). Family mode lives on the session. The root BlocBuilder listens to it to rebuild MaterialApp.' },
     ScreenTimeCubit: { band: 1, path: 'lib/state/screen_time/', rel: ['ScreenTimeRepository', 'HomeShell', 'Tab screens', 'ActiveProfile'],
       text: 'Apps with usage and limits, daily goal, schedules, weekly activity, permission flags. Pushes the effective rules to the native blocker (deduped).' },
     FamilyCubit: { band: 1, path: 'lib/state/family/', rel: ['FamilyRepository', 'Tab screens', 'ActiveProfile'],
-      text: 'A parent’s child profiles and their statuses, or the single paired profile on a child device.' },
+      text: 'A parent’s child profiles (by id), their statuses and their phones’ app lists, or the single paired profile on a child device.' },
     NotificationsCubit: { band: 1, path: 'lib/state/notifications/', rel: ['NotificationRepository', 'Tab screens'],
-      text: 'Notification items with read/dismiss. <code>NotificationsCubit.visible()</code> is a pure function that filters items against live data (reminders setting, TikTok limit).' },
+      text: 'Read and dismissed notification ids. <code>NotificationsCubit.visible()</code> is a pure function that builds the notifications from live data (featured schedule + reminders setting, apps at their limit today).' },
     NavigationCubit: { band: 1, path: 'lib/state/navigation/', rel: ['HomeShell', 'Tab screens'],
       text: 'Current tab, plus an “edit this app” request with a counter so App limits can open the editor once per request (e.g. from a notification).' },
-    ActiveProfile: { band: 1, path: 'lib/state/active_profile.dart', rel: ['SessionCubit', 'ScreenTimeCubit', 'FamilyCubit', 'SettingsCubit', 'HomeShell', 'Tab screens'],
-      text: 'Not a cubit: a value object built by <code>ActiveProfile.watch(context)</code> from four cubits. Answers name, isChild, canEdit, effective apps/limits, schedules and daily goal.' },
+    ActiveProfile: { band: 1, path: 'lib/state/active_profile.dart', rel: ['SessionCubit', 'ScreenTimeCubit', 'FamilyCubit', 'HomeShell', 'Tab screens'],
+      text: 'Not a cubit: a value object built by <code>ActiveProfile.watch(context)</code> from three cubits. Answers name, isChild, canEdit, effective apps/limits, schedules and daily goal.' },
     // Data
     AuthRepository: { band: 2, path: 'lib/data/repositories/auth_repository.dart', rel: ['SessionCubit', 'LocalStore', 'FamilyRepository'],
-      text: 'restore/signIn/signUp/Google/pair/changePassword/signOut/delete. Local impl accepts anything and writes the <code>session</code> key. Pairing goes through <code>FamilyRepository.linkDevice</code>.' },
+      text: 'restore/signIn/signUp/Google/pair/setParentalMode/changePassword/signOut/delete. Local impl accepts any credentials (no Google), writes the <code>session</code> key and pairs through <code>LocalFamilyRepository.linkDevice</code>. <code>ApiAuthRepository</code> calls <code>/account/*</code> and <code>/child/link</code>.' },
     ScreenTimeRepository: { band: 2, path: 'lib/data/repositories/screen_time_repository.dart', rel: ['ScreenTimeCubit', 'SessionCubit', 'AppFetchService', 'AppBlockerService', 'LocalStore'],
-      text: 'Mixes device access (apps, usage, permissions, blocking) with stored rules (limits, goal, schedules). The local impl reads apps/usage from AppFetchService and stores only limits.' },
+      text: 'Mixes device access (apps, usage, permissions, blocking) with stored rules (limits, goal, schedules). The local impl reads apps/usage and the daily history for the weekly chart (<code>getDailyScreenTime</code>) from AppFetchService and stores only limits. With a backend, <code>SyncedScreenTimeRepository</code> wraps the local impl and backs the rules up to <code>/…/personal</code> + <code>GET /account/rules</code>.' },
     FamilyRepository: { band: 2, path: 'lib/data/repositories/family_repository.dart', rel: ['FamilyCubit', 'SessionCubit', 'AuthRepository', 'LocalStore'],
-      text: 'Child profiles: fetch, find by code, add, update, remove, regenerate code, link device, status. Local status: linked → idle, otherwise disconnected.' },
-    SettingsRepository: { band: 2, path: 'lib/data/repositories/settings_repository.dart', rel: ['SettingsCubit', 'SessionCubit', 'LocalStore'],
-      text: 'Theme, language, reminders (device prefs) and family-enabled per email.' },
+      text: 'Child profiles by id: fetch (parent) / fetchForChild (device), child apps, add, per-rule saves (goal, limit, schedules, alerts), remove, regenerate code, unlink, status, reportDevice. Local status: linked → idle; API: seen in the last 10 min → active.' },
+    SettingsRepository: { band: 2, path: 'lib/data/repositories/settings_repository.dart', rel: ['SettingsCubit', 'LocalStore'],
+      text: 'Theme, language and reminders (device prefs).' },
     NotificationRepository: { band: 2, path: 'lib/data/repositories/notification_repository.dart', rel: ['NotificationsCubit', 'SessionCubit', 'LocalStore'],
-      text: 'Fetch (demo list minus dismissed, with read flags), markRead, dismiss, clear, all per user.' },
+      text: 'Read / dismissed notification ids: fetch, markRead, dismiss, clear, all per user.' },
     AppFetchService: { band: 2, path: 'lib/data/services/app_fetch_service.dart', rel: ['ScreenTimeRepository', 'MainActivity'],
       text: 'Static wrapper for reading apps, usage and icons over the channel. Converts native <code>NO_PERMISSION</code> into <code>UsagePermissionException</code>. Caches icons in memory.' },
     AppBlockerService: { band: 2, path: 'lib/data/services/app_blocker_service.dart', rel: ['ScreenTimeRepository', 'MainActivity'],
       text: 'Static wrapper for overlay permission, <code>setRules</code>, <code>setLanguage</code> (deduped, called from MaterialApp.builder) and <code>stop</code>.' },
+    DeviceInfoService: { band: 2, path: 'lib/data/services/device_info_service.dart', rel: ['SessionCubit', 'MainActivity'],
+      text: 'Reads the Android ID and phone name (<code>getDeviceInfo</code>) into a <code>ChildDevice</code>, sent with the pairing code. Falls back to a placeholder off Android.' },
     // Platform
     LocalStore: { band: 3, path: 'lib/data/local/local_store.dart', rel: ['AuthRepository', 'ScreenTimeRepository', 'FamilyRepository', 'SettingsRepository', 'NotificationRepository'],
       text: 'JSON read/write/remove over SharedPreferences. Unreadable values return null instead of throwing. All keys are in <code>StorageKeys</code>.' },
@@ -1288,7 +1295,7 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
     { t: 'Restore session', f: 'SessionCubit.restore', d: 'Reads the <code>session</code> key: a <code>PersonalSession</code>, a <code>ChildSession</code>, or nothing.' },
     { t: 'runApp → providers', f: 'lib/app.dart', d: '<code>MultiBlocProvider</code> exposes the six cubits with <code>.value</code>. A <code>BlocBuilder</code> on settings builds <code>MaterialApp</code> with theme, <code>locale</code> (null = follow phone), delegates and <code>resolveAppLocale</code>. Its <code>builder</code> updates <code>L10n.current</code> and sends the language to native code.' },
     { t: 'AuthGate decides', f: 'lib/ui/auth_gate.dart', d: 'No session → <code>AuthScreen</code>. A session → <code>HomeLoader</code> keyed by that session object.' },
-    { t: 'HomeLoader loads', f: 'lib/ui/home/home_loader.dart', d: 'Resets navigation, then: <code>settings.loadForSession</code> → <code>screenTime.load(storageKey)</code> (apps, goal, schedules, weekly activity, permissions in parallel) → <code>notifications.load</code> → <code>family.loadForParent(email)</code> or <code>loadForChild(code)</code>. A FutureBuilder shows a spinner, or an error view with Retry.' },
+    { t: 'HomeLoader loads', f: 'lib/ui/home/home_loader.dart', d: 'Resets navigation, then: <code>screenTime.load(storageKey)</code> (apps, goal, schedules, weekly activity, permissions in parallel) → <code>notifications.load</code> → <code>family.loadForParent(email)</code> (only with family mode on) or <code>loadForChild(session)</code> + <code>reportDevice</code>. A FutureBuilder shows a spinner, or an error view with Retry.' },
     { t: 'HomeShell runs', f: 'lib/ui/home/home_shell.dart', d: 'Renders the current tab. Registers a lifecycle observer (refresh usage on resume) and a 1-minute timer while in the foreground. After every build it sends the effective rules to the native blocker (only if they changed).' },
   ];
   const stepsEl = $('#steps'); const fill = $('#stepFill'); const view = $('#stepView');
@@ -1324,31 +1331,31 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
     SessionCubit: {
       file: 'lib/state/session/',
       state: { session: 'Session? — PersonalSession | ChildSession | null', isBusy: 'true while a sign-in request runs', '(getters)': 'isSignedIn, isChild, personal' },
-      methods: { 'restore()': 'load saved session', 'signIn / signUp / signInWithGoogle': 'via _run: busy → new session; on error clears busy and rethrows', 'pairDevice(code) → bool': 'false if the code is unknown', 'changePassword(p)': 'adult only', 'signOut()': 'stopBlocking → auth.signOut → empty state', 'deleteAccount()': 'removes children, family flag, rules, notifications, then the account' },
+      methods: { 'restore()': 'load saved session', 'signIn / signUp / signInWithGoogle': 'via _run: busy → new session; on error clears busy and rethrows', 'pairDevice(code) → bool': 'false if the code is unknown', 'changePassword(old?, new)': 'adult only; old is null to set a first password on a Google account; emits the updated session; throws AuthException if rejected', 'signOut()': 'stopBlocking → auth.signOut → empty state', 'deleteAccount(password?)': 'adult only; null password = confirm with Google (AuthCancelled if the picker is closed); deletes the account first (throws AuthException on a wrong password, leaving everything intact), then removes children, family flag, rules, notifications' },
       users: 'AuthGate (select session), AuthScreen (select isBusy), PairDeviceScreen, HomeLoader, SessionActions, AccountScreen',
       note: '<code>copyWith(session: () =&gt; value)</code> takes a function so you can explicitly set the session to <code>null</code>.' },
     SettingsCubit: {
       file: 'lib/state/settings/',
-      state: { themeMode: 'ThemeMode (default light)', language: 'AppLanguage (default system)', remindersEnabled: 'bool, drives the wind-down notification', familyEnabled: 'bool, per signed-in adult' },
-      methods: { 'loadDevicePreferences()': 'theme, language, reminders (at startup)', 'loadForSession(session)': 'familyEnabled (false for child)', 'setThemeMode / setLanguage / setRemindersEnabled': 'emit, then save', 'setFamilyEnabled(email, v)': 'emit, then save' },
-      users: 'app.dart BlocBuilder (theme + language), SettingsScreen, AppearanceCard, LanguageCard, ActiveProfile, visible notifications',
-      note: 'Turning family mode on also calls <code>FamilyCubit.addSampleChildIfEmpty()</code>. The Settings screen coordinates that, not the cubit.' },
+      state: { themeMode: 'ThemeMode (default light)', language: 'AppLanguage (default system)', remindersEnabled: 'bool, drives the wind-down notification' },
+      methods: { 'loadDevicePreferences()': 'theme, language, reminders (at startup)', 'setThemeMode / setLanguage / setRemindersEnabled': 'emit, then save' },
+      users: 'app.dart BlocBuilder (theme + language), SettingsScreen, AppearanceCard, LanguageCard, visible notifications',
+      note: 'Family mode is not here: the Settings switch calls <code>SessionCubit.setParentalMode</code>, then <code>FamilyCubit.loadForParent</code>.' },
     ScreenTimeCubit: {
       file: 'lib/state/screen_time/',
       state: { apps: 'List<TrackedApp> with minutesUsed + limit', dailyGoal: 'int minutes, 0 = unlimited', schedules: 'List<Schedule>', weeklyActivity: 'WeeklyActivity? (current + previous week)', usageAccessGranted: 'bool', overlayAccessGranted: 'bool' },
-      methods: { 'load(userId)': 'six fetches in parallel; resets the sync key', 'refreshUsage()': 'apps + permissions; guarded against overlap; ignores failures; checks isClosed', 'syncBlocking(apps, goal)': 'deduped push to native blocker', 'stopBlocking()': 'clears native rules', 'setDailyGoal / setAppLimit / saveSchedules / toggleSchedule': 'emit, then save', 'openUsageAccessSettings / openOverlaySettings': 'system pages' },
+      methods: { 'load(userId)': 'six fetches in parallel; resets the sync key', 'refreshUsage()': 'apps + permissions, plus weekly activity after midnight or when usage access is newly granted; guarded against overlap; ignores failures; checks isClosed', 'syncBlocking(apps, goal)': 'deduped push to native blocker', 'stopBlocking()': 'clears native rules', 'setDailyGoal / setAppLimit / saveSchedules / toggleSchedule': 'emit, then save', 'openUsageAccessSettings / openOverlaySettings': 'system pages' },
       users: 'HomeShell, Overview cards, AppLimitsScreen, SchedulesScreen, ChildDetailScreen (usage), PermissionsCard, ActiveProfile',
-      note: 'Private, non-UI fields (<code>_userId</code>, <code>_refreshing</code>, <code>_syncedRules</code>) stay in the cubit, not the state, so they never trigger rebuilds.' },
+      note: 'Private, non-UI fields (<code>_userId</code>, <code>_refreshing</code>, <code>_syncedRules</code>, <code>_weeklyReadOn</code>) stay in the cubit, not the state, so they never trigger rebuilds.' },
     FamilyCubit: {
       file: 'lib/state/family/',
-      state: { children: 'List<ChildProfile> of the parent', statuses: 'Map<code, ChildStatus>', pairedChild: 'ChildProfile? on a child device', '(helpers)': 'statusOf(child), findChild(code)' },
-      methods: { 'loadForParent(email)': 'children + statuses', 'loadForChild(code) → bool': 'false if the profile is gone', 'addChild(name)': 'creates with a new pairing code', 'addSampleChildIfEmpty()': 'first-time family mode', 'updateChild(child)': 'emit, then save (goal, limits, schedules, alerts)', 'removeChild / signChildOut': 'signChildOut regenerates the code, unlinking the device' },
+      state: { children: 'List<ChildProfile> of the parent', statuses: 'Map<id, ChildStatus>', childApps: 'Map<id, List<TrackedApp>?>, null = use this device’s apps', pairedChild: 'ChildProfile? on a child device', '(helpers)': 'statusOf(child), findChild(id)' },
+      methods: { 'loadForParent(email) / clear()': 'children + statuses / forget them', 'refresh()': 'periodic reload of a parent’s children (status, pairing); best effort', 'loadForChild(session) → bool': 'false once the device is unlinked', 'reportDevice(session, apps)': 'heartbeat + app list, best effort', 'loadChildApps(child)': 'apps on the child’s phone', 'addChild(name)': 'creates it with a pairing code', 'setDailyGoal / setAppLimit / saveSchedules / setAlertsEnabled': 'emit, then save; on failure reload and rethrow', 'regeneratePairingCode / removeChild / signChildOut': 'signChildOut = unlink device + new code' },
       users: 'ChildrenScreen, ChildDetailScreen, SettingsScreen, HomeLoader, ActiveProfile',
-      note: 'Child limits use app <em>names</em> as keys: <code>child.withAppLimit(app.name, limit)</code>.' },
+      note: 'Child limits use package ids: <code>setAppLimit(child, app.appId, limit)</code>. ChildDetailScreen toasts <code>familySaveFailed</code> when a save throws.' },
     NotificationsCubit: {
       file: 'lib/state/notifications/',
-      state: { items: 'List<AppNotification>, read and unread' },
-      methods: { 'load(session)': 'per user', 'markRead(ids)': 'emit, then save', 'dismiss(id)': 'emit, then save', 'static visible(state, …)': 'pure filter: wind-down follows the first schedule + reminders; TikTok alert only while at limit' },
+      state: { readIds: 'Set<String>', dismissedIds: 'Set<String>' },
+      methods: { 'load(session)': 'per user', 'markRead(ids)': 'emit, then save', 'dismiss(id)': 'emit, then save', 'static visible(state, …)': 'builds the list: reminder for the featured schedule (if enabled + reminders on), one alert per app at its limit today (not blocked apps); minus dismissed, with read flags' },
       users: 'watchVisibleNotifications (app bar badge + sheet), NotificationsSheet',
       note: 'Tapping a notification marks it read and calls <code>NavigationCubit.go(target, editApp: appName)</code>.' },
     NavigationCubit: {
@@ -1380,14 +1387,14 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
   /* ─────────── ActiveProfile switch ─────────── */
   const profiles = {
     personal: {
-      rows: [['name', 'Alex Morgan', 'session.personal.name'], ['isChild / canEdit', 'false / true', 'session is PersonalSession'], ['familyEnabled', 'false', 'SettingsState.familyEnabled'], ['apps', 'device apps + own limits', 'ScreenTimeState.apps'], ['schedules', 'own', 'ScreenTimeState.schedules'], ['dailyGoal', 'own', 'ScreenTimeState.dailyGoal'], ['accountLabel', 'Personal', 'L10n.current']],
+      rows: [['name', 'Alex Morgan', 'session.personal.name'], ['isChild / canEdit', 'false / true', 'session is PersonalSession'], ['familyEnabled', 'false', 'session.personal.parentalModeEnabled'], ['apps', 'device apps + own limits', 'ScreenTimeState.apps'], ['schedules', 'own', 'ScreenTimeState.schedules'], ['dailyGoal', 'own', 'ScreenTimeState.dailyGoal'], ['accountLabel', 'Personal', 'L10n.current']],
       notes: '<h4>Adult, family mode off</h4><p class="small">The default after sign-in. Four tabs (no Children tab). Every edit goes to <code>ScreenTimeCubit</code> and is stored under the adult’s email. The blocker enforces their own limits and goal.</p>' },
     parent: {
-      rows: [['name', 'Alex Morgan', 'session.personal.name'], ['isChild / canEdit', 'false / true', 'session is PersonalSession'], ['familyEnabled', 'true', 'SettingsState.familyEnabled'], ['apps', 'device apps + own limits', 'ScreenTimeState.apps'], ['schedules', 'own', 'ScreenTimeState.schedules'], ['dailyGoal', 'own', 'ScreenTimeState.dailyGoal'], ['accountLabel', 'Family', 'L10n.current']],
-      notes: '<h4>Adult, family mode on</h4><p class="small">Adds the <strong>Children</strong> tab. The parent’s <em>own</em> rules are unchanged. Each child’s goal, limits and schedules are edited in <code>ChildDetailScreen</code> through <code>FamilyCubit.updateChild</code> and stored inside the <code>ChildProfile</code>.</p><p class="small">Pairing card shows a QR (<code>qr_flutter</code>) + code. “Sign device out” regenerates the code.</p>' },
+      rows: [['name', 'Alex Morgan', 'session.personal.name'], ['isChild / canEdit', 'false / true', 'session is PersonalSession'], ['familyEnabled', 'true', 'session.personal.parentalModeEnabled'], ['apps', 'device apps + own limits', 'ScreenTimeState.apps'], ['schedules', 'own', 'ScreenTimeState.schedules'], ['dailyGoal', 'own', 'ScreenTimeState.dailyGoal'], ['accountLabel', 'Family', 'L10n.current']],
+      notes: '<h4>Adult, family mode on</h4><p class="small">Adds the <strong>Children</strong> tab. The parent’s <em>own</em> rules are unchanged. Each child’s goal, limits and schedules are edited in <code>ChildDetailScreen</code> through <code>FamilyCubit.setDailyGoal / setAppLimit / saveSchedules</code>. With a backend the app list is the child phone’s (<code>GET /child/profile/:id/packages</code>).</p><p class="small">Pairing card shows a QR (<code>qr_flutter</code>) + code while one is valid (server codes expire after 15 min), otherwise a “Create pairing code” button. “Sign child out” unlinks the device and issues a new code.</p>' },
     child: {
-      rows: [['name', 'Leo', 'family.pairedChild.name'], ['isChild / canEdit', 'true / false', 'session is ChildSession'], ['familyEnabled', 'false', 'always false on a child'], ['apps', 'device apps + child.limits[app.name]', 'ScreenTimeState.apps × ChildProfile.limits'], ['schedules', 'parent-set', 'ChildProfile.schedules'], ['dailyGoal', 'parent-set', 'ChildProfile.dailyGoal'], ['accountLabel', 'Child', 'L10n.current']],
-      notes: '<h4>Child device</h4><p class="small">Reached through “Link a child device” (QR scan via <code>mobile_scanner</code> or typed code). Everything is read-only, and screens show “Your parent manages these rules”. The blocker enforces the <strong>parent’s</strong> rules because <code>HomeShell</code> syncs <code>profile.apps</code> / <code>profile.dailyGoal</code>.</p><p class="small">If the parent removes the child or regenerates the code, <code>HomeLoader</code> finds no profile and signs the device out. Without a backend this only works on the same phone; <code>DEMO-KIDS</code> always opens “Leo”.</p>' },
+      rows: [['name', 'Sam', 'family.pairedChild.name'], ['isChild / canEdit', 'true / false', 'session is ChildSession'], ['familyEnabled', 'false', 'always false on a child'], ['apps', 'device apps + child.limits[app.appId]', 'ScreenTimeState.apps × ChildProfile.limits'], ['schedules', 'parent-set', 'ChildProfile.schedules'], ['dailyGoal', 'parent-set', 'ChildProfile.dailyGoal'], ['accountLabel', 'Child', 'L10n.current']],
+      notes: '<h4>Child device</h4><p class="small">Reached through “Link a child device” (QR scan via <code>mobile_scanner</code> or typed code). Everything is read-only, and screens show “Your parent manages these rules”. The blocker enforces the <strong>parent’s</strong> rules because <code>HomeShell</code> syncs <code>profile.apps</code> / <code>profile.dailyGoal</code>.</p><p class="small">If the parent removes the child or regenerates the code, <code>HomeLoader</code> finds no profile and signs the device out. Without a backend this only works on the same phone.</p>' },
   };
   const ptBody = $('#profileTable tbody'); const pNotes = $('#profileNotes');
   const showProfile = (p) => {
@@ -1439,12 +1446,13 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
     'Pair a child device': {
       steps: [
         [0, 'PairDeviceScreen', 'Child scans the parent’s QR or types the code.'],
-        [1, 'SessionCubit.pairDevice(code)', 'Returns false if unknown (screen shows an error).'],
-        [2, 'LocalAuthRepository.pairChildDevice', 'Normalizes the code, calls <code>FamilyRepository.linkDevice</code>.'],
+        [1, 'SessionCubit.pairDevice(code)', 'Returns false if unknown (screen shows an error); an <code>AuthException</code> or network error shows a message.'],
+        [2, 'DeviceInfoService.current', "<code>getDeviceInfo</code> → <code>ChildDevice(androidId, deviceName)</code>."],
+        [2, 'LocalAuthRepository.pairChildDevice(device, code)', 'Normalizes the code, calls <code>LocalFamilyRepository.linkDevice</code>. (<code>ApiAuthRepository</code> instead posts to <code>/child/link</code> and stores the returned <code>deviceToken</code> + <code>profileId</code>.)'],
         [3, "SharedPreferences 'children'", 'Profile marked <code>linked: true</code>.'],
-        [3, "SharedPreferences 'session'", 'Saves <code>{role: child, code}</code>.'],
+        [3, "SharedPreferences 'session'", 'Saves <code>{role: child, profileId, childName, token}</code>.'],
         [1, 'emit(session: ChildSession)', ''],
-        [0, 'AuthGate → HomeLoader', 'New key → loads; <code>family.loadForChild(code)</code> sets <code>pairedChild</code>.'],
+        [0, 'AuthGate → HomeLoader', 'New key → loads; <code>family.loadForChild(session)</code> sets <code>pairedChild</code>; <code>reportDevice</code> sends the installed apps. HomeShell repeats both every minute and signs out on 403.'],
         [1, 'ActiveProfile (child)', 'Read-only; apps carry the parent-set limits.'],
         [2, 'syncBlocking → setRules', 'The child phone now enforces the parent’s rules natively.'],
       ],
@@ -1456,7 +1464,7 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
         [2, 'LocalScreenTimeRepository.fetchApps', 'Device apps + saved limits.'],
         [2, 'AppFetchService.fetchInstalledAppsWithUsage', "<code>invokeListMethod('getInstalledAppsWithUsage')</code>"],
         [3, 'ScreenTimeHelper.usageSnapshot', 'Background thread: replays usage events since midnight → ms per package.'],
-        [2, 'Fallbacks', 'No permission → apps with 0 min. No plugin (tests) → DemoData.apps.'],
+        [2, 'Fallbacks', 'No permission → apps with 0 min. No plugin (tests) → no apps.'],
         [1, 'emit(copyWith(apps, permissions))', 'Unless the cubit was closed meanwhile.'],
         [0, 'Overview / App limits', 'Rings, meters and the permissions card update.'],
       ],

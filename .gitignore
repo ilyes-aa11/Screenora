@@ -60,3 +60,5 @@ key.properties
 server/node_modules/
 server/.env
 android/build
+TODO.txt
+CLAUDE.md
