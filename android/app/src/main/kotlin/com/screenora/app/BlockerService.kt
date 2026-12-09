@@ -5,14 +5,17 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.telecom.TelecomManager
 import android.util.Log
 import java.util.concurrent.Executors
@@ -20,18 +23,33 @@ import java.util.concurrent.Executors
 /**
  * Keeps app limits and the daily screen limit enforced while Screenora is closed.
  *
- * Every [TICK_MS] it reads today's usage and the app on screen, and covers that
- * app with a [BlockOverlay] when a rule says so. Runs as a foreground service
- * (with a quiet notification) so Android doesn't stop it.
+ * While the screen is on, every [TICK_MS] it asks [BlockChecker] whether the
+ * app on screen must be covered. When it must, the [BlockOverlay] goes up at
+ * once and the app is sent to the background (so it pauses and stops playing
+ * sound); the overlay then stays over the home screen until dismissed.
+ * Runs as a foreground service (with a quiet notification) so Android doesn't
+ * stop it.
  */
 class BlockerService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var helper: ScreenTimeHelper
+    private lateinit var checker: BlockChecker
     private lateinit var overlay: BlockOverlay
-    private var rules = BlockingRules.NONE
+    @Volatile private var rules = BlockingRules.NONE
     private var checking = false
+    private var ticking = false
+
+    // Worker-thread state: refreshed every SLOW_CHECK_MS instead of every tick.
+    private var permitted = false
+    private var exempt: Set<String> = emptySet()
+    private var keepOverlayOn: Set<String> = emptySet()
+    private var slowCheckedAt = 0L
+
+    // Main-thread state: throttles sending the same app away.
+    private var sentAwayPackage: String? = null
+    private var sentAwayAt = 0L
 
     private val tick = object : Runnable {
         override fun run() {
@@ -40,12 +58,38 @@ class BlockerService : Service() {
         }
     }
 
+    /** Stops the loop while the screen is off and checks at once when it comes back. */
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    stopTicking()
+                    executor.execute { checker.reset() }
+                    runCatching { overlay.hide() }
+                }
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> startTicking()
+            }
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         helper = ScreenTimeHelper(applicationContext)
-        overlay = BlockOverlay(applicationContext, helper)
+        checker = BlockChecker(helper)
+        overlay = BlockOverlay(applicationContext)
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Protected system broadcasts: other apps can't send them.
+            registerReceiver(screenReceiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            registerReceiver(screenReceiver, filter)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -55,63 +99,122 @@ class BlockerService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        handler.removeCallbacks(tick)
-        handler.post(tick)
+        // Rules (or permissions) may have changed: redo the slow checks now.
+        executor.execute { slowCheckedAt = 0L }
+        val screenOn = (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+        if (screenOn) startTicking() else stopTicking()
         return START_STICKY
     }
 
     override fun onDestroy() {
-        handler.removeCallbacks(tick)
+        stopTicking()
+        runCatching { unregisterReceiver(screenReceiver) }
         executor.shutdownNow()
         overlay.hide()
         super.onDestroy()
     }
 
-    /** One pass of the loop: read usage off the main thread, then show or hide the overlay. */
+    private fun startTicking() {
+        handler.removeCallbacks(tick)
+        ticking = true
+        handler.post(tick)
+    }
+
+    private fun stopTicking() {
+        ticking = false
+        handler.removeCallbacks(tick)
+    }
+
+    /** One pass of the loop: decide off the main thread, then update the overlay. */
     private fun check() {
-        if (checking) return // the previous scan is still running
-        val screenOn = (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
-        if (!screenOn || !helper.canDrawOverlays() || !helper.hasUsagePermission()) {
-            overlay.hide()
-            return
-        }
+        if (checking) return // the previous pass is still running
         checking = true
         val currentRules = rules
         executor.execute {
-            val reason = try {
-                val snapshot = helper.usageSnapshot()
-                BlockReason.decide(
-                    currentRules,
-                    snapshot.totals,
-                    snapshot.foregroundPackage,
-                    exemptPackages(),
-                )
+            val outcome = try {
+                evaluate(currentRules)
             } catch (e: Exception) {
                 Log.w(TAG, "Usage check failed", e)
                 null
             }
             handler.post {
                 checking = false
-                try {
-                    if (reason != null) overlay.show(reason) else overlay.hide()
-                } catch (e: Exception) {
-                    // e.g. overlay permission revoked between the check and now
-                    Log.w(TAG, "Overlay update failed", e)
-                }
+                if (ticking) apply(outcome)
             }
         }
     }
 
-    /** Apps that are never covered, even when the daily limit is reached. */
-    private fun exemptPackages(): Set<String> = buildSet {
-        add(packageName)
-        add("com.android.systemui")
-        add("com.android.settings")
-        helper.launcherPackage()?.let(::add)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val telecom = getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
-            telecom?.defaultDialerPackage?.let(::add)
+    /** What the overlay should do after one check. */
+    private sealed class Outcome {
+        data class Block(val reason: BlockReason) : Outcome()
+        object Keep : Outcome() // leave the overlay as it is (e.g. up over the home screen)
+        object Hide : Outcome()
+    }
+
+    /** Runs on the worker thread. */
+    private fun evaluate(rules: BlockingRules): Outcome {
+        val now = SystemClock.elapsedRealtime()
+        if (slowCheckedAt == 0L || now - slowCheckedAt >= SLOW_CHECK_MS) {
+            permitted = helper.canDrawOverlays() && helper.hasUsagePermission()
+            val launcher = helper.launcherPackage()
+            exempt = exemptPackages(launcher)
+            keepOverlayOn = setOfNotNull(launcher, SYSTEM_UI)
+            slowCheckedAt = now
         }
+        if (!permitted) return Outcome.Hide
+        val result = checker.check(rules, exempt)
+        return when {
+            result.reason != null -> Outcome.Block(result.reason)
+            result.foreground == null || result.foreground in keepOverlayOn -> Outcome.Keep
+            else -> Outcome.Hide
+        }
+    }
+
+    /** Runs on the main thread. */
+    private fun apply(outcome: Outcome?) {
+        try {
+            when (outcome) {
+                is Outcome.Block -> {
+                    overlay.show(outcome.reason)
+                    sendAway(outcome.reason.packageName)
+                }
+                Outcome.Keep -> Unit
+                Outcome.Hide, null -> overlay.hide()
+            }
+        } catch (e: Exception) {
+            // e.g. overlay permission revoked between the check and now
+            Log.w(TAG, "Overlay update failed", e)
+        }
+    }
+
+    /**
+     * Opens the home screen behind the overlay, so the blocked app is paused
+     * and stopped instead of running (and playing sound) underneath it.
+     */
+    private fun sendAway(packageName: String) {
+        val now = SystemClock.elapsedRealtime()
+        if (packageName == sentAwayPackage && now - sentAwayAt < SEND_AWAY_THROTTLE_MS) return
+        sentAwayPackage = packageName
+        sentAwayAt = now
+        try {
+            startActivity(
+                Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "Couldn't open the home screen", e)
+        }
+    }
+
+    /** Apps that are never covered, even when the daily limit is reached. */
+    private fun exemptPackages(launcher: String?): Set<String> = buildSet {
+        add(packageName)
+        add(SYSTEM_UI)
+        add("com.android.settings")
+        launcher?.let(::add)
+        val telecom = getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+        telecom?.defaultDialerPackage?.let(::add)
     }
 
     private fun startInForeground() {
@@ -162,9 +265,16 @@ class BlockerService : Service() {
         private const val TAG = "ScreenoraBlocker"
         private const val CHANNEL_ID = "screen_time_limits"
         private const val NOTIFICATION_ID = 1001
+        private const val SYSTEM_UI = "com.android.systemui"
 
-        /** How often usage is re-checked. */
-        private const val TICK_MS = 3_000L
+        /** How often the app on screen is checked while the screen is on. */
+        private const val TICK_MS = 300L
+
+        /** How often permissions and the exempt apps (launcher, dialer) are re-read. */
+        private const val SLOW_CHECK_MS = 5_000L
+
+        /** Minimum time between two "go home" launches for the same app. */
+        private const val SEND_AWAY_THROTTLE_MS = 1_000L
 
         /** Starts the loop, or makes a running one reload its rules. */
         fun start(context: Context) {

@@ -120,6 +120,23 @@ class ScreenTimeHelper(private val context: Context) {
     }
 
     /**
+     * The app that came to the front last between [from] and [to], or null if
+     * none did. Reads only that window of events, so it's cheap enough to call
+     * several times a second.
+     */
+    fun latestForeground(from: Long, to: Long): String? {
+        val manager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val events = manager.queryEvents(from, to)
+        val event = UsageEvents.Event()
+        var latest: String? = null
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) latest = event.packageName
+        }
+        return latest
+    }
+
+    /**
      * Total foreground time for each of the last [days] days, oldest first and
      * ending with today, in milliseconds.
      *
@@ -229,6 +246,7 @@ class ScreenTimeHelper(private val context: Context) {
         add(Calendar.DAY_OF_MONTH, offsetDays)
     }.timeInMillis
 
+    /** The home screen app, or null if none is set. */
     fun launcherPackage(): String? {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         return context.packageManager

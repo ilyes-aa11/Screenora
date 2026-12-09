@@ -536,7 +536,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
       <div class="icon">🤖</div>
       <h4>Android native <span class="tag alert">android/…/kotlin</span></h4>
       <p class="small muted">Reads installed apps and usage events, runs a foreground service that draws the block overlay. Keeps working when the app is closed.</p>
-      <ul><li><code>MainActivity</code> channel handler</li><li><code>BlockerService</code> 3-second loop</li><li><code>BlockOverlay</code>, <code>BootReceiver</code></li></ul>
+      <ul><li><code>MainActivity</code> channel handler</li><li><code>BlockerService</code> 300 ms loop + <code>BlockChecker</code></li><li><code>BlockOverlay</code>, <code>BootReceiver</code></li></ul>
     </div>
     <div class="link-line dashed"><div class="wire"></div><div class="lbl">HTTP + JWT<br><b>not wired yet</b></div></div>
     <div class="card rt hover">
@@ -633,7 +633,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <div class="f">AndroidManifest.xml <span class="d">usage-stats, overlay, foreground-service, boot, camera permissions; service + receiver</span></div>
         <div class="f">kotlin/com/screenora/app/MainActivity.kt <span class="d">MethodChannel handler</span></div>
         <div class="f">ScreenTimeHelper.kt <span class="d">installed apps, icons, usage-event parsing</span></div>
-        <div class="f">BlockerService.kt · BlockOverlay.kt · BlockingRules.kt · BootReceiver.kt · NativeStrings.kt</div>
+        <div class="f">BlockerService.kt · BlockChecker.kt · BlockOverlay.kt · BlockingRules.kt · BootReceiver.kt · NativeStrings.kt</div>
       </details>
       <details><summary>server/ <span class="d">Node backend (not used by the app yet)</span></summary>
         <div class="f">main.js <span class="d">Express app, mounts routers</span></div>
@@ -819,16 +819,16 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
   <div class="loop reveal">
     <div class="ring">
       <svg viewBox="0 0 150 150"><circle class="track" cx="75" cy="75" r="65"/><circle class="prog" id="ringProg" cx="75" cy="75" r="65"/></svg>
-      <div class="label"><div><b id="ringSec">3.0s</b>TICK_MS</div></div>
+      <div class="label"><div><b id="ringSec">0.30s</b>TICK_MS</div></div>
     </div>
     <ol class="loop-steps" id="loopSteps">
-      <li>1 · Skip if the screen is off, or overlay / usage permission is missing (hide overlay)</li>
-      <li>2 · On a worker thread: <code>helper.usageSnapshot()</code> replays today’s usage events → per-app totals + foreground app</li>
-      <li>3 · <code>BlockReason.decide(rules, totals, foreground, exempt)</code></li>
-      <li>4 · Back on the main thread: <code>overlay.show(reason)</code> or <code>overlay.hide()</code></li>
+      <li>1 · Runs only while the screen is on (a screen on/off receiver stops and restarts it); permissions and exempt apps are re-read every 5 s</li>
+      <li>2 · On a worker thread, <code>BlockChecker</code>: foreground app from the last few seconds of events (<code>latestForeground</code>); today’s totals from a cached <code>usageSnapshot()</code> (re-read every 30 s, or when a new app comes up and the cache says “allow”)</li>
+      <li>3 · <code>BlockReason.decide(rules, totals, foreground, exempt)</code>; a limit of 0 blocks without reading usage at all</li>
+      <li>4 · Back on the main thread: <code>overlay.show(reason)</code> + launch the home screen behind it (the blocked app pauses and goes quiet), keep the overlay over the launcher, or <code>overlay.hide()</code></li>
     </ol>
   </div>
-  <p class="small muted"><code>BlockerService</code> is a foreground service (type <code>specialUse</code>) with a quiet notification, so Android doesn’t kill it. <code>BootReceiver</code> restarts it after reboot if rules are saved. Rules live in the native SharedPreferences file <code>screenora_blocker</code> (key <code>rules</code>), next to the native <code>language</code>.</p>
+  <p class="small muted"><code>BlockerService</code> is a foreground service (type <code>specialUse</code>) with a quiet notification, so Android doesn’t kill it. <code>BootReceiver</code> restarts it after reboot if rules are saved. While the overlay is up it holds audio focus (<code>AUDIOFOCUS_GAIN</code>), so background players stop too; it’s released when the overlay is dismissed. Rules live in the native SharedPreferences file <code>screenora_blocker</code> (key <code>rules</code>), next to the native <code>language</code>.</p>
 
   <h3>Try the decision logic</h3>
   <p>This reproduces <code>BlockReason.decide</code> from <code>BlockingRules.kt</code>. Change the inputs and watch the phone.</p>
@@ -1255,9 +1255,9 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
     MainActivity: { band: 3, path: 'android/…/MainActivity.kt', rel: ['AppFetchService', 'AppBlockerService', 'BlockerService'],
       text: 'Handles <code>screenora/screen_time</code> calls. Slow work runs on a single-thread executor. Saves rules and starts/stops the service.' },
     BlockerService: { band: 3, path: 'android/…/BlockerService.kt', rel: ['MainActivity', 'BlockOverlay'],
-      text: 'Foreground service: every 3 s takes a usage snapshot, runs <code>BlockReason.decide</code>, and shows or hides the overlay. Restarted after boot by <code>BootReceiver</code>.' },
+      text: 'Foreground service: while the screen is on, every 300 ms asks <code>BlockChecker</code> (cheap foreground poll + cached usage snapshot) and runs <code>BlockReason.decide</code>; on a block it shows the overlay and sends the app home so it stops playing. Restarted after boot by <code>BootReceiver</code>.' },
     BlockOverlay: { band: 3, path: 'android/…/BlockOverlay.kt', rel: ['BlockerService'],
-      text: 'Full-screen window over the blocked app that swallows touches and has a “Go home” button. Localized via <code>NativeStrings</code>, RTL-aware.' },
+      text: 'Full-screen window over the blocked app that swallows touches and has a “Go home” button. Built once and reused; holds audio focus while shown. Localized via <code>NativeStrings</code>, RTL-aware.' },
   };
   const bands = $$('#bands .band .chips');
   Object.entries(nodes).forEach(([name, n]) => {
@@ -1417,7 +1417,7 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
         [0, 'HomeShell rebuilds', 'ActiveProfile changed → post-frame <code>_syncBlocking(profile)</code>.'],
         [1, 'ScreenTimeCubit.syncBlocking', 'New key (goal + sorted appId=limit) ≠ last key → send.'],
         [2, 'AppBlockerService.setRules', "<code>invokeMethod('setBlockingRules', {limits, dailyGoal})</code>"],
-        [3, 'MainActivity → BlockerService', 'Saves <code>BlockingRules</code>, starts or refreshes the foreground service. Enforced within ~3 s.'],
+        [3, 'MainActivity → BlockerService', 'Saves <code>BlockingRules</code>, starts or refreshes the foreground service. Enforced within a fraction of a second.'],
       ],
       sum: 'The UI changes before storage finishes. The native blocker gets the update through the <em>rebuild</em>, not through the setter, which is why child devices and personal devices share the same sync path.' },
     'Switch language': {
@@ -1513,14 +1513,15 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
   let t0 = performance.now();
   const tick = (now) => {
     if (!reduced) {
+      // Slowed down 10× so the phases are readable; the real loop is 300 ms.
       const p = ((now - t0) % 3000) / 3000;
       ringProg.style.strokeDashoffset = String(CIRC * (1 - p));
-      ringSec.textContent = `${(3 - p * 3).toFixed(1)}s`;
+      ringSec.textContent = `${(0.3 - p * 0.3).toFixed(2)}s`;
       const phase = p < 0.25 ? 0 : p < 0.6 ? 1 : p < 0.8 ? 2 : 3;
       loopLis.forEach((li, i) => li.classList.toggle('on', i === phase));
     } else {
       ringProg.style.strokeDashoffset = '0';
-      ringSec.textContent = '3.0s';
+      ringSec.textContent = '0.30s';
     }
     requestAnimationFrame(tick);
   };

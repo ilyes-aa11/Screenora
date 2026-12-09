@@ -2,11 +2,13 @@ package com.screenora.app
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
@@ -23,12 +25,19 @@ import android.widget.TextView
  * A full-screen window drawn over the blocked app. It swallows every touch,
  * so the app underneath can't be used until the user leaves it.
  *
+ * While it's up it holds audio focus, so apps that keep playing in the
+ * background (music, video with background play) are told to stop.
+ *
  * Needs "Display over other apps" (`Settings.canDrawOverlays`).
  */
-class BlockOverlay(private val context: Context, private val helper: ScreenTimeHelper) {
+class BlockOverlay(private val context: Context) {
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private var root: View? = null
+    private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    /** Built once and reused, so showing the overlay only adds a window. */
+    private val root: View by lazy { buildView() }
+    private var attached = false
     private var shown: BlockReason? = null
     private var shownLanguage: String? = null
 
@@ -37,29 +46,81 @@ class BlockOverlay(private val context: Context, private val helper: ScreenTimeH
     private lateinit var detail: TextView
     private lateinit var button: Button
 
-    val isShowing: Boolean get() = root != null
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { }
+    private val focusRequest: AudioFocusRequest? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build(),
+                )
+                .setOnAudioFocusChangeListener(focusListener)
+                .build()
+        } else {
+            null
+        }
+
+    val isShowing: Boolean get() = attached
 
     /** Shows the overlay for [reason], or updates the text if it's already up. */
     fun show(reason: BlockReason) {
-        if (root == null) {
-            val view = buildView()
-            windowManager.addView(view, layoutParams())
-            root = view
-        }
         val strings = NativeStrings.load(context)
-        if (reason != shown || strings.code != shownLanguage) bind(reason, strings)
-        shown = reason
-        shownLanguage = strings.code
+        if (reason != shown || strings.code != shownLanguage) {
+            bind(reason, strings)
+            shown = reason
+            shownLanguage = strings.code
+        }
+        if (!attached) {
+            windowManager.addView(root, layoutParams())
+            attached = true
+            silenceOtherApps()
+        }
     }
 
     fun hide() {
-        root?.let { runCatching { windowManager.removeView(it) } }
-        root = null
+        if (attached) {
+            runCatching { windowManager.removeView(root) }
+            attached = false
+            releaseAudio()
+        }
         shown = null
         shownLanguage = null
     }
 
+    /**
+     * Takes lasting audio focus: well-behaved players pause and don't resume
+     * on their own when it's given back.
+     */
+    private fun silenceOtherApps() {
+        runCatching {
+            if (focusRequest != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                audioManager.requestAudioFocus(focusRequest)
+            } else {
+                @Suppress("DEPRECATION")
+                audioManager.requestAudioFocus(
+                    focusListener,
+                    AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN,
+                )
+            }
+        }
+    }
+
+    private fun releaseAudio() {
+        runCatching {
+            if (focusRequest != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                audioManager.abandonAudioFocusRequest(focusRequest)
+            } else {
+                @Suppress("DEPRECATION")
+                audioManager.abandonAudioFocus(focusListener)
+            }
+        }
+    }
+
     private fun bind(reason: BlockReason, strings: NativeStrings) {
+        root // make sure the views exist
         val appName = appLabel(reason.packageName, strings)
         when (reason) {
             is BlockReason.AppBlocked -> {
@@ -76,22 +137,20 @@ class BlockOverlay(private val context: Context, private val helper: ScreenTimeH
             }
         }
         button.text = strings.goHome
-        root?.layoutDirection =
+        root.layoutDirection =
             if (strings.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-        val png = helper.getAppIcon(reason.packageName)
-        if (png != null) {
-            icon.setImageBitmap(BitmapFactory.decodeByteArray(png, 0, png.size))
-            icon.visibility = View.VISIBLE
-        } else {
-            icon.visibility = View.GONE
-        }
+        val drawable = runCatching {
+            context.packageManager.getApplicationIcon(reason.packageName)
+        }.getOrNull()
+        icon.setImageDrawable(drawable)
+        icon.visibility = if (drawable != null) View.VISIBLE else View.GONE
     }
 
     private fun goHome() {
         val home = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(home)
+        runCatching { context.startActivity(home) }
         hide()
     }
 

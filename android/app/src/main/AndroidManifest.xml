@@ -41,7 +41,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- ADDED: checks usage every few seconds and covers apps whose limit is used up. -->
+        <!-- ADDED: watches the app on screen (several times a second while the screen is on) and covers apps whose limit is used up. -->
         <service
             android:name=".BlockerService"
             android:exported="false"
