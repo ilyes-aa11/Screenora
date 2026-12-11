@@ -84,6 +84,14 @@ router.get('/profiles', authenticateToken, authenticateMode, async (req, res) =>
     return res.status(200).json({ profiles: result.profiles });
 });
 
+router.get('/alerts', authenticateToken, authenticateMode, async (req, res) => {
+    const [limits, inactiveDevices] = await Promise.all([
+        childOperationsManager.listLimitEvents(req.userId),
+        childOperationsManager.listInactiveDevices(req.userId)
+    ]);
+    return res.status(200).json({ limits, inactiveDevices });
+});
+
 router.delete('/profile/:profileId', authenticateToken, authenticateMode, async (req, res) => {
     const profileId = parseId(req.params.profileId);
     if (profileId === null) {
@@ -274,6 +282,19 @@ router.get('/device/rules', authenticateChildDevice, async (req, res) => {
         limits: result.limits,
         schedules: result.schedules,
     });
+});
+
+router.post('/device/limit-events', authenticateChildDevice, async (req, res) => {
+    const { usageDay, packageName = '' } = req.body || {};
+    const date = typeof usageDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(usageDay)
+        ? new Date(usageDay + 'T00:00:00Z') : null;
+    if (!date || !Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== usageDay
+        || date.getUTCFullYear() < 1000 || typeof packageName !== 'string'
+        || packageName.length > 255 || !/^[a-zA-Z0-9._]*$/.test(packageName)) {
+        return res.status(400).json({ message: 'Invalid limit event' });
+    }
+    await childOperationsManager.recordLimitEvent(req.childDeviceId, usageDay, packageName);
+    return res.status(204).end();
 });
 
 // Heartbeat, FCM token refresh, device rename. Send it with no body as a

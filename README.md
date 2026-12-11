@@ -92,6 +92,12 @@ with its address:
 flutter run --dart-define=API_URL=http://192.168.1.20:3000   # 10.0.2.2 from an emulator
 ```
 
+For Aiven MySQL, set `DATABASE_URL` in `server/.env` to the service URI. Load
+`server/database/tables_creation.sql` once into an empty database. For verified
+TLS, copy the Aiven project's CA certificate PEM into `DATABASE_SSL_CA` and use
+`ssl-mode=VERIFY_IDENTITY` in the URI. Use the hosted API's HTTPS URL as
+`API_URL` when building the Android app for distribution.
+
 With `API_URL` set, `lib/app_dependencies.dart` uses `ApiAuthRepository`,
 `ApiFamilyRepository` and `SyncedScreenTimeRepository` (`lib/data/api/`);
 without it, everything runs on the local (offline) repositories. The synced
@@ -99,8 +105,21 @@ repository keeps personal rules on the phone (so blocking works offline) and
 backs them up to the account: changes are sent as they're made, ones that
 couldn't be sent are retried at the next sign-in, and a new phone restores the
 account's rules. Usage, permissions, the blocker and weekly activity stay
-on the device. On an existing database, run the files in
-`server/database/migrations/` once each, in order.
+on the device. Run the files in `server/database/migrations/` in order on both
+new and existing databases before starting the updated backend.
+
+### Parent notifications on Android
+
+Allow Screenora notifications on the parent phone in Family Mode. Turn on
+**Device alerts** in each child’s profile to get an alert when their device
+hasn't checked in for at least an hour. Screenora also alerts parents when
+the Android blocker detects that the child reached a daily or per-app time
+limit. The child needs usage and overlay permissions for the blocker.
+
+Screenora uses Android WorkManager and this API for background checks.
+Notifications can appear while the parent app is closed. Android schedules
+checks roughly every 15 minutes and can delay them, especially in battery
+saver mode. After a force-stop, open Screenora again to resume its checks.
 
 **Google sign-in** needs an OAuth Web client ID: set it as `GOOGLE_CLIENT_ID`
 in `server/.env` and pass the same value to the app with

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="family_alert_channel">تنبيهات العائلة من Screenora</string>
+    <string name="family_alert_daily">بلغ %1$s الحد اليومي لوقت الشاشة.</string>
+    <string name="family_alert_app">بلغ %1$s الحد الزمني لاستخدام %2$s.</string>
+    <string name="family_alert_inactive">لم يتصل جهاز %1$s منذ ساعة على الأقل.</string>
+</resources>

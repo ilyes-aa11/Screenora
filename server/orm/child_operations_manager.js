@@ -33,6 +33,57 @@ function generatePairingCode() {
 
 class ChildOperationsManager {
 
+    async recordLimitEvent(deviceId, usageDay, packageName) {
+        await database.execute(
+            `INSERT INTO child_limit_event (profile_id, usage_day, package_name)
+             SELECT cp.profile_id, ?, ?
+               FROM child_profile cp
+              WHERE cp.child_id = ?
+                AND (
+                    (? = '' AND EXISTS (
+                        SELECT 1 FROM parental_screen_limits sl
+                         WHERE sl.profile_id = cp.profile_id AND sl.enabled = 1
+                    ))
+                    OR (? <> '' AND EXISTS (
+                        SELECT 1 FROM parental_app_limits al
+                         WHERE al.profile_id = cp.profile_id AND al.enabled = 1
+                           AND al.package_name = ? AND al.limit_minutes > 0
+                    ))
+                )
+             ON DUPLICATE KEY UPDATE event_id = child_limit_event.event_id`,
+            [usageDay, packageName, deviceId, packageName, packageName, packageName]
+        );
+    }
+
+    async listLimitEvents(parentId) {
+        const [rows] = await database.execute(
+            `SELECT CAST(e.event_id AS CHAR) AS id, CAST(cp.profile_id AS CHAR) AS profileId,
+                    cp.child_name AS childName, e.created_at AS createdAt,
+                    CASE WHEN e.package_name = '' THEN NULL
+                         ELSE COALESCE(p.app_label, e.package_name) END AS appName
+               FROM child_limit_event e
+               JOIN child_profile cp ON cp.profile_id = e.profile_id
+               LEFT JOIN child_packages p ON p.child_id = cp.child_id AND p.package_name = e.package_name
+              WHERE cp.parent_id = ? AND e.created_at >= NOW() - INTERVAL 1 DAY
+              ORDER BY e.event_id DESC
+              LIMIT 50`,
+            [parentId]
+        );
+        return rows;
+    }
+
+    async listInactiveDevices(parentId) {
+        const [rows] = await database.execute(
+            `SELECT CAST(cp.profile_id AS CHAR) AS profileId, cp.child_name AS childName,
+                    CAST(UNIX_TIMESTAMP(cd.last_seen_at) AS CHAR) AS lastSeen
+               FROM child_profile cp
+               JOIN child_device cd ON cd.child_device_id = cp.child_id
+              WHERE cp.parent_id = ? AND cd.last_seen_at < NOW() - INTERVAL 1 HOUR`,
+            [parentId]
+        );
+        return rows;
+    }
+
     // -----------------------------------------------------------------------
     // Parent side: profiles
     // -----------------------------------------------------------------------
@@ -240,8 +291,8 @@ class ChildOperationsManager {
             const newDeviceId = crypto.randomUUID();
 
             await connection.execute(
-                `INSERT INTO child_device (child_device_id, android_id, device_name)
-                 VALUES (?, ?, ?)`,
+                `INSERT INTO child_device (child_device_id, android_id, device_name, last_seen_at)
+                 VALUES (?, ?, ?, NOW())`,
                 [newDeviceId, androidId, deviceName]
             );
 

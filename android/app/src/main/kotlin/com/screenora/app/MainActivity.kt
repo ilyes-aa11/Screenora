@@ -59,8 +59,22 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "stopBlocking" -> {
+                        FamilyAlertWorker.clear(applicationContext)
                         BlockingRules.clear(applicationContext)
                         BlockerService.stop(applicationContext)
+                        result.success(null)
+                    }
+                    "configureFamilyAlerts" -> {
+                        val url = call.argument<String>("url")
+                        val role = call.argument<String>("role")
+                        val token = call.argument<String>("token")
+                        if (url == null || role == null || token == null) {
+                            FamilyAlertWorker.clear(applicationContext)
+                        } else {
+                            val disconnectIds = call.argument<List<String>>("disconnectIds").orEmpty()
+                            FamilyAlertWorker.configure(applicationContext, url, role, token, disconnectIds)
+                            if (role == "parent") FamilyAlertWorker.requestPermission(this)
+                        }
                         result.success(null)
                     }
                     "getDeviceInfo" -> result.success(

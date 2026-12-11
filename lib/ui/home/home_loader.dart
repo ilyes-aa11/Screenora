@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/session.dart';
+import '../../data/services/family_alert_service.dart';
 import '../../l10n/l10n.dart';
 import '../../state/family/family_cubit.dart';
 import '../../state/navigation/navigation_cubit.dart';
@@ -30,6 +31,14 @@ class _HomeLoaderState extends State<HomeLoader> {
   void initState() {
     super.initState();
     _loading = _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeLoader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.session != widget.session) {
+      FamilyAlertService.configure(widget.session, context.read<FamilyCubit>().state.children);
+    }
   }
 
   Future<void> _load() async {
@@ -60,6 +69,9 @@ class _HomeLoaderState extends State<HomeLoader> {
         }
         await family.reportDevice(session, screenTime.state.apps);
     }
+    if (mounted && sessionCubit.state.session == widget.session) {
+      await FamilyAlertService.configure(widget.session, family.state.children);
+    }
   }
 
   @override
@@ -73,7 +85,11 @@ class _HomeLoaderState extends State<HomeLoader> {
         if (snapshot.hasError) {
           return _ErrorView(onRetry: () => setState(() => _loading = _load()));
         }
-        return const HomeShell();
+        return BlocListener<FamilyCubit, FamilyState>(
+          listenWhen: (previous, next) => previous.children != next.children,
+          listener: (_, state) => FamilyAlertService.configure(widget.session, state.children),
+          child: const HomeShell(),
+        );
       },
     );
   }

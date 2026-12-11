@@ -18,6 +18,9 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.telecom.TelecomManager
 import android.util.Log
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
@@ -46,6 +49,8 @@ class BlockerService : Service() {
     private var exempt: Set<String> = emptySet()
     private var keepOverlayOn: Set<String> = emptySet()
     private var slowCheckedAt = 0L
+    private var reportedDay = ""
+    private val reportedLimits = mutableSetOf<String>()
 
     // Main-thread state: throttles sending the same app away.
     private var sentAwayPackage: String? = null
@@ -163,11 +168,28 @@ class BlockerService : Service() {
         }
         if (!permitted) return Outcome.Hide
         val result = checker.check(rules, exempt)
+        when (val reason = result.reason) {
+            is BlockReason.AppLimit -> reportLimit(reason.packageName)
+            is BlockReason.DailyLimit -> reportLimit("")
+            else -> Unit
+        }
         return when {
             result.reason != null -> Outcome.Block(result.reason)
             result.foreground == null || result.foreground in keepOverlayOn -> Outcome.Keep
             else -> Outcome.Hide
         }
+    }
+
+    private fun reportLimit(packageName: String) {
+        val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        if (day != reportedDay) {
+            reportedDay = day
+            reportedLimits.clear()
+        }
+        if (packageName in reportedLimits) return
+        runCatching {
+            if (FamilyAlertWorker.reportLimit(this, day, packageName)) reportedLimits.add(packageName)
+        }.onFailure { Log.w(TAG, "Could not queue family alert", it) }
     }
 
     /** Runs on the main thread. */
