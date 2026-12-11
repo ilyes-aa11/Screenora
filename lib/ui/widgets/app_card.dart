@@ -28,7 +28,8 @@ class AppCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(21),
         border: Border.all(color: borderColor ?? colors.line),
         boxShadow: const [
-          BoxShadow(color: Color(0x082E2242), blurRadius: 4, offset: Offset(0, 2)),
+          BoxShadow(
+              color: Color(0x082E2242), blurRadius: 4, offset: Offset(0, 2)),
         ],
       ),
       // A transparent Material lets ripples from rows inside show on top

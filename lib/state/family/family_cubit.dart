@@ -52,6 +52,19 @@ class FamilyCubit extends Cubit<FamilyState> {
     return child != null;
   }
 
+  /// Fires when the server pushes a change for this phone while the app runs.
+  /// The UI reacts with a refresh (see `HomeShell`).
+  Stream<void> get remoteChanges => _repository.remoteChanges;
+
+  /// Registers this phone for push messages. Best effort.
+  Future<void> registerPushToken(Session session) async {
+    try {
+      await _repository.registerPushToken(session);
+    } catch (_) {
+      // Offline or server error: the next refresh tries again.
+    }
+  }
+
   /// On a child device: heartbeat plus the installed-app list. Best effort.
   Future<void> reportDevice(ChildSession session, List<TrackedApp> installedApps) async {
     try {

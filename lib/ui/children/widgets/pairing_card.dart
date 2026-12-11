@@ -14,7 +14,8 @@ import '../../widgets/app_card.dart';
 /// QR code and pairing code the child uses to link their phone, or a button
 /// to create a code when none is valid (with a backend, codes expire).
 class PairingCard extends StatelessWidget {
-  const PairingCard({super.key, required this.child, required this.onCreateCode});
+  const PairingCard(
+      {super.key, required this.child, required this.onCreateCode});
 
   final ChildProfile child;
   final VoidCallback onCreateCode;

@@ -50,7 +50,8 @@ class PageIntro extends StatelessWidget {
           const SizedBox(height: 8),
           Text(title, style: textTheme.headlineMedium),
           const SizedBox(height: 6),
-          Text(description, style: textTheme.bodyMedium?.copyWith(color: colors.muted)),
+          Text(description,
+              style: textTheme.bodyMedium?.copyWith(color: colors.muted)),
         ],
       ),
     );

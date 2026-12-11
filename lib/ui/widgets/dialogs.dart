@@ -32,7 +32,8 @@ Future<bool> showConfirmDialog(
         ),
         AppButton(
           label: confirmLabel,
-          variant: destructive ? AppButtonVariant.danger : AppButtonVariant.primary,
+          variant:
+              destructive ? AppButtonVariant.danger : AppButtonVariant.primary,
           onPressed: () => Navigator.of(context).pop(true),
         ),
       ],
@@ -141,19 +142,23 @@ class _PasswordDialogState extends State<_PasswordDialog> {
                 decoration: InputDecoration(
                   labelText: l.accountPassword,
                   suffixIcon: IconButton(
-                    tooltip: _obscure ? l.accountShowPassword : l.accountHidePassword,
+                    tooltip: _obscure
+                        ? l.accountShowPassword
+                        : l.accountHidePassword,
                     onPressed: () => setState(() => _obscure = !_obscure),
                     icon: SvgIcon(_obscure ? AppIcon.eye : AppIcon.eyeOff),
                   ),
                 ),
-                validator: (value) => (value ?? '').isEmpty ? l.authPasswordEmpty : null,
+                validator: (value) =>
+                    (value ?? '').isEmpty ? l.authPasswordEmpty : null,
                 onFieldSubmitted: (_) => _submit(),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
                 Text(
                   _error!,
-                  style: TextStyle(color: context.colors.alert, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                      color: context.colors.alert, fontWeight: FontWeight.w600),
                 ),
               ],
             ],
@@ -187,7 +192,8 @@ Future<T?> showAppSheet<T>(
     isScrollControlled: true,
     useSafeArea: true,
     builder: (context) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       // `useSafeArea` only guards the top and sides; keep content above the
       // system navigation buttons too.
       child: SafeArea(

@@ -66,16 +66,22 @@ class SettingsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SectionHeader(
-                title: profile.isChild ? l.settingsYourSpace : l.settingsYourPersonalSpace,
+                title: profile.isChild
+                    ? l.settingsYourSpace
+                    : l.settingsYourPersonalSpace,
               ),
               const SizedBox(height: 4),
               DetailRow(
                 leading: Avatar(name: profile.name, size: 40),
                 title: profile.name,
-                subtitle: profile.isChild ? l.settingsViewChildProfile : l.settingsViewProfile,
-                trailing: SvgIcon(AppIcon.chevron, size: 18, color: colors.muted),
+                subtitle: profile.isChild
+                    ? l.settingsViewChildProfile
+                    : l.settingsViewProfile,
+                trailing:
+                    SvgIcon(AppIcon.chevron, size: 18, color: colors.muted),
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const AccountScreen()),
+                  MaterialPageRoute<void>(
+                      builder: (_) => const AccountScreen()),
                 ),
               ),
               if (profile.canEdit) ...[

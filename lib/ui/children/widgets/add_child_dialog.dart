@@ -40,7 +40,8 @@ class _AddChildDialogState extends State<_AddChildDialog> {
       backgroundColor: context.colors.paper,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      title: Text(l.addChildTitle, style: Theme.of(context).textTheme.titleLarge),
+      title:
+          Text(l.addChildTitle, style: Theme.of(context).textTheme.titleLarge),
       content: TextField(
         controller: _name,
         autofocus: true,
@@ -48,7 +49,8 @@ class _AddChildDialogState extends State<_AddChildDialog> {
         textCapitalization: TextCapitalization.words,
         onSubmitted: (_) => _submit(),
         onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(labelText: l.addChildName, hintText: l.addChildNameHint),
+        decoration: InputDecoration(
+            labelText: l.addChildName, hintText: l.addChildNameHint),
       ),
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       actions: [

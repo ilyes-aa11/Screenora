@@ -15,6 +15,8 @@ import '../widgets/page_intro.dart';
 import '../widgets/svg_icon.dart';
 import 'child_detail_screen.dart';
 import 'widgets/add_child_dialog.dart';
+import '../home/home_refresh.dart';
+import '../widgets/refreshable.dart';
 
 /// The parent's list of child profiles.
 class ChildrenScreen extends StatelessWidget {
@@ -22,7 +24,8 @@ class ChildrenScreen extends StatelessWidget {
 
   void _openChild(BuildContext context, String childId) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => ChildDetailScreen(childId: childId)),
+      MaterialPageRoute<void>(
+          builder: (_) => ChildDetailScreen(childId: childId)),
     );
   }
 
@@ -44,55 +47,60 @@ class ChildrenScreen extends StatelessWidget {
     final children = family.children;
     final l = context.l10n;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
-      children: [
-        PageIntro(
-          eyebrow: l.childrenEyebrow,
-          title: l.tabChildren,
-          description: l.childrenDescription,
-        ),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SectionHeader(
-                title: l.childrenYours,
-                count: children.length,
-                trailing: AppButton(
-                  label: l.childrenAdd,
-                  icon: AppIcon.plus,
-                  onPressed: () => _addChild(context),
-                ),
-              ),
-              const SizedBox(height: 6),
-              if (children.isEmpty)
-                EmptyState(
-                  icon: AppIcon.child,
-                  title: l.childrenEmptyTitle,
-                  message: l.childrenEmptyMessage,
-                )
-              else
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) const CardDivider(),
-                  _ChildTile(
-                    child: children[i],
-                    status: family.statusOf(children[i]),
-                    onTap: () => _openChild(context, children[i].id),
-                  ),
-                ],
-              const SizedBox(height: 10),
-              Footnote(l.childrenFootnote),
-            ],
+    return Refreshable(
+      onRefresh: () => HomeRefresh.run(context),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
+        children: [
+          PageIntro(
+            eyebrow: l.childrenEyebrow,
+            title: l.tabChildren,
+            description: l.childrenDescription,
           ),
-        ),
-      ],
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionHeader(
+                  title: l.childrenYours,
+                  count: children.length,
+                  trailing: AppButton(
+                    label: l.childrenAdd,
+                    icon: AppIcon.plus,
+                    onPressed: () => _addChild(context),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                if (children.isEmpty)
+                  EmptyState(
+                    icon: AppIcon.child,
+                    title: l.childrenEmptyTitle,
+                    message: l.childrenEmptyMessage,
+                  )
+                else
+                  for (var i = 0; i < children.length; i++) ...[
+                    if (i > 0) const CardDivider(),
+                    _ChildTile(
+                      child: children[i],
+                      status: family.statusOf(children[i]),
+                      onTap: () => _openChild(context, children[i].id),
+                    ),
+                  ],
+                const SizedBox(height: 10),
+                Footnote(l.childrenFootnote),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _ChildTile extends StatelessWidget {
-  const _ChildTile({required this.child, required this.status, required this.onTap});
+  const _ChildTile(
+      {required this.child, required this.status, required this.onTap});
 
   final ChildProfile child;
   final ChildStatus status;

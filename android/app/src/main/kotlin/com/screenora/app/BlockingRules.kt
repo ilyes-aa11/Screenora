@@ -21,6 +21,12 @@ data class BlockingRules(val limits: Map<String, Int>, val dailyGoal: Int) {
         prefs(context).edit().putString(KEY_RULES, json.toString()).apply()
     }
 
+    /** Saves these rules and starts, refreshes or stops the blocker to match. */
+    fun apply(context: Context) {
+        save(context)
+        if (isEmpty) BlockerService.stop(context) else BlockerService.refresh(context)
+    }
+
     companion object {
         private const val PREFS = "screenora_blocker"
         private const val KEY_RULES = "rules"

@@ -19,7 +19,8 @@ import 'card_title.dart';
 ///
 /// The ring shifts from green to red as the goal gets closer.
 class ScreenTimeCard extends StatelessWidget {
-  const ScreenTimeCard({super.key, required this.totalMinutes, required this.dailyGoal});
+  const ScreenTimeCard(
+      {super.key, required this.totalMinutes, required this.dailyGoal});
 
   final int totalMinutes;
 
@@ -63,7 +64,10 @@ class ScreenTimeCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: CardTitle(icon: AppIcon.clock, title: l.screenTimeTitle, tone: Tone.sage),
+                child: CardTitle(
+                    icon: AppIcon.clock,
+                    title: l.screenTimeTitle,
+                    tone: Tone.sage),
               ),
               StatusChip(
                 label: status,
@@ -129,7 +133,8 @@ class ScreenTimeCard extends StatelessWidget {
                       : change < 0
                           ? l.screenTimeLessThanYesterday(change.abs())
                           : l.screenTimeMoreThanYesterday(change),
-                  style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                  style: textTheme.bodySmall
+                      ?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
               if (hasGoal)
@@ -138,11 +143,16 @@ class ScreenTimeCard extends StatelessWidget {
                     children: [
                       TextSpan(
                         text: Formatters.duration(
-                          totalMinutes > dailyGoal ? totalMinutes - dailyGoal : remaining,
+                          totalMinutes > dailyGoal
+                              ? totalMinutes - dailyGoal
+                              : remaining,
                         ),
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
-                      TextSpan(text: totalMinutes > dailyGoal ? l.screenTimeOver : l.screenTimeLeft),
+                      TextSpan(
+                          text: totalMinutes > dailyGoal
+                              ? l.screenTimeOver
+                              : l.screenTimeLeft),
                     ],
                   ),
                   style: textTheme.bodyMedium,
@@ -159,8 +169,9 @@ class ScreenTimeCard extends StatelessWidget {
   /// Green with lots of room, sliding to red as [progress] reaches 1.
   /// `null` (no goal) uses a calm teal.
   static List<Color> _ringColors(double? progress) {
-    final double hue =
-        progress == null ? 156 : (148 * ((1 - progress) / 0.82).clamp(0.0, 1.0)).toDouble();
+    final double hue = progress == null
+        ? 156
+        : (148 * ((1 - progress) / 0.82).clamp(0.0, 1.0)).toDouble();
     return [
       HSLColor.fromAHSL(1, hue, 0.83, 0.69).toColor(),
       HSLColor.fromAHSL(1, hue, 0.76, 0.49).toColor(),

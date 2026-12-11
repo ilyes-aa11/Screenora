@@ -2,6 +2,7 @@ const express = require('express');
 const screenLimitsManager = require('../orm/screen_limits_manager');
 const { authenticateToken, authenticateMode } = require('../middlewares/authentication');
 const { parseProfileId, isMinutes } = require('../middlewares/rule_validation');
+const { notifyChildDevice } = require('../utils/push');
 const router = express.Router();
 
 // Used by the app: the account's own daily goal (0 = unlimited, clears it).
@@ -28,6 +29,7 @@ router.post('/parental', authenticateToken, authenticateMode, async (req, res) =
     else if (result === -1) {
         return res.status(500).json({ message: 'Error setting parental screen limit' });
     }
+    notifyChildDevice(profileId, 'rules_changed');
     res.status(200).json({ message: 'Parental screen limit set successfully' });
 });
 
@@ -58,6 +60,7 @@ router.delete('/parental', authenticateToken, authenticateMode, async (req, res)
     else if (result === -1) {
         return res.status(500).json({ message: 'Error deleting parental screen limit' });
     }
+    notifyChildDevice(profileId, 'rules_changed');
     res.status(200).json({ message: 'Parental screen limit deleted successfully' });
 });
 
@@ -79,6 +82,7 @@ router.put('/parental/:profileId', authenticateToken, authenticateMode, async (r
     if (result === -1) {
         return res.status(500).json({ message: 'Error saving daily goal' });
     }
+    notifyChildDevice(profileId, 'rules_changed');
     res.status(200).json({ message: 'Daily goal saved' });
 });
 

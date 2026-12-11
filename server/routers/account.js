@@ -6,6 +6,7 @@ const { authenticateToken } = require('../middlewares/authentication');
 const { ValidateSignUpBody } = require('../middlewares/data_validation');
 const { rateLimit } = require('../middlewares/rate_limit');
 const { googleConfigured, verifyGoogleIdToken } = require('../utils/google_auth');
+const { isPushToken } = require('../utils/push');
 const router = express.Router();
 
 const googleRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
@@ -212,6 +213,31 @@ router.put('/update-mode', authenticateToken, async (req, res) => {
     }
     const token = jwt.sign({ id: req.userId, mode: mode }, process.env.JWT_SECRET);
     res.status(200).json({ token });
+});
+
+// The phone's push (FCM) token, so the server can tell the app when a child
+// links or reports its apps. Sent after every sign-in and when it changes;
+// removed at sign-out.
+router.put('/push-token', authenticateToken, async (req, res) => {
+    const { token } = req.body || {};
+    if (!isPushToken(token)) {
+        return res.status(400).json({ message: 'Invalid push token' });
+    }
+    if (await accountManager.savePushToken(req.userId, token) === -1) {
+        return res.status(500).json({ message: 'Error saving push token' });
+    }
+    res.status(200).json({ message: 'Push token saved' });
+});
+
+router.delete('/push-token', authenticateToken, async (req, res) => {
+    const { token } = req.body || {};
+    if (!isPushToken(token)) {
+        return res.status(400).json({ message: 'Invalid push token' });
+    }
+    if (await accountManager.deletePushToken(token, req.userId) === -1) {
+        return res.status(500).json({ message: 'Error removing push token' });
+    }
+    res.status(200).json({ message: 'Push token removed' });
 });
 
 // Confirmed with the password, or for an account without one, with a fresh

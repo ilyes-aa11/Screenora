@@ -55,7 +55,9 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
   late final _name = TextEditingController(text: widget.schedule?.name ?? '');
   late int _start = widget.schedule?.startMinutes ?? 21 * 60;
   late int _end = widget.schedule?.endMinutes ?? 7 * 60;
-  late final List<int> _days = [...widget.schedule?.weekdays ?? const [0, 1, 2, 3, 4, 5, 6]];
+  late final List<int> _days = [
+    ...widget.schedule?.weekdays ?? const [0, 1, 2, 3, 4, 5, 6]
+  ];
   late Set<String> _apps = {...widget.schedule?.apps ?? const <String>[]};
   String? _error;
 
@@ -124,7 +126,8 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(_isNew ? l.scheduleNew : l.scheduleEdit, style: textTheme.titleLarge),
+        Text(_isNew ? l.scheduleNew : l.scheduleEdit,
+            style: textTheme.titleLarge),
         const SizedBox(height: 18),
         Text(l.scheduleName, style: textTheme.titleSmall),
         const SizedBox(height: 6),
@@ -132,7 +135,8 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
           controller: _name,
           maxLength: 60,
           textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(hintText: l.scheduleNameHint, counterText: ''),
+          decoration:
+              InputDecoration(hintText: l.scheduleNameHint, counterText: ''),
         ),
         const SizedBox(height: 14),
         Row(
@@ -172,7 +176,9 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Text(_error!, style: TextStyle(color: colors.alert, fontWeight: FontWeight.w600)),
+          Text(_error!,
+              style:
+                  TextStyle(color: colors.alert, fontWeight: FontWeight.w600)),
         ],
         const SizedBox(height: 20),
         AppButton(label: l.scheduleSave, expand: true, onPressed: _save),
@@ -204,7 +210,8 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
 }
 
 class _TimeTile extends StatelessWidget {
-  const _TimeTile({required this.label, required this.minutes, required this.onTap});
+  const _TimeTile(
+      {required this.label, required this.minutes, required this.onTap});
 
   final String label;
   final int minutes;
@@ -232,7 +239,8 @@ class _TimeTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     Formatters.clockTime(minutes),
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 15),
                   ),
                 ],
               ),

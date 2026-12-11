@@ -21,7 +21,8 @@ class ProfileSheet extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
-      builder: (_) => SafeArea(top: false, child: ProfileSheet(profile: profile)),
+      builder: (_) =>
+          SafeArea(top: false, child: ProfileSheet(profile: profile)),
     );
   }
 
@@ -71,7 +72,8 @@ class ProfileSheet extends StatelessWidget {
               leading: SvgIcon(AppIcon.logout, color: colors.alert),
               title: Text(
                 l.commonSignOut,
-                style: TextStyle(fontWeight: FontWeight.w700, color: colors.alert),
+                style:
+                    TextStyle(fontWeight: FontWeight.w700, color: colors.alert),
               ),
               onTap: () => SessionActions.signOut(context),
             ),

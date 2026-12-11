@@ -173,6 +173,55 @@ class AccountManager {
             return -1;
         }
     }
+
+    // Push tokens of the phones this account is signed in on (FCM). A token
+    // belongs to one phone, so saving it under another account moves it.
+    async savePushToken(accountId, token) {
+        try {
+            await database.execute(
+                `INSERT INTO account_push_token (token, account_id) VALUES (?, ?)
+                 ON DUPLICATE KEY UPDATE account_id = VALUES(account_id), updated_at = NOW()`,
+                [token, accountId]
+            );
+            return 0;
+        }
+        catch (error) {
+            console.error('Error saving push token:', error);
+            return -1;
+        }
+    }
+
+    // Removes a token; with accountId, only if it belongs to that account.
+    async deletePushToken(token, accountId) {
+        try {
+            const [result] = accountId === undefined
+                ? await database.execute('DELETE FROM account_push_token WHERE token = ?', [token])
+                : await database.execute(
+                    'DELETE FROM account_push_token WHERE token = ? AND account_id = ?',
+                    [token, accountId]
+                );
+            return result.affectedRows;
+        }
+        catch (error) {
+            console.error('Error deleting push token:', error);
+            return -1;
+        }
+    }
+
+    // Returns [] on error: a missed push is not worth failing a request for.
+    async getPushTokens(accountId) {
+        try {
+            const [rows] = await database.execute(
+                'SELECT token FROM account_push_token WHERE account_id = ?',
+                [accountId]
+            );
+            return rows.map((row) => row.token);
+        }
+        catch (error) {
+            console.error('Error loading push tokens:', error);
+            return [];
+        }
+    }
 }
 
 module.exports = new AccountManager();

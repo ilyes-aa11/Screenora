@@ -24,7 +24,8 @@ class TopAppsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final navigation = context.read<NavigationCubit>();
-    final topApps = [...apps]..sort((a, b) => b.minutesUsed.compareTo(a.minutesUsed));
+    final topApps = [...apps]
+      ..sort((a, b) => b.minutesUsed.compareTo(a.minutesUsed));
 
     return AppCard(
       padding: const EdgeInsets.fromLTRB(18, 14, 10, 8),

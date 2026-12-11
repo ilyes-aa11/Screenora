@@ -56,7 +56,8 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Future<void> _savePassword() async {
-    if (_savingPassword || !(_passwordForm.currentState?.validate() ?? false)) return;
+    if (_savingPassword || !(_passwordForm.currentState?.validate() ?? false))
+      return;
     final l = context.l10n;
     setState(() {
       _savingPassword = true;
@@ -66,13 +67,15 @@ class _AccountScreenState extends State<AccountScreen> {
     // A Google account without a password sets its first one.
     final hasPassword = session.state.personal?.hasPassword ?? true;
     try {
-      await session.changePassword(hasPassword ? _oldPassword.text : null, _newPassword.text);
+      await session.changePassword(
+          hasPassword ? _oldPassword.text : null, _newPassword.text);
     } on AuthException catch (error) {
       if (mounted) setState(() => _passwordError = error.message);
       return;
     } catch (_) {
       // Network failures and other unexpected errors.
-      if (mounted) setState(() => _passwordError = l.accountPasswordChangeFailed);
+      if (mounted)
+        setState(() => _passwordError = l.accountPasswordChangeFailed);
       return;
     } finally {
       if (mounted) setState(() => _savingPassword = false);
@@ -86,14 +89,18 @@ class _AccountScreenState extends State<AccountScreen> {
     final l = context.l10n;
     final error = PasswordValidation.newPassword(l, value);
     if (error != null) return error;
-    final hasPassword = context.read<SessionCubit>().state.personal?.hasPassword ?? true;
-    return hasPassword && value == _oldPassword.text ? l.accountPasswordSameAsOld : null;
+    final hasPassword =
+        context.read<SessionCubit>().state.personal?.hasPassword ?? true;
+    return hasPassword && value == _oldPassword.text
+        ? l.accountPasswordSameAsOld
+        : null;
   }
 
   /// Show/hide toggle placed in each password field; it reveals all three together.
   Widget _visibilityToggle(AppLocalizations l) {
     return IconButton(
-      tooltip: _obscurePasswords ? l.accountShowPasswords : l.accountHidePasswords,
+      tooltip:
+          _obscurePasswords ? l.accountShowPasswords : l.accountHidePasswords,
       onPressed: () => setState(() => _obscurePasswords = !_obscurePasswords),
       icon: SvgIcon(_obscurePasswords ? AppIcon.eye : AppIcon.eyeOff),
     );
@@ -101,12 +108,14 @@ class _AccountScreenState extends State<AccountScreen> {
 
   Future<void> _confirmDelete() async {
     final l = context.l10n;
-    final hasPassword = context.read<SessionCubit>().state.personal?.hasPassword ?? true;
+    final hasPassword =
+        context.read<SessionCubit>().state.personal?.hasPassword ?? true;
     final confirmed = await showConfirmDialog(
       context,
       title: l.accountDeleteTitle,
-      message:
-          hasPassword ? l.accountDeleteMessage : '${l.accountDeleteMessage}\n\n${l.accountDeleteGoogleNote}',
+      message: hasPassword
+          ? l.accountDeleteMessage
+          : '${l.accountDeleteMessage}\n\n${l.accountDeleteGoogleNote}',
       cancelLabel: l.accountKeep,
       confirmLabel: l.accountDelete,
     );
@@ -155,17 +164,6 @@ class _AccountScreenState extends State<AccountScreen> {
     Toast.show(l.accountDeleted);
   }
 
-  Future<void> _confirmUnlink() async {
-    final l = context.l10n;
-    final confirmed = await showConfirmDialog(
-      context,
-      title: l.accountUnlinkTitle,
-      message: l.accountUnlinkMessage,
-      confirmLabel: l.accountUnlinkConfirm,
-    );
-    if (confirmed && mounted) await SessionActions.signOut(context);
-  }
-
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -177,7 +175,8 @@ class _AccountScreenState extends State<AccountScreen> {
     final l = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.accountProfile, style: textTheme.titleLarge)),
+      appBar:
+          AppBar(title: Text(l.accountProfile, style: textTheme.titleLarge)),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -187,22 +186,30 @@ class _AccountScreenState extends State<AccountScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SectionHeader(title: child != null ? l.accountChildProfile : l.accountDetails),
+                  SectionHeader(
+                      title: child != null
+                          ? l.accountChildProfile
+                          : l.accountDetails),
                   const SizedBox(height: 8),
                   _DetailLine(label: l.accountName, value: profile.name),
                   if (child != null)
-                    _DetailLine(label: l.accountParentEmail, value: child.parentEmail)
+                    _DetailLine(
+                        label: l.accountParentEmail, value: child.parentEmail)
                   else if (account != null) ...[
                     _DetailLine(label: l.accountEmail, value: account.email),
                     _DetailLine(
                       label: l.accountPassword,
-                      value: account.hasPassword ? '••••••••' : l.accountNoPassword,
+                      value: account.hasPassword
+                          ? '••••••••'
+                          : l.accountNoPassword,
                       action: TextButton(
                         onPressed: _togglePasswordForm,
                         child: Text(
                           _changingPassword
                               ? l.commonCancel
-                              : (account.hasPassword ? l.accountChangePassword : l.accountSetPassword),
+                              : (account.hasPassword
+                                  ? l.accountChangePassword
+                                  : l.accountSetPassword),
                         ),
                       ),
                     ),
@@ -225,7 +232,9 @@ class _AccountScreenState extends State<AccountScreen> {
                                 hintText: l.accountCurrentPasswordHint,
                                 suffixIcon: _visibilityToggle(l),
                               ),
-                              validator: (value) => (value ?? '').isEmpty ? l.authPasswordEmpty : null,
+                              validator: (value) => (value ?? '').isEmpty
+                                  ? l.authPasswordEmpty
+                                  : null,
                             ),
                             const SizedBox(height: 12),
                           ],
@@ -255,7 +264,8 @@ class _AccountScreenState extends State<AccountScreen> {
                               suffixIcon: _visibilityToggle(l),
                             ),
                             validator: (value) =>
-                                PasswordValidation.confirmation(l, value, _newPassword.text),
+                                PasswordValidation.confirmation(
+                                    l, value, _newPassword.text),
                             onFieldSubmitted: (_) => _savePassword(),
                           ),
                         ],
@@ -265,7 +275,9 @@ class _AccountScreenState extends State<AccountScreen> {
                       const SizedBox(height: 12),
                       Text(
                         _passwordError!,
-                        style: TextStyle(color: context.colors.alert, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                            color: context.colors.alert,
+                            fontWeight: FontWeight.w600),
                       ),
                     ],
                     const SizedBox(height: 12),
@@ -281,14 +293,15 @@ class _AccountScreenState extends State<AccountScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SectionHeader(title: l.accountActions),
-                  const SizedBox(height: 12),
-                  if (account != null)
+            // A paired child can't unlink or sign out: only the parent can.
+            if (account != null) ...[
+              const SizedBox(height: 16),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SectionHeader(title: l.accountActions),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
@@ -307,17 +320,11 @@ class _AccountScreenState extends State<AccountScreen> {
                           ),
                         ),
                       ],
-                    )
-                  else
-                    AppButton(
-                      label: l.accountUnlinkDevice,
-                      variant: AppButtonVariant.secondary,
-                      expand: true,
-                      onPressed: _confirmUnlink,
                     ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
@@ -337,15 +344,19 @@ class _DetailLine extends StatelessWidget {
     final colors = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.line))),
+      decoration:
+          BoxDecoration(border: Border(bottom: BorderSide(color: colors.line))),
       child: Row(
         children: [
           SizedBox(
             width: 110,
-            child: Text(label, style: TextStyle(color: colors.muted, fontWeight: FontWeight.w600)),
+            child: Text(label,
+                style: TextStyle(
+                    color: colors.muted, fontWeight: FontWeight.w600)),
           ),
           Expanded(
-            child: Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(value,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
           // Flexible so a long label (e.g. French) wraps instead of overflowing.
           if (action != null) Flexible(child: action!),

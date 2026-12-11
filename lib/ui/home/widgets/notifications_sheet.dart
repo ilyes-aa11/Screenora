@@ -29,7 +29,8 @@ class NotificationsSheet extends StatelessWidget {
         NotificationKind.schedule => Tone.accent,
       };
 
-  void _open(BuildContext context, AppNotification item, {required bool isChild}) {
+  void _open(BuildContext context, AppNotification item,
+      {required bool isChild}) {
     context.read<NotificationsCubit>().markRead([item.id]);
     Navigator.of(context).pop();
     context.read<NavigationCubit>().go(
@@ -47,10 +48,12 @@ class NotificationsSheet extends StatelessWidget {
     final unread = items.where((n) => !n.read).length;
     final l = context.l10n;
 
-    final status = unread > 0 ? l.notificationsUnread(unread) : l.notificationsCaughtUp;
+    final status =
+        unread > 0 ? l.notificationsUnread(unread) : l.notificationsCaughtUp;
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,8 +74,9 @@ class NotificationsSheet extends StatelessWidget {
                 TextButton(
                   onPressed: unread == 0
                       ? null
-                      : () =>
-                          context.read<NotificationsCubit>().markRead(items.map((n) => n.id)),
+                      : () => context
+                          .read<NotificationsCubit>()
+                          .markRead(items.map((n) => n.id)),
                   child: Text(l.notificationsMarkAllRead),
                 ),
               ],
@@ -94,20 +98,23 @@ class NotificationsSheet extends StatelessWidget {
                 shrinkWrap: true,
                 padding: const EdgeInsets.only(bottom: 16),
                 itemCount: items.length,
-                separatorBuilder: (_, __) => Divider(height: 1, color: colors.line),
+                separatorBuilder: (_, __) =>
+                    Divider(height: 1, color: colors.line),
                 itemBuilder: (context, index) {
                   final item = items[index];
                   return Dismissible(
                     key: ValueKey(item.id),
                     direction: DismissDirection.endToStart,
-                    onDismissed: (_) => context.read<NotificationsCubit>().dismiss(item.id),
+                    onDismissed: (_) =>
+                        context.read<NotificationsCubit>().dismiss(item.id),
                     background: Container(
                       color: colors.alertSoft,
                       alignment: AlignmentDirectional.centerEnd,
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: Text(
                         l.commonDelete,
-                        style: TextStyle(color: colors.alert, fontWeight: FontWeight.w800),
+                        style: TextStyle(
+                            color: colors.alert, fontWeight: FontWeight.w800),
                       ),
                     ),
                     child: _NotificationTile(
@@ -126,7 +133,8 @@ class NotificationsSheet extends StatelessWidget {
 }
 
 class _NotificationTile extends StatelessWidget {
-  const _NotificationTile({required this.item, required this.tone, required this.onTap});
+  const _NotificationTile(
+      {required this.item, required this.tone, required this.onTap});
 
   final AppNotification item;
   final Tone tone;
@@ -134,7 +142,8 @@ class _NotificationTile extends StatelessWidget {
 
   String _title(AppLocalizations l) => switch (item.kind) {
         NotificationKind.schedule => item.schedule?.name ?? '',
-        NotificationKind.appLimit => l.notificationLimitTitle(item.appName ?? ''),
+        NotificationKind.appLimit =>
+          l.notificationLimitTitle(item.appName ?? ''),
       };
 
   String _detail(AppLocalizations l) {

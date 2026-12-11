@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "680067089573",
+    "project_id": "screenora",
+    "storage_bucket": "screenora.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:680067089573:android:1dbe7f04d407bbe5f6394c",
+        "android_client_info": {
+          "package_name": "com.screenora.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "680067089573-2gtd007jf44da3frn1dfmvejrmjgkh1s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB1P0L_UDRpelXKvk6ieRGmbs9h7SViUl0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "680067089573-2gtd007jf44da3frn1dfmvejrmjgkh1s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

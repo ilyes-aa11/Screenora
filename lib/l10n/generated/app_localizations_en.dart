@@ -497,16 +497,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountDeleted => 'Account deleted';
 
   @override
-  String get accountUnlinkTitle => 'Unlink this device?';
-
-  @override
-  String get accountUnlinkMessage =>
-      'You’ll need your parent’s pairing code to link it again.';
-
-  @override
-  String get accountUnlinkConfirm => 'Unlink device';
-
-  @override
   String get accountProfile => 'Profile';
 
   @override
@@ -593,9 +583,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountActions => 'Account actions';
-
-  @override
-  String get accountUnlinkDevice => 'Unlink this device';
 
   @override
   String get loadErrorTitle => 'Something went wrong';

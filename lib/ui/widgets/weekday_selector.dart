@@ -35,7 +35,8 @@ class WeekdaySelector extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: active ? colors.accent : colors.surfaceTint,
-                    border: Border.all(color: active ? colors.accent : colors.line),
+                    border:
+                        Border.all(color: active ? colors.accent : colors.line),
                   ),
                   child: Text(
                     Formatters.weekdayMini(day),
@@ -47,7 +48,9 @@ class WeekdaySelector extends StatelessWidget {
                   ),
                 );
                 return Semantics(
-                  label: active ? l.weekdayScheduled(name) : l.weekdayNotScheduled(name),
+                  label: active
+                      ? l.weekdayScheduled(name)
+                      : l.weekdayNotScheduled(name),
                   button: onToggle != null,
                   child: onToggle == null
                       ? circle

@@ -34,6 +34,8 @@ class BlockerService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val executor = Executors.newSingleThreadExecutor()
+    /** Network work (the child's rule check), kept off the usage-check thread. */
+    private val syncExecutor = Executors.newSingleThreadExecutor()
     private lateinit var helper: ScreenTimeHelper
     private lateinit var checker: BlockChecker
     private lateinit var overlay: BlockOverlay
@@ -67,7 +69,12 @@ class BlockerService : Service() {
                     executor.execute { checker.reset() }
                     runCatching { overlay.hide() }
                 }
-                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> startTicking()
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                    startTicking()
+                    // On a child phone, catch up on rule changes whose push was
+                    // missed (Doze, a battery saver). At most every 15 minutes.
+                    syncExecutor.execute { RemoteRules.syncIfStale(applicationContext) }
+                }
             }
         }
     }
@@ -76,6 +83,7 @@ class BlockerService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         helper = ScreenTimeHelper(applicationContext)
         checker = BlockChecker(helper)
         overlay = BlockOverlay(applicationContext)
@@ -107,11 +115,23 @@ class BlockerService : Service() {
     }
 
     override fun onDestroy() {
+        if (instance === this) instance = null
+        syncExecutor.shutdownNow()
         stopTicking()
         runCatching { unregisterReceiver(screenReceiver) }
         executor.shutdownNow()
         overlay.hide()
         super.onDestroy()
+    }
+
+    /** Main thread: picks up rules saved while the service was already running. */
+    private fun reloadRules() {
+        rules = BlockingRules.load(this)
+        if (rules.isEmpty) {
+            stopSelf()
+            return
+        }
+        executor.execute { slowCheckedAt = 0L }
     }
 
     private fun startTicking() {
@@ -283,6 +303,29 @@ class BlockerService : Service() {
                 context.startForegroundService(intent)
             } else {
                 context.startService(intent)
+            }
+        }
+
+        /** The running service, if any (same process). */
+        @Volatile private var instance: BlockerService? = null
+
+        /**
+         * Makes the blocker enforce the saved rules. A running service reloads
+         * them in place, so this works from the background (a push), where
+         * Android may refuse to start a foreground service.
+         */
+        fun refresh(context: Context) {
+            val running = instance
+            if (running != null) {
+                running.handler.post { running.reloadRules() }
+                return
+            }
+            try {
+                start(context)
+            } catch (e: Exception) {
+                // Not allowed from the background right now; the rules are
+                // saved and apply when the app is next opened or after a reboot.
+                Log.w(TAG, "Couldn't start the blocker", e)
             }
         }
 

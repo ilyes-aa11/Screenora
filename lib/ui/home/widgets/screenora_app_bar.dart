@@ -23,7 +23,8 @@ class ScreenoraAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final unread = watchVisibleNotifications(context).where((n) => !n.read).length;
+    final unread =
+        watchVisibleNotifications(context).where((n) => !n.read).length;
     final showAccountChip = MediaQuery.sizeOf(context).width >= 400;
 
     return AppBar(
@@ -37,7 +38,9 @@ class ScreenoraAppBar extends StatelessWidget implements PreferredSizeWidget {
             const Spacer(),
             StatusChip(
               label: profile.accountLabel,
-              icon: profile.isChild || profile.familyEnabled ? AppIcon.shield : AppIcon.user,
+              icon: profile.isChild || profile.familyEnabled
+                  ? AppIcon.shield
+                  : AppIcon.user,
               foreground: colors.ink,
               background: colors.paper,
             ),

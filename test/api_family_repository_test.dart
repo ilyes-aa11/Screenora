@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -11,11 +12,29 @@ import 'package:screenora/data/models/child_profile.dart';
 import 'package:screenora/data/models/schedule.dart';
 import 'package:screenora/data/models/session.dart';
 import 'package:screenora/data/models/tracked_app.dart';
+import 'package:screenora/data/services/push_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Stands in for the native push channel.
+class FakePushService implements PushService {
+  String? token = 'push-1';
+  final sources = <String>[];
+  final controller = StreamController<PushEvent>.broadcast();
+
+  @override
+  Stream<PushEvent> get events => controller.stream;
+
+  @override
+  Future<String?> getToken() async => token;
+
+  @override
+  Future<void> setRemoteRulesSource(String apiUrl, String token) async => sources.add('$apiUrl $token');
+}
 
 void main() {
   late LocalStore store;
   late List<http.Request> requests;
+  late FakePushService push;
 
   const parent = PersonalSession(
     name: 'P',
@@ -31,7 +50,11 @@ void main() {
       requests.add(request);
       return handler(request);
     });
-    return ApiFamilyRepository(ApiClient(store, httpClient: client, baseUrl: 'http://server'), store);
+    return ApiFamilyRepository(
+      ApiClient(store, httpClient: client, baseUrl: 'http://server'),
+      store,
+      push: push,
+    );
   }
 
   http.Response json(Object body, [int status = 200]) => http.Response(jsonEncode(body), status);
@@ -42,6 +65,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     store = await LocalStore.create();
     requests = [];
+    push = FakePushService();
   });
 
   test('fetchChildren maps server profiles, keyed by profile id', () async {
@@ -134,6 +158,8 @@ void main() {
     expect(profile.name, 'Sam');
     expect(profile.dailyGoal, 120);
     expect(profile.limits, {'com.zhiliaoapp.musically': 30});
+    // The native side can now fetch rules itself when a push arrives.
+    expect(push.sources, ['http://server device-token']);
   });
 
   test('an unlinked child device gets null; offline it keeps the last rules', () async {
@@ -193,5 +219,62 @@ void main() {
       'PATCH /child/device',
       'PUT /child/device/packages',
     ]);
+  });
+
+  test('registerPushToken sends the token once per session and token', () async {
+    await signIn(parent);
+    final repo = repository((_) async => json({'message': 'ok'}));
+
+    await repo.registerPushToken(parent);
+    await repo.registerPushToken(parent);
+    push.token = 'push-2';
+    await repo.registerPushToken(parent);
+
+    expect([for (final r in requests) '${r.method} ${r.url.path} ${r.body}'], [
+      'PUT /account/push-token {"token":"push-1"}',
+      'PUT /account/push-token {"token":"push-2"}',
+    ]);
+  });
+
+  test('a child device registers its push token with the device token', () async {
+    await signIn(child);
+    final repo = repository((_) async => json({'message': 'ok'}));
+
+    await repo.registerPushToken(child);
+
+    expect(requests.single.url.path, '/child/device/push-token');
+    expect(requests.single.headers['Authorization'], 'Bearer device-token');
+  });
+
+  test('without push support nothing is registered', () async {
+    await signIn(parent);
+    push.token = null;
+    final repo = repository((_) async => json({'message': 'ok'}));
+
+    await repo.registerPushToken(parent);
+
+    expect(requests, isEmpty);
+  });
+
+  test('signing out removes an adult push token; a child keeps its own', () async {
+    await signIn(parent);
+    final repo = repository((_) async => json({'message': 'ok'}));
+
+    await repo.unregisterPushToken(parent);
+    await repo.unregisterPushToken(child);
+
+    expect([for (final r in requests) '${r.method} ${r.url.path}'], ['DELETE /account/push-token']);
+  });
+
+  test('push messages surface as remote changes', () async {
+    final repo = repository((_) async => json({}));
+    final changes = <void>[];
+    final subscription = repo.remoteChanges.listen(changes.add);
+
+    push.controller.add(const PushEvent('rules_changed'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(changes, hasLength(1));
+    await subscription.cancel();
   });
 }

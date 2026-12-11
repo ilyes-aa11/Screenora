@@ -82,6 +82,15 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   Future<void> signOut() async {
+    final session = state.session;
+    if (session != null) {
+      try {
+        // Before the session is forgotten: the request needs its token.
+        await _family.unregisterPushToken(session);
+      } catch (_) {
+        // Offline: the server drops the token once FCM reports it stale.
+      }
+    }
     await _screenTime.stopBlocking();
     await _auth.signOut();
     emit(const SessionState());

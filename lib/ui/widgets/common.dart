@@ -79,12 +79,14 @@ class SectionHeader extends StatelessWidget {
           child: Row(
             children: [
               Flexible(
-                child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+                child:
+                    Text(title, style: Theme.of(context).textTheme.titleMedium),
               ),
               if (count != null) ...[
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: colors.accentSoft,
                     borderRadius: BorderRadius.circular(99),
@@ -151,7 +153,8 @@ class DetailRow extends StatelessWidget {
       ),
     );
     if (onTap == null) return row;
-    return InkWell(onTap: onTap, borderRadius: BorderRadius.circular(12), child: row);
+    return InkWell(
+        onTap: onTap, borderRadius: BorderRadius.circular(12), child: row);
   }
 }
 
@@ -210,9 +213,11 @@ class EmptyState extends StatelessWidget {
         children: [
           FeatureIcon(icon, size: 48),
           const SizedBox(height: 12),
-          Text(title, style: textTheme.titleMedium, textAlign: TextAlign.center),
+          Text(title,
+              style: textTheme.titleMedium, textAlign: TextAlign.center),
           const SizedBox(height: 4),
-          Text(message, style: textTheme.bodySmall, textAlign: TextAlign.center),
+          Text(message,
+              style: textTheme.bodySmall, textAlign: TextAlign.center),
           if (action != null) ...[const SizedBox(height: 14), action!],
         ],
       ),
@@ -241,7 +246,8 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(
+          color: background, borderRadius: BorderRadius.circular(99)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -251,12 +257,14 @@ class StatusChip extends StatelessWidget {
             Container(
               width: 6,
               height: 6,
-              decoration: BoxDecoration(color: foreground, shape: BoxShape.circle),
+              decoration:
+                  BoxDecoration(color: foreground, shape: BoxShape.circle),
             ),
           const SizedBox(width: 6),
           Text(
             label,
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: foreground),
+            style: TextStyle(
+                fontSize: 11.5, fontWeight: FontWeight.w800, color: foreground),
           ),
         ],
       ),
@@ -269,5 +277,6 @@ class CardDivider extends StatelessWidget {
   const CardDivider({super.key});
 
   @override
-  Widget build(BuildContext context) => Divider(height: 1, color: context.colors.line);
+  Widget build(BuildContext context) =>
+      Divider(height: 1, color: context.colors.line);
 }

@@ -11,7 +11,8 @@ import '../../widgets/duration_input.dart';
 
 /// Set a daily allowance for one app, block it, or remove its rule.
 class LimitEditorSheet extends StatefulWidget {
-  const LimitEditorSheet({super.key, required this.app, required this.onChanged});
+  const LimitEditorSheet(
+      {super.key, required this.app, required this.onChanged});
 
   final TrackedApp app;
 
@@ -61,7 +62,8 @@ class _LimitEditorSheetState extends State<LimitEditorSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.limitEditorTitle(app.name), style: textTheme.titleLarge),
+                  Text(l.limitEditorTitle(app.name),
+                      style: textTheme.titleLarge),
                   Text(
                     l.limitEditorUsedToday(
                       l.category(app.category),
@@ -104,7 +106,9 @@ class _LimitEditorSheetState extends State<LimitEditorSheet> {
             if (app.hasLimit)
               Expanded(
                 child: AppButton(
-                  label: app.isBlocked ? l.limitEditorUnblock : l.limitEditorRemove,
+                  label: app.isBlocked
+                      ? l.limitEditorUnblock
+                      : l.limitEditorRemove,
                   variant: AppButtonVariant.secondary,
                   onPressed: () => _finish(null),
                 ),

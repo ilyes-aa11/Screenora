@@ -43,6 +43,9 @@ class ApiClient {
   final http.Client _http;
   final String _baseUrl;
 
+  /// The server's address, without a trailing slash.
+  String get baseUrl => _baseUrl;
+
   Future<http.Response> get(String path) => _send('GET', path);
 
   Future<http.Response> post(String path, [Object? body]) => _send('POST', path, body);

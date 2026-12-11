@@ -14,7 +14,8 @@ import '../../widgets/svg_icon.dart';
 
 /// The featured schedule with a quick on/off switch.
 class ScheduleStrip extends StatelessWidget {
-  const ScheduleStrip({super.key, required this.schedule, required this.readOnly});
+  const ScheduleStrip(
+      {super.key, required this.schedule, required this.readOnly});
 
   final Schedule schedule;
   final bool readOnly;
@@ -33,14 +34,16 @@ class ScheduleStrip extends StatelessWidget {
                 ? null
                 : Switch(
                     value: schedule.enabled,
-                    onChanged: (_) =>
-                        context.read<ScreenTimeCubit>().toggleSchedule(schedule.id),
+                    onChanged: (_) => context
+                        .read<ScreenTimeCubit>()
+                        .toggleSchedule(schedule.id),
                   ),
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
-              onPressed: () => context.read<NavigationCubit>().go(AppTab.schedules),
+              onPressed: () =>
+                  context.read<NavigationCubit>().go(AppTab.schedules),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

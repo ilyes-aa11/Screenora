@@ -225,7 +225,7 @@ class ChildOperationsManager {
             await connection.beginTransaction();
 
             const [rows] = await connection.execute(
-                `SELECT profile_id, child_name, child_id
+                `SELECT profile_id, parent_id, child_name, child_id
                    FROM child_profile
                   WHERE pairing_code = ? AND pairing_expires_at > NOW()
                   FOR UPDATE`,
@@ -266,6 +266,7 @@ class ChildOperationsManager {
                 status: RESULT.OK,
                 deviceId: newDeviceId,
                 profileId: profile.profile_id,
+                parentId: profile.parent_id,
                 childName: profile.child_name,
                 replacedDeviceId: profile.child_id,
             };
@@ -336,9 +337,10 @@ class ChildOperationsManager {
     async getProfileByDeviceId(childDeviceId) {
         try {
             const [rows] = await database.execute(
-                `SELECT profile_id, parent_id, child_name
-                   FROM child_profile
-                  WHERE child_id = ?`,
+                `SELECT cp.profile_id, cp.parent_id, cp.child_name, a.email AS parent_email
+                   FROM child_profile cp
+                   JOIN account a ON a.account_id = cp.parent_id
+                  WHERE cp.child_id = ?`,
                 [childDeviceId]
             );
             if (rows.length === 0) {
@@ -349,6 +351,7 @@ class ChildOperationsManager {
                 profileId: rows[0].profile_id,
                 parentId: rows[0].parent_id,
                 childName: rows[0].child_name,
+                parentEmail: rows[0].parent_email,
             };
         }
         catch (error) {
@@ -534,6 +537,41 @@ class ChildOperationsManager {
         catch (error) {
             console.error('Error listing child packages:', error);
             return { status: RESULT.ERROR };
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Push tokens (FCM)
+    // -----------------------------------------------------------------------
+
+    // The push token of the device linked to a profile, or null.
+    async getDevicePushToken(profileId) {
+        try {
+            const [rows] = await database.execute(
+                `SELECT cd.fcm_token
+                   FROM child_profile cp
+                   JOIN child_device cd ON cd.child_device_id = cp.child_id
+                  WHERE cp.profile_id = ?`,
+                [profileId]
+            );
+            return rows.length > 0 ? rows[0].fcm_token : null;
+        }
+        catch (error) {
+            console.error('Error loading device push token:', error);
+            return null;
+        }
+    }
+
+    // Forgets a token FCM rejected for good.
+    async clearDevicePushToken(token) {
+        try {
+            await database.execute(
+                'UPDATE child_device SET fcm_token = NULL WHERE fcm_token = ?',
+                [token]
+            );
+        }
+        catch (error) {
+            console.error('Error clearing device push token:', error);
         }
     }
 

@@ -54,7 +54,9 @@ class PermissionsCard extends StatelessWidget {
             const SizedBox(height: 12),
             AppButton(
               label: l.permissionsAllowOverlay,
-              variant: usageAccessGranted ? AppButtonVariant.primary : AppButtonVariant.secondary,
+              variant: usageAccessGranted
+                  ? AppButtonVariant.primary
+                  : AppButtonVariant.secondary,
               onPressed: screenTime.openOverlaySettings,
             ),
           ],

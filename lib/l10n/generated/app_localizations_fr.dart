@@ -502,16 +502,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountDeleted => 'Compte supprimé';
 
   @override
-  String get accountUnlinkTitle => 'Dissocier cet appareil ?';
-
-  @override
-  String get accountUnlinkMessage =>
-      'Tu auras besoin du code d’association de ton parent pour l’associer à nouveau.';
-
-  @override
-  String get accountUnlinkConfirm => 'Dissocier l’appareil';
-
-  @override
   String get accountProfile => 'Profil';
 
   @override
@@ -600,9 +590,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountActions => 'Actions du compte';
-
-  @override
-  String get accountUnlinkDevice => 'Dissocier cet appareil';
 
   @override
   String get loadErrorTitle => 'Une erreur s’est produite';

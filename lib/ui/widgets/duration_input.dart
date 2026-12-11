@@ -65,14 +65,16 @@ class _DurationInputState extends State<DurationInput> {
 
   void _onFocusChange(FocusNode node, TextEditingController controller) {
     if (node.hasFocus) {
-      controller.selection = TextSelection(baseOffset: 0, extentOffset: controller.text.length);
+      controller.selection =
+          TextSelection(baseOffset: 0, extentOffset: controller.text.length);
     } else {
       _syncText();
     }
   }
 
   void _emit({int? hours, int? minutes}) {
-    final total = (hours ?? _currentHours) * 60 + min<int>(59, minutes ?? _currentMinutes);
+    final total = (hours ?? _currentHours) * 60 +
+        min<int>(59, minutes ?? _currentMinutes);
     widget.onChanged(min<int>(widget.maxHours * 60, total));
   }
 
@@ -92,7 +94,8 @@ class _DurationInputState extends State<DurationInput> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text(':', style: TextStyle(color: context.colors.muted, fontSize: 18)),
+          child: Text(':',
+              style: TextStyle(color: context.colors.muted, fontSize: 18)),
         ),
         _UnitField(
           controller: _minutes,
@@ -145,7 +148,8 @@ class _UnitField extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           suffix,
-          style: TextStyle(color: context.colors.muted, fontWeight: FontWeight.w700),
+          style: TextStyle(
+              color: context.colors.muted, fontWeight: FontWeight.w700),
         ),
       ],
     );

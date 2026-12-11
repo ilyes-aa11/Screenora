@@ -42,6 +42,8 @@ class _HomeLoaderState extends State<HomeLoader> {
 
     await screenTime.load(session.storageKey);
     await notifications.load(session);
+    // So the server can push changes instead of the app polling for them.
+    await family.registerPushToken(session);
 
     switch (session) {
       case PersonalSession(:final email, :final parentalModeEnabled):
@@ -91,7 +93,10 @@ class _LoadingView extends StatelessWidget {
           children: [
             BrandMark(),
             SizedBox(height: 24),
-            SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.5)),
+            SizedBox(
+                width: 26,
+                height: 26,
+                child: CircularProgressIndicator(strokeWidth: 2.5)),
           ],
         ),
       ),
@@ -114,7 +119,8 @@ class _ErrorView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l.loadErrorTitle, style: Theme.of(context).textTheme.titleLarge),
+              Text(l.loadErrorTitle,
+                  style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
               Text(
                 l.loadErrorMessage,

@@ -106,4 +106,54 @@ void main() {
       expect(find.text('Language'), findsOneWidget);
     });
   }
+
+  // Kept in this file: google_fonts only tries to load each font once per
+  // isolate, and the tests above make that attempt, so this test doesn't
+  // hit the "font not in assets" error that runtime fetching being off causes.
+  testWidgets('Pulling down on a tab reloads its data', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    var usageReads = 0;
+    const channel = MethodChannel('screenora/screen_time');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      switch (call.method) {
+        case 'hasUsagePermission' || 'canDrawOverlays':
+          return true;
+        case 'getInstalledAppsWithUsage':
+          usageReads++;
+          return [
+            {'appId': 'com.chat', 'name': 'Chat', 'category': 'Social', 'usageMs': 30 * 60000},
+          ];
+      }
+      throw MissingPluginException();
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await pumpApp(tester, const [Locale('fr')], prefs: {
+      'session': '{"role":"personal","name":"Alex Morgan","email":"alex@example.com"}',
+      'family_owners': '["alex@example.com"]',
+    });
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump(const Duration(seconds: 1));
+
+    final l = lookupAppLocalizations(const Locale('fr'));
+    for (final tab in [l.tabOverview, l.tabAppLimits, l.tabSchedules, l.tabChildren]) {
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      // The tab that was just left may still be fading out: pull on the new one.
+      final indicator = find.byType(RefreshIndicator).last;
+      expect(indicator, findsOneWidget, reason: tab);
+
+      final before = usageReads;
+      await tester.fling(indicator, const Offset(0, 400), 1000);
+      await tester.pump(); // start the indicator
+      await tester.pump(const Duration(seconds: 1)); // let it reach "refresh"
+      await tester.pump(const Duration(seconds: 1));
+      expect(usageReads, greaterThan(before), reason: tab);
+    }
+  });
 }

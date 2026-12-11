@@ -40,15 +40,23 @@ class AppButton extends StatelessWidget {
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (icon != null) ...[SvgIcon(icon!, size: 18), const SizedBox(width: 8)],
+        if (icon != null) ...[
+          SvgIcon(icon!, size: 18),
+          const SizedBox(width: 8)
+        ],
         Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-        if (trailingIcon != null) ...[const SizedBox(width: 8), SvgIcon(trailingIcon!, size: 18)],
+        if (trailingIcon != null) ...[
+          const SizedBox(width: 8),
+          SvgIcon(trailingIcon!, size: 18)
+        ],
       ],
     );
 
     final button = switch (variant) {
-      AppButtonVariant.primary => FilledButton(onPressed: onPressed, child: content),
-      AppButtonVariant.secondary => OutlinedButton(onPressed: onPressed, child: content),
+      AppButtonVariant.primary =>
+        FilledButton(onPressed: onPressed, child: content),
+      AppButtonVariant.secondary =>
+        OutlinedButton(onPressed: onPressed, child: content),
       AppButtonVariant.danger => OutlinedButton(
           onPressed: onPressed,
           style: OutlinedButton.styleFrom(

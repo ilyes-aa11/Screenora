@@ -50,4 +50,16 @@ abstract interface class FamilyRepository {
 
   /// Forgets everything stored for the parent (account deletion).
   Future<void> removeAllForParent(String parentEmail);
+
+  /// Fires when the server reports a change for this phone while the app is
+  /// running (a push: new rules for a child, a child linking or reporting its
+  /// apps for a parent, or a new push token). Never fires offline.
+  Stream<void> get remoteChanges;
+
+  /// Registers this phone for those pushes under [session]. Best effort:
+  /// does nothing when push isn't available or it is already registered.
+  Future<void> registerPushToken(Session session);
+
+  /// Stops pushes to this phone for an adult [session] (sign-out). Best effort.
+  Future<void> unregisterPushToken(Session session);
 }

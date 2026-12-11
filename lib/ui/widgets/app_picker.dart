@@ -38,7 +38,8 @@ class AppPicker extends StatelessWidget {
                 color: isSelected ? colors.accentSoft : colors.paper,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: isSelected ? colors.accent : colors.line),
+                  side: BorderSide(
+                      color: isSelected ? colors.accent : colors.line),
                 ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
@@ -60,7 +61,8 @@ class AppPicker extends StatelessWidget {
                         ),
                         if (isSelected) ...[
                           const SizedBox(width: 6),
-                          Icon(Icons.check_rounded, size: 16, color: colors.accentDark),
+                          Icon(Icons.check_rounded,
+                              size: 16, color: colors.accentDark),
                         ],
                       ],
                     ),

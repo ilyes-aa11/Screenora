@@ -4,6 +4,7 @@ const { authenticateToken, authenticateMode } = require('../middlewares/authenti
 const { authenticateChildDevice } = require('../middlewares/child_authentication');
 const { rateLimit } = require('../middlewares/rate_limit');
 const childOperationsManager = require('../orm/child_operations_manager');
+const { notifyChildDevice, notifyParent, isPushToken } = require('../utils/push');
 
 const RESULT = childOperationsManager.RESULT;
 const router = express.Router();
@@ -90,6 +91,8 @@ router.delete('/profile/:profileId', authenticateToken, authenticateMode, async 
         return res.status(400).json({ message: 'Invalid profile id' });
     }
 
+    // Read the device's push token first: the device row goes with the profile.
+    const pushToken = await childOperationsManager.getDevicePushToken(profileId);
     const result = await childOperationsManager.deleteChildProfile(req.userId, profileId);
 
     if (result.status === RESULT.NOT_FOUND) {
@@ -98,6 +101,7 @@ router.delete('/profile/:profileId', authenticateToken, authenticateMode, async 
     if (result.status !== RESULT.OK) {
         return res.status(500).json({ message: 'Error deleting child profile' });
     }
+    notifyChildDevice(profileId, 'unlinked', pushToken);
     return res.status(200).json({ message: 'Child profile deleted successfully' });
 });
 
@@ -168,6 +172,8 @@ router.delete('/profile/:profileId/device', authenticateToken, authenticateMode,
         return res.status(400).json({ message: 'Invalid profile id' });
     }
 
+    // Read the device's push token first: unlinking deletes the device row.
+    const pushToken = await childOperationsManager.getDevicePushToken(profileId);
     const result = await childOperationsManager.unlinkChildDevice(req.userId, profileId);
 
     if (result.status === RESULT.NOT_FOUND) {
@@ -176,6 +182,7 @@ router.delete('/profile/:profileId/device', authenticateToken, authenticateMode,
     if (result.status !== RESULT.OK) {
         return res.status(500).json({ message: 'Error unlinking child device' });
     }
+    if (result.wasLinked) notifyChildDevice(profileId, 'unlinked', pushToken);
     return res.status(200).json({
         message: result.wasLinked ? 'Child device unlinked successfully' : 'No device was linked',
     });
@@ -237,6 +244,8 @@ router.post('/link', linkRateLimit, async (req, res) => {
         return res.status(500).json({ message: 'Error linking child device' });
     }
 
+    // The parent's pairing card switches to "linked" straight away.
+    notifyParent(result.parentId, 'child_updated', { profileId: result.profileId });
     return res.status(201).json({
         message: 'Child device linked successfully',
         deviceToken,
@@ -258,6 +267,7 @@ router.get('/device/me', authenticateChildDevice, async (req, res) => {
         deviceId: req.childDeviceId,
         profileId: req.childProfileId,
         childName: req.childName,
+        parentEmail: req.parentEmail,
     });
 });
 
@@ -300,6 +310,22 @@ router.patch('/device', authenticateChildDevice, async (req, res) => {
     return res.status(200).json({ message: 'Child device updated successfully' });
 });
 
+// The device's push (FCM) token, so a rule change reaches it at once, even
+// while the app is closed. Same effect as PATCH /device { fcmToken }, as a PUT
+// because Android's native HTTP client (used when the token changes while the
+// app is closed) doesn't reliably support PATCH.
+router.put('/device/push-token', authenticateChildDevice, async (req, res) => {
+    const { token } = req.body || {};
+    if (!isPushToken(token)) {
+        return res.status(400).json({ message: 'Invalid push token' });
+    }
+    const result = await childOperationsManager.touchDevice(req.childDeviceId, token, undefined);
+    if (result.status !== RESULT.OK) {
+        return res.status(500).json({ message: 'Error saving push token' });
+    }
+    return res.status(200).json({ message: 'Push token saved' });
+});
+
 // Full replacement of the installed-app list, sent after linking and whenever
 // apps are installed or removed. This is what the parent's app-limits screen
 // reads through the profile.
@@ -321,6 +347,7 @@ router.put('/device/packages', authenticateChildDevice, async (req, res) => {
     if (result.status !== RESULT.OK) {
         return res.status(500).json({ message: 'Error saving installed packages' });
     }
+    notifyParent(req.parentId, 'child_updated', { profileId: req.childProfileId });
     return res.status(200).json({ message: 'Installed packages saved', count: result.count });
 });
 

@@ -32,7 +32,8 @@ class UsageMeter extends StatelessWidget {
             : l.usageLeft(Formatters.duration(limit - used));
 
     return Semantics(
-      label: l.usageSemantics(Formatters.duration(used), Formatters.duration(limit)),
+      label: l.usageSemantics(
+          Formatters.duration(used), Formatters.duration(limit)),
       child: Row(
         children: [
           Expanded(
@@ -54,7 +55,8 @@ class UsageMeter extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             caption,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ink),
+            style: TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w700, color: ink),
           ),
         ],
       ),

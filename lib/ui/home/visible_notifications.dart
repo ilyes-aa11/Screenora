@@ -10,7 +10,8 @@ import '../../state/settings/settings_cubit.dart';
 List<AppNotification> watchVisibleNotifications(BuildContext context) {
   final profile = ActiveProfile.watch(context);
   final notifications = context.watch<NotificationsCubit>().state;
-  final reminders = context.select<SettingsCubit, bool>((cubit) => cubit.state.remindersEnabled);
+  final reminders = context
+      .select<SettingsCubit, bool>((cubit) => cubit.state.remindersEnabled);
   return NotificationsCubit.visible(
     notifications,
     remindersEnabled: reminders,

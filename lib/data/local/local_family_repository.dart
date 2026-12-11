@@ -117,6 +117,16 @@ class LocalFamilyRepository implements FamilyRepository {
     await _save(_all().where((child) => child.parentEmail != parentEmail).toList());
   }
 
+  // Offline there is no server to push anything.
+  @override
+  Stream<void> get remoteChanges => const Stream.empty();
+
+  @override
+  Future<void> registerPushToken(Session session) async {}
+
+  @override
+  Future<void> unregisterPushToken(Session session) async {}
+
   ChildProfile? _find(String childId) {
     for (final child in _all()) {
       if (child.id == childId) return child;

@@ -107,7 +107,8 @@ class _DailyGoalCardState extends State<DailyGoalCard> {
                 AppButton(
                   label: l.dailyGoalSave,
                   variant: AppButtonVariant.secondary,
-                  onPressed: _draft > 0 ? () => widget.onChanged!(_draft) : null,
+                  onPressed:
+                      _draft > 0 ? () => widget.onChanged!(_draft) : null,
                 ),
               ],
             ),

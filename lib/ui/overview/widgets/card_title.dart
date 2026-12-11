@@ -5,7 +5,8 @@ import '../../widgets/feature_icon.dart';
 
 /// Icon tile + title used at the top of overview cards.
 class CardTitle extends StatelessWidget {
-  const CardTitle({super.key, required this.icon, required this.title, required this.tone});
+  const CardTitle(
+      {super.key, required this.icon, required this.title, required this.tone});
 
   final AppIcon icon;
   final String title;

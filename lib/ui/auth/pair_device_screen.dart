@@ -110,7 +110,8 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
               onToggle: _toggleCamera,
             ),
             const SizedBox(height: 20),
-            Text(l.pairCodeLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(l.pairCodeLabel,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             TextField(
               controller: _code,
@@ -129,7 +130,9 @@ class _PairDeviceScreenState extends State<PairDeviceScreen> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 10),
-              Text(_error!, style: TextStyle(color: colors.alert, fontWeight: FontWeight.w600)),
+              Text(_error!,
+                  style: TextStyle(
+                      color: colors.alert, fontWeight: FontWeight.w600)),
             ],
             const SizedBox(height: 16),
             AppButton(
@@ -177,7 +180,9 @@ class _ScannerWindow extends StatelessWidget {
             if (cameraOpen)
               MobileScanner(onDetect: onDetect)
             else
-              Center(child: SvgIcon(AppIcon.qr, size: 72, color: colors.violetLine)),
+              Center(
+                  child:
+                      SvgIcon(AppIcon.qr, size: 72, color: colors.violetLine)),
             // Viewfinder frame.
             Center(
               child: Container(
@@ -185,7 +190,9 @@ class _ScannerWindow extends StatelessWidget {
                 height: 170,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.white.withAlpha(cameraOpen ? 220 : 0), width: 2),
+                  border: Border.all(
+                      color: Colors.white.withAlpha(cameraOpen ? 220 : 0),
+                      width: 2),
                 ),
               ),
             ),
@@ -194,7 +201,9 @@ class _ScannerWindow extends StatelessWidget {
               right: 16,
               bottom: 16,
               child: AppButton(
-                label: cameraOpen ? context.l10n.pairStopCamera : context.l10n.pairOpenCamera,
+                label: cameraOpen
+                    ? context.l10n.pairStopCamera
+                    : context.l10n.pairOpenCamera,
                 icon: AppIcon.camera,
                 variant: AppButtonVariant.secondary,
                 onPressed: onToggle,

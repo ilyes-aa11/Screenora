@@ -1030,24 +1030,6 @@ abstract class AppLocalizations {
   /// **'Account deleted'**
   String get accountDeleted;
 
-  /// No description provided for @accountUnlinkTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlink this device?'**
-  String get accountUnlinkTitle;
-
-  /// No description provided for @accountUnlinkMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You’ll need your parent’s pairing code to link it again.'**
-  String get accountUnlinkMessage;
-
-  /// No description provided for @accountUnlinkConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlink device'**
-  String get accountUnlinkConfirm;
-
   /// No description provided for @accountProfile.
   ///
   /// In en, this message translates to:
@@ -1209,12 +1191,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account actions'**
   String get accountActions;
-
-  /// No description provided for @accountUnlinkDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlink this device'**
-  String get accountUnlinkDevice;
 
   /// No description provided for @loadErrorTitle.
   ///

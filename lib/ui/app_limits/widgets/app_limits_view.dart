@@ -90,9 +90,14 @@ class _AppLimitsViewState extends State<AppLimitsView> {
     final l = context.l10n;
     final nonWord = RegExp(r'[^\p{L}\p{N}]', unicode: true);
     String clean(String value) => value.toLowerCase().replaceAll(nonWord, '');
-    final terms = _search.text.trim().split(RegExp(r'\s+')).map(clean).where((t) => t.isNotEmpty);
+    final terms = _search.text
+        .trim()
+        .split(RegExp(r'\s+'))
+        .map(clean)
+        .where((t) => t.isNotEmpty);
     return widget.apps.where((app) {
-      final inCategory = _category == _allCategories || app.category == _category;
+      final inCategory =
+          _category == _allCategories || app.category == _category;
       final matches = terms.every(
         (term) =>
             clean(app.name).contains(term) ||
@@ -107,7 +112,10 @@ class _AppLimitsViewState extends State<AppLimitsView> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l = context.l10n;
-    final categories = [_allCategories, ...{for (final app in widget.apps) app.category}];
+    final categories = [
+      _allCategories,
+      ...{for (final app in widget.apps) app.category}
+    ];
     final visible = _visibleApps();
     final limited = visible.where((app) => app.hasLimit).toList();
     final unlimited = visible.where((app) => !app.hasLimit).toList();
@@ -131,7 +139,8 @@ class _AppLimitsViewState extends State<AppLimitsView> {
                   hintText: l.appLimitsSearchHint,
                   prefixIcon: Padding(
                     padding: const EdgeInsets.all(12),
-                    child: SvgIcon(AppIcon.search, size: 18, color: colors.muted),
+                    child:
+                        SvgIcon(AppIcon.search, size: 18, color: colors.muted),
                   ),
                 ),
               ),
@@ -145,7 +154,9 @@ class _AppLimitsViewState extends State<AppLimitsView> {
                   itemBuilder: (context, index) {
                     final category = categories[index];
                     return ChoiceChip(
-                      label: Text(category == _allCategories ? l.categoryAll : l.category(category)),
+                      label: Text(category == _allCategories
+                          ? l.categoryAll
+                          : l.category(category)),
                       selected: _category == category,
                       showCheckmark: false,
                       onSelected: (_) => setState(() => _category = category),
@@ -155,7 +166,9 @@ class _AppLimitsViewState extends State<AppLimitsView> {
                       labelStyle: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 12.5,
-                        color: _category == category ? colors.accentDark : colors.muted,
+                        color: _category == category
+                            ? colors.accentDark
+                            : colors.muted,
                       ),
                     );
                   },
@@ -281,7 +294,8 @@ class _AppLimitRow extends StatelessWidget {
               if (onEdit == null)
                 Text(
                   _limitLabel(l),
-                  style: TextStyle(fontWeight: FontWeight.w800, color: labelColor),
+                  style:
+                      TextStyle(fontWeight: FontWeight.w800, color: labelColor),
                 )
               else
                 OutlinedButton.icon(

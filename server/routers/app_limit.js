@@ -2,6 +2,7 @@ const express = require('express');
 const appLimitsManager = require('../orm/app_limits_manager');
 const { authenticateToken, authenticateMode } = require('../middlewares/authentication');
 const { parseProfileId, isPackageName, isMinutes } = require('../middlewares/rule_validation');
+const { notifyChildDevice } = require('../utils/push');
 const router = express.Router();
 
 
@@ -46,6 +47,7 @@ router.post('/parental', authenticateToken, authenticateMode, async (req, res) =
     else if (result === -1) {
         return res.status(500).json({ message: 'Error setting app limit' });
     }
+    notifyChildDevice(profileId, 'rules_changed');
     res.status(200).json({ message: 'App limit set successfully' });
 });
 
@@ -70,6 +72,7 @@ router.delete('/parental', authenticateToken, authenticateMode, async (req, res)
     else if (result === -1) {
         return res.status(500).json({ message: 'Error deleting app limit' });
     }
+    notifyChildDevice(profileId, 'rules_changed');
     res.status(200).json({ message: 'App limit deleted successfully' });
 });
 
@@ -93,6 +96,7 @@ router.put('/parental/:profileId/:packageName', authenticateToken, authenticateM
     if (result === -1) {
         return res.status(500).json({ message: 'Error setting app limit' });
     }
+    notifyChildDevice(profileId, 'rules_changed');
     res.status(200).json({ message: 'App limit set successfully' });
 });
 
@@ -109,6 +113,7 @@ router.delete('/parental/:profileId/:packageName', authenticateToken, authentica
     if (result === -1) {
         return res.status(500).json({ message: 'Error deleting app limit' });
     }
+    notifyChildDevice(profileId, 'rules_changed');
     res.status(200).json({ message: 'App limit removed', removed: result > 0 });
 });
 

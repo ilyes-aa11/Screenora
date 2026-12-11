@@ -59,6 +59,7 @@ key.properties
 .vscode
 server/node_modules/
 server/.env
+server/firebase-service-accounts.json
 android/build
 TODO.txt
 CLAUDE.md

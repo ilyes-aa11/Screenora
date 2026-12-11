@@ -35,7 +35,8 @@ class SchedulesSection extends StatelessWidget {
   bool get _editable => onChanged != null;
 
   void _replace(Schedule updated) {
-    onChanged?.call([for (final s in schedules) s.id == updated.id ? updated : s]);
+    onChanged
+        ?.call([for (final s in schedules) s.id == updated.id ? updated : s]);
   }
 
   void _add(BuildContext context) {
@@ -52,7 +53,8 @@ class SchedulesSection extends StatelessWidget {
       apps: apps,
       schedule: schedule,
       onSave: _replace,
-      onRemove: () => onChanged?.call(schedules.where((s) => s.id != schedule.id).toList()),
+      onRemove: () =>
+          onChanged?.call(schedules.where((s) => s.id != schedule.id).toList()),
     );
   }
 
@@ -87,9 +89,12 @@ class SchedulesSection extends StatelessWidget {
               schedule: schedules[i],
               appIds: appIds,
               onToggle: _editable
-                  ? () => _replace(schedules[i].copyWith(enabled: !schedules[i].enabled))
+                  ? () => _replace(
+                      schedules[i].copyWith(enabled: !schedules[i].enabled))
                   : null,
-              onToggleDay: _editable ? (day) => _replace(schedules[i].toggleDay(day)) : null,
+              onToggleDay: _editable
+                  ? (day) => _replace(schedules[i].toggleDay(day))
+                  : null,
               onEdit: _editable ? () => _edit(context, schedules[i]) : null,
             ),
           ],
@@ -135,12 +140,14 @@ class _ScheduleTile extends StatelessWidget {
               subtitle: '${schedule.timeLabel} · ${schedule.daysLabel}',
               trailing: onToggle == null
                   ? null
-                  : Switch(value: schedule.enabled, onChanged: (_) => onToggle!()),
+                  : Switch(
+                      value: schedule.enabled, onChanged: (_) => onToggle!()),
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: WeekdaySelector(selected: schedule.weekdays, onToggle: onToggleDay),
+              child: WeekdaySelector(
+                  selected: schedule.weekdays, onToggle: onToggleDay),
             ),
             Row(
               children: [
@@ -150,7 +157,9 @@ class _ScheduleTile extends StatelessWidget {
                     runSpacing: 6,
                     children: [
                       for (final name in schedule.apps)
-                        Tooltip(message: name, child: AppBadge(appIds[name], size: 28)),
+                        Tooltip(
+                            message: name,
+                            child: AppBadge(appIds[name], size: 28)),
                     ],
                   ),
                 ),

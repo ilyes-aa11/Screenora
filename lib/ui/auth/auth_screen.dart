@@ -80,7 +80,8 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
-    final busy = context.select<SessionCubit, bool>((cubit) => cubit.state.isBusy);
+    final busy =
+        context.select<SessionCubit, bool>((cubit) => cubit.state.isBusy);
     final l = context.l10n;
 
     return Scaffold(
@@ -88,7 +89,9 @@ class _AuthScreenState extends State<AuthScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: [
-            const Align(alignment: AlignmentDirectional.centerStart, child: BrandMark()),
+            const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: BrandMark()),
             const SizedBox(height: 20),
             const _StoryBanner(),
             const SizedBox(height: 28),
@@ -140,31 +143,34 @@ class _AuthScreenState extends State<AuthScreen> {
                   // password textField
                   _FieldLabel(l.authPassword),
                   TextFormField(
-                    controller: _password,
-                    obscureText: true,
-                    textInputAction: _isSignUp ? TextInputAction.next : TextInputAction.done,
-                    onFieldSubmitted: _isSignUp ? null : (_) => _submit(),
-                    decoration: InputDecoration(hintText: l.authPasswordHint),
-                    validator: _validatePassword
-                  ),
+                      controller: _password,
+                      obscureText: true,
+                      textInputAction: _isSignUp
+                          ? TextInputAction.next
+                          : TextInputAction.done,
+                      onFieldSubmitted: _isSignUp ? null : (_) => _submit(),
+                      decoration: InputDecoration(hintText: l.authPasswordHint),
+                      validator: _validatePassword),
                   if (_isSignUp) ...[
                     const SizedBox(height: 14),
                     _FieldLabel(l.authConfirmPassword),
                     TextFormField(
-                      controller: _passwordConfirm,
-                      obscureText: true,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(hintText: l.authConfirmPasswordHint),
-                      validator: _validatePasswordConfirm
-                    ),
+                        controller: _passwordConfirm,
+                        obscureText: true,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _submit(),
+                        decoration: InputDecoration(
+                            hintText: l.authConfirmPasswordHint),
+                        validator: _validatePasswordConfirm),
                   ],
                 ],
               ),
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: TextStyle(color: colors.alert, fontWeight: FontWeight.w600)),
+              Text(_error!,
+                  style: TextStyle(
+                      color: colors.alert, fontWeight: FontWeight.w600)),
             ],
             const SizedBox(height: 18),
             AppButton(
@@ -187,7 +193,8 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               const SizedBox(height: 16),
               _GoogleButton(
-                label: _isSignUp ? l.authSignUpWithGoogle : l.authSignInWithGoogle,
+                label:
+                    _isSignUp ? l.authSignUpWithGoogle : l.authSignInWithGoogle,
                 onPressed: busy ? null : _signInWithGoogle,
               ),
             ],
@@ -215,7 +222,8 @@ class _AuthScreenState extends State<AuthScreen> {
               variant: AppButtonVariant.secondary,
               expand: true,
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const PairDeviceScreen()),
+                MaterialPageRoute<void>(
+                    builder: (_) => const PairDeviceScreen()),
               ),
             ),
           ],
@@ -264,7 +272,8 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+      child: Text(text,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
     );
   }
 }
@@ -302,7 +311,8 @@ class _StoryBanner extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             l.authBannerTitle,
-            style: AppTheme.display(fontSize: 30, color: Colors.white, letterSpacing: -1.2),
+            style: AppTheme.display(
+                fontSize: 30, color: Colors.white, letterSpacing: -1.2),
           ),
           const SizedBox(height: 8),
           Text(
@@ -321,7 +331,8 @@ class _GoogleButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  static const _logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
+  static const _logo =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
       '<path fill="#4285f4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/>'
       '<path fill="#34a853" d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2A20 20 0 0 0 24 44Z"/>'
       '<path fill="#fbbc05" d="M12.6 27.9a12 12 0 0 1 0-7.8v-5.2H5.8a20 20 0 0 0 0 18.2l6.8-5.2Z"/>'

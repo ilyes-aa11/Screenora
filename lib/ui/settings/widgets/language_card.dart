@@ -19,13 +19,15 @@ class LanguageCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final l = context.l10n;
     final settings = context.read<SettingsCubit>();
-    final selected = context.select<SettingsCubit, AppLanguage>((cubit) => cubit.state.language);
+    final selected = context
+        .select<SettingsCubit, AppLanguage>((cubit) => cubit.state.language);
 
     // What "Phone language" resolves to right now (English if the phone's
     // language isn't supported).
     final deviceLocales = View.of(context).platformDispatcher.locales;
     final deviceLanguage = AppLanguage.fromCode(
-      resolveAppLocale(deviceLocales, AppLocalizations.supportedLocales).languageCode,
+      resolveAppLocale(deviceLocales, AppLocalizations.supportedLocales)
+          .languageCode,
     );
 
     return AppCard(
@@ -98,7 +100,8 @@ class _LanguageOption extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: textTheme.titleSmall),
-                    if (subtitle != null) Text(subtitle!, style: textTheme.bodySmall),
+                    if (subtitle != null)
+                      Text(subtitle!, style: textTheme.bodySmall),
                   ],
                 ),
               ),
@@ -110,9 +113,13 @@ class _LanguageOption extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: selected ? colors.accent : Colors.transparent,
-                  border: Border.all(color: selected ? colors.accent : colors.line, width: 1.5),
+                  border: Border.all(
+                      color: selected ? colors.accent : colors.line,
+                      width: 1.5),
                 ),
-                child: selected ? SvgIcon(AppIcon.check, size: 14, color: colors.buttonInk) : null,
+                child: selected
+                    ? SvgIcon(AppIcon.check, size: 14, color: colors.buttonInk)
+                    : null,
               ),
             ],
           ),

@@ -8,6 +8,7 @@ import '../models/schedule.dart';
 import '../models/session.dart';
 import '../models/tracked_app.dart';
 import '../repositories/family_repository.dart';
+import '../services/push_service.dart';
 import 'api_client.dart';
 
 /// Child profiles on the Screenora server (`/child`, `/…/parental`).
@@ -15,14 +16,23 @@ import 'api_client.dart';
 /// Parent calls need an account token with `mode: parental` (family mode on).
 /// A child device uses its device token. Device alerts aren't on the server
 /// yet, so that switch stays on this phone.
+///
+/// Changes reach the other phone as push messages ([PushService]): a child
+/// phone applies new rules natively, even while Screenora is closed.
 class ApiFamilyRepository implements FamilyRepository {
-  ApiFamilyRepository(this._api, this._store);
+  ApiFamilyRepository(this._api, this._store, {PushService push = const PushService()}) : _push = push;
 
-  /// A phone that checked in this recently counts as active.
-  static const activeWindow = Duration(minutes: 10);
+  /// A phone that checked in this recently counts as active. A child phone
+  /// checks in when the app is used, and natively at most every 15 minutes
+  /// while its screen is on.
+  static const activeWindow = Duration(minutes: 20);
 
   final ApiClient _api;
   final LocalStore _store;
+  final PushService _push;
+
+  /// Session token and push token last registered, to skip registering again.
+  String? _registeredPush;
 
   /// Last installed-app list sent by this child device, to skip resending it,
   /// and the device token it was sent with. A re-link gets a new device on the
@@ -47,7 +57,7 @@ class ApiFamilyRepository implements FamilyRepository {
       final me = await _api.get('/child/device/me');
       // 401/403: the token was revoked (unlinked or re-linked elsewhere).
       if (me.statusCode == 401 || me.statusCode == 403) {
-        _reportedApps = _reportedFor = null;
+        _reportedApps = _reportedFor = _registeredPush = null;
         await _store.remove(StorageKeys.pairedChild);
         return null;
       }
@@ -55,17 +65,22 @@ class ApiFamilyRepository implements FamilyRepository {
       final rules = await _api.get('/child/device/rules');
       _check(rules, 200);
 
+      final identity = ApiClient.decode(me);
       final child = _profileFrom(
         {
           ...ApiClient.decode(rules),
           'profileId': session.profileId,
-          'childName': ApiClient.decode(me)['childName'],
+          'childName': identity['childName'],
           'linked': true,
         },
-        '',
+        identity['parentEmail'] as String? ?? '',
         const {},
       );
       await _store.write(StorageKeys.pairedChild, child.toJson());
+      // Lets the native side fetch new rules itself when a push arrives while
+      // the app is closed.
+      final token = session.token;
+      if (token != null) await _push.setRemoteRulesSource(_api.baseUrl, token);
       return child;
     } on Object catch (error) {
       // Offline: keep enforcing the last rules we got.
@@ -180,6 +195,38 @@ class ApiFamilyRepository implements FamilyRepository {
     // Deleting the account on the server cascades to its child profiles.
     await _store.remove(StorageKeys.childAlerts);
   }
+
+  @override
+  Stream<void> get remoteChanges => _push.events.map((_) {});
+
+  @override
+  Future<void> registerPushToken(Session session) async {
+    final sessionToken = _sessionToken(session);
+    if (sessionToken == null) return;
+    final pushToken = await _push.getToken();
+    if (pushToken == null) return;
+    final key = '$sessionToken|$pushToken';
+    if (key == _registeredPush) return;
+
+    final path = session is ChildSession ? '/child/device/push-token' : '/account/push-token';
+    _check(await _api.put(path, {'token': pushToken}), 200);
+    _registeredPush = key;
+  }
+
+  @override
+  Future<void> unregisterPushToken(Session session) async {
+    _registeredPush = null;
+    // A child phone stays registered: it can't sign itself out on the server.
+    if (session is! PersonalSession || session.token == null) return;
+    final pushToken = await _push.getToken();
+    if (pushToken == null) return;
+    _check(await _api.delete('/account/push-token', {'token': pushToken}), 200);
+  }
+
+  static String? _sessionToken(Session session) => switch (session) {
+        PersonalSession(:final token) => token,
+        ChildSession(:final token) => token,
+      };
 
   /// A server profile (from `/child/profiles`, or a child's own rules) as a [ChildProfile].
   static ChildProfile _profileFrom(

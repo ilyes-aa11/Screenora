@@ -17,7 +17,8 @@ class AppearanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final settings = context.read<SettingsCubit>();
-    final themeMode = context.select<SettingsCubit, ThemeMode>((cubit) => cubit.state.themeMode);
+    final themeMode = context
+        .select<SettingsCubit, ThemeMode>((cubit) => cubit.state.themeMode);
     final l = context.l10n;
 
     return AppCard(
@@ -66,7 +67,8 @@ class AppearanceCard extends StatelessWidget {
 }
 
 class _ThemeOption extends StatelessWidget {
-  const _ThemeOption({required this.mode, required this.selected, required this.onTap});
+  const _ThemeOption(
+      {required this.mode, required this.selected, required this.onTap});
 
   final ThemeMode mode;
   final bool selected;
@@ -99,7 +101,9 @@ class _ThemeOption extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Preview(palette: preview, icon: isLight ? AppIcon.daylight : AppIcon.moonStars),
+              _Preview(
+                  palette: preview,
+                  icon: isLight ? AppIcon.daylight : AppIcon.moonStars),
               const SizedBox(height: 10),
               Row(
                 children: [
@@ -112,7 +116,9 @@ class _ThemeOption extends StatelessWidget {
                           style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
                         Text(
-                          isLight ? l.appearanceLightDetail : l.appearanceDarkDetail,
+                          isLight
+                              ? l.appearanceLightDetail
+                              : l.appearanceDarkDetail,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -124,7 +130,8 @@ class _ThemeOption extends StatelessWidget {
                     child: CircleAvatar(
                       radius: 11,
                       backgroundColor: colors.accent,
-                      child: SvgIcon(AppIcon.check, size: 14, color: colors.buttonInk),
+                      child: SvgIcon(AppIcon.check,
+                          size: 14, color: colors.buttonInk),
                     ),
                   ),
                 ],

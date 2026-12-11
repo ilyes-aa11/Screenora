@@ -499,16 +499,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountDeleted => 'تم حذف الحساب';
 
   @override
-  String get accountUnlinkTitle => 'إلغاء ربط هذا الجهاز؟';
-
-  @override
-  String get accountUnlinkMessage =>
-      'ستحتاج إلى رمز الربط من والدك لربطه مرة أخرى.';
-
-  @override
-  String get accountUnlinkConfirm => 'إلغاء ربط الجهاز';
-
-  @override
   String get accountProfile => 'الملف الشخصي';
 
   @override
@@ -595,9 +585,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountActions => 'إجراءات الحساب';
-
-  @override
-  String get accountUnlinkDevice => 'إلغاء ربط هذا الجهاز';
 
   @override
   String get loadErrorTitle => 'حدث خطأ ما';

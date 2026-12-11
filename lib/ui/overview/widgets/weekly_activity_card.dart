@@ -17,7 +17,8 @@ enum _Period { thisWeek, lastWeek }
 
 /// Bar chart of daily screen time. Tap a bar to see that day's total.
 class WeeklyActivityCard extends StatefulWidget {
-  const WeeklyActivityCard({super.key, required this.totalMinutes, required this.dailyGoal});
+  const WeeklyActivityCard(
+      {super.key, required this.totalMinutes, required this.dailyGoal});
 
   final int totalMinutes;
   final int dailyGoal;
@@ -48,8 +49,9 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
         ? activity.currentWeekWithToday(widget.totalMinutes, now)
         : activity.previousWeek;
     final recorded = days.whereType<int>().toList();
-    final average =
-        recorded.isEmpty ? 0 : (recorded.reduce((a, b) => a + b) / recorded.length).round();
+    final average = recorded.isEmpty
+        ? 0
+        : (recorded.reduce((a, b) => a + b) / recorded.length).round();
 
     final selectedDate = activity.weekStart.add(
       Duration(days: _selectedDay - (_period == _Period.lastWeek ? 7 : 0)),
@@ -63,7 +65,10 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
           Row(
             children: [
               Expanded(
-                child: CardTitle(icon: AppIcon.chart, title: l.weeklyTitle, tone: Tone.accent),
+                child: CardTitle(
+                    icon: AppIcon.chart,
+                    title: l.weeklyTitle,
+                    tone: Tone.accent),
               ),
               _PeriodMenu(
                 value: _period,
@@ -77,7 +82,8 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
           const SizedBox(height: 14),
           Text(
             Formatters.duration(average),
-            style: AppTheme.display(fontSize: 28, color: colors.ink, letterSpacing: -1),
+            style: AppTheme.display(
+                fontSize: 28, color: colors.ink, letterSpacing: -1),
           ),
           Text(l.weeklyAverage, style: textTheme.bodySmall),
           const SizedBox(height: 16),
@@ -94,9 +100,12 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
                       label: Formatters.weekdayShort(i),
                       fraction: days[i] == null
                           ? null
-                          : (days[i]! / _chartMaxMinutes).clamp(0.0, 1.0).toDouble(),
+                          : (days[i]! / _chartMaxMinutes)
+                              .clamp(0.0, 1.0)
+                              .toDouble(),
                       selected: i == _selectedDay,
-                      overGoal: widget.dailyGoal > 0 && (days[i] ?? 0) > widget.dailyGoal,
+                      overGoal: widget.dailyGoal > 0 &&
+                          (days[i] ?? 0) > widget.dailyGoal,
                       onTap: () => setState(() => _selectedDay = i),
                     ),
                   ),
@@ -115,11 +124,13 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
                 Container(
                   width: 8,
                   height: 8,
-                  decoration: BoxDecoration(color: colors.chartActive, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                      color: colors.chartActive, shape: BoxShape.circle),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                    child: Text(Formatters.longDate(selectedDate), style: textTheme.bodyMedium)),
+                    child: Text(Formatters.longDate(selectedDate),
+                        style: textTheme.bodyMedium)),
                 Text(
                   selectedMinutes == null
                       ? l.weeklyNoActivity
@@ -164,7 +175,8 @@ class _PeriodMenu extends StatelessWidget {
           children: [
             Text(
               value == _Period.thisWeek ? l.weeklyThisWeek : l.weeklyLastWeek,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+              style:
+                  const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
             ),
             const SizedBox(width: 4),
             SvgIcon(AppIcon.down, size: 14, color: colors.muted),

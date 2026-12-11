@@ -16,6 +16,8 @@ import '../widgets/app_card.dart';
 import '../widgets/common.dart';
 import '../widgets/dialogs.dart';
 import 'widgets/pairing_card.dart';
+import '../home/home_refresh.dart';
+import '../widgets/refreshable.dart';
 
 /// Everything a parent manages for one child: pairing, alerts, limits, schedules.
 class ChildDetailScreen extends StatefulWidget {
@@ -34,6 +36,14 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
     final family = context.read<FamilyCubit>();
     final child = family.state.findChild(widget.childId);
     if (child != null) _guard(family.loadChildApps(child));
+  }
+
+  /// Pull-to-refresh: the child's status and rules, then the apps on their phone.
+  Future<void> _refresh(ChildProfile child) async {
+    final family = context.read<FamilyCubit>();
+    await HomeRefresh.run(context);
+    await _guard(
+        family.loadChildApps(family.state.findChild(child.id) ?? child));
   }
 
   /// Runs a save and tells the parent if it didn't go through.
@@ -85,7 +95,8 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
           after.findChild(widget.childId)?.linked == true,
       listener: (context, state) {
         final child = state.findChild(widget.childId);
-        if (child != null) _guard(context.read<FamilyCubit>().loadChildApps(child));
+        if (child != null)
+          _guard(context.read<FamilyCubit>().loadChildApps(child));
       },
       child: Builder(builder: _buildContent),
     );
@@ -109,8 +120,12 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
     // otherwise (offline, same phone) this device's apps.
     final known = familyState.childApps.containsKey(child.id);
     final reported = familyState.childApps[child.id];
-    final source = known && reported != null ? reported : (known ? usage : const <TrackedApp>[]);
-    final childApps = [for (final app in source) app.withLimit(child.limits[app.appId])];
+    final source = known && reported != null
+        ? reported
+        : (known ? usage : const <TrackedApp>[]);
+    final childApps = [
+      for (final app in source) app.withLimit(child.limits[app.appId])
+    ];
     final total = childApps.fold<int>(0, (sum, app) => sum + app.minutesUsed);
     final deviceName = child.deviceName;
 
@@ -120,82 +135,90 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
       ),
       body: SafeArea(
         top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          children: [
-            if (!child.linked || child.hasLivePairingCode()) ...[
-              PairingCard(
-                child: child,
-                onCreateCode: () => _guard(family.regeneratePairingCode(child.id)),
+        child: Refreshable(
+          onRefresh: () => _refresh(child),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            children: [
+              if (!child.linked || child.hasLivePairingCode()) ...[
+                PairingCard(
+                  child: child,
+                  onCreateCode: () =>
+                      _guard(family.regeneratePairingCode(child.id)),
+                ),
+                const SizedBox(height: 16),
+              ],
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SectionHeader(title: l.childDeviceControls),
+                    if (child.linked && deviceName != null) ...[
+                      Footnote(l.childLinkedDevice(deviceName)),
+                      const SizedBox(height: 8),
+                    ],
+                    SwitchRow(
+                      icon: AppIcon.bell,
+                      title: l.childDeviceAlerts,
+                      subtitle: l.childDeviceAlertsDetail(child.name),
+                      value: child.alertsEnabled,
+                      onChanged: (value) =>
+                          _guard(family.setAlertsEnabled(child, value)),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppButton(
+                            label: l.childSignOut,
+                            variant: AppButtonVariant.secondary,
+                            onPressed: () => _signChildOut(child),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: AppButton(
+                            label: l.childRemove,
+                            variant: AppButtonVariant.danger,
+                            onPressed: () => _removeChild(child),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-            ],
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SectionHeader(title: l.childDeviceControls),
-                  if (child.linked && deviceName != null) ...[
-                    Footnote(l.childLinkedDevice(deviceName)),
-                    const SizedBox(height: 8),
-                  ],
-                  SwitchRow(
-                    icon: AppIcon.bell,
-                    title: l.childDeviceAlerts,
-                    subtitle: l.childDeviceAlertsDetail(child.name),
-                    value: child.alertsEnabled,
-                    onChanged: (value) => _guard(family.setAlertsEnabled(child, value)),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          label: l.childSignOut,
-                          variant: AppButtonVariant.secondary,
-                          onPressed: () => _signChildOut(child),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: AppButton(
-                          label: l.childRemove,
-                          variant: AppButtonVariant.danger,
-                          onPressed: () => _removeChild(child),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              if (known && childApps.isEmpty) ...[
+                Footnote(l.childAppsPending(child.name)),
+                const SizedBox(height: 8),
+              ],
+              AppLimitsView(
+                apps: childApps,
+                totalMinutes: total,
+                dailyGoal: child.dailyGoal,
+                onGoalChanged: (goal) =>
+                    _guard(family.setDailyGoal(child, goal)),
+                onLimitChanged: (app, limit) async {
+                  try {
+                    await family.setAppLimit(child, app.appId, limit);
+                    Toast.show(limitSavedMessage(app.name, limit));
+                  } catch (_) {
+                    Toast.show(L10n.current.familySaveFailed);
+                  }
+                },
               ),
-            ),
-            const SizedBox(height: 16),
-            if (known && childApps.isEmpty) ...[
-              Footnote(l.childAppsPending(child.name)),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
+              SchedulesSection(
+                title: l.childSchedules(child.name),
+                schedules: child.schedules,
+                apps: source,
+                onChanged: (schedules) =>
+                    _guard(family.saveSchedules(child, schedules)),
+              ),
             ],
-            AppLimitsView(
-              apps: childApps,
-              totalMinutes: total,
-              dailyGoal: child.dailyGoal,
-              onGoalChanged: (goal) => _guard(family.setDailyGoal(child, goal)),
-              onLimitChanged: (app, limit) async {
-                try {
-                  await family.setAppLimit(child, app.appId, limit);
-                  Toast.show(limitSavedMessage(app.name, limit));
-                } catch (_) {
-                  Toast.show(L10n.current.familySaveFailed);
-                }
-              },
-            ),
-            const SizedBox(height: 16),
-            SchedulesSection(
-              title: l.childSchedules(child.name),
-              schedules: child.schedules,
-              apps: source,
-              onChanged: (schedules) => _guard(family.saveSchedules(child, schedules)),
-            ),
-          ],
+          ),
         ),
       ),
     );

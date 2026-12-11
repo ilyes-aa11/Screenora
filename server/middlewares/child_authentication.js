@@ -46,6 +46,7 @@ async function authenticateChildDevice(req, res, next) {
     req.childProfileId = profile.profileId;
     req.parentId = profile.parentId;
     req.childName = profile.childName;
+    req.parentEmail = profile.parentEmail;
     next();
 }
 

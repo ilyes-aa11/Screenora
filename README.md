@@ -56,7 +56,8 @@ lib/
 │   ├── models/               Plain Dart models with fromJson / toJson
 │   ├── repositories/         ⭐ Abstract interfaces the app depends on
 │   ├── api/                  Server implementations (used when API_URL is set)
-│   └── local/                Offline implementations (SharedPreferences + the device)
+│   ├── local/                Offline implementations (SharedPreferences + the device)
+│   └── services/             Platform-channel wrappers (apps, blocker, device info, push)
 │
 ├── state/                    Cubits (flutter_bloc), one folder each: <name>_cubit.dart + <name>_state.dart
 │   ├── session/              Sign in / out, pairing, delete account
@@ -111,6 +112,20 @@ the ID token, then signs in, links Google to the account with the same email,
 or creates a password-less account (it can set a password later, and deleting
 it is confirmed by picking the Google account again).
 
+**Instant updates (push)** use Firebase Cloud Messaging. Put the Firebase
+project's `android/app/google-services.json` in place, and on the server save
+the service-account key (Firebase console → Project settings → Service
+accounts) as `server/firebase-service-accounts.json` (git-ignored) and set
+`FIREBASE_SERVICE_ACCOUNT=./firebase-service-accounts.json` in `server/.env`.
+The server then sends data-only messages: `rules_changed` / `unlinked` to a
+child phone when the parent edits its rules or unlinks it, `child_updated` to
+the parent when a child links or reports its apps. Messages are received
+natively (`PushService.kt`): a child phone fetches and applies the new rules
+itself (`RemoteRules.kt`), even while Screenora is closed, and a running app
+refreshes its screens. Without the key everything still works, and changes
+show up when the app is opened. Existing databases need
+`server/database/migrations/003_push_tokens.sql`.
+
 To move the rest (settings, notifications) to the server,
 write another `Api…Repository` that takes the shared `ApiClient`. It adds the
 saved session's token to every request, and `ApiClient.errorFrom` turns an
@@ -133,8 +148,9 @@ in inside the `backendConfigured` branch of `app_dependencies.dart`.
 | `setAppLimit` | `PUT` / `DELETE /app_limit/parental/:id/:packageName` `{limit}` (0 = blocked) |
 | `saveSchedules` | `PUT /scheduled_window/parental/:id` `{schedules}` (replaces all) |
 | `ScreenTimeRepository` (personal, synced) | `GET /account/rules` → `{dailyGoal, limits, schedules}` · `PUT` / `DELETE /app_limit/personal/:packageName` · `PUT /screen_limit/personal` · `PUT /scheduled_window/personal` `{schedules}` |
-| `fetchForChild` (child device) | `GET /child/device/me` (403 = unlinked) + `GET /child/device/rules` |
+| `fetchForChild` (child device) | `GET /child/device/me` (name, parent email; 403 = unlinked) + `GET /child/device/rules` |
 | `reportDevice` (child device) | `PATCH /child/device` (heartbeat) + `PUT /child/device/packages` when the app list changes |
+| `registerPushToken / unregisterPushToken` | `PUT` / `DELETE /account/push-token` `{token}` (adult) · `PUT /child/device/push-token` `{token}` (child device) |
 
 JSON shapes are exactly what each model's `toJson()` produces (see
 `lib/data/models/`). Schedule times are `"HH:mm"`, weekdays are `0` (Monday)
@@ -143,8 +159,15 @@ to `6` (Sunday), and an app limit of `null` means no rule, `0` means blocked.
 ## Notes on behaviour
 
 - **Child devices are read-only.** A paired child sees the rules their parent
-  set. For testing on one phone, the child's Profile screen has
-  *Unlink this device*.
+  set and their parent's email, and cannot unlink or sign out: only the parent
+  can, with *Sign child out* on the child's card.
+- **Rule changes reach a child device within seconds**, through a push
+  message, whether Screenora is open, in the background or closed: the native
+  side fetches and enforces the new rules on its own. If a push is missed
+  (Doze, an aggressive battery saver), the blocker re-checks when the screen
+  comes on, at most every 15 minutes. The apps don't poll the server: they
+  refresh on push, on resume, and with a pull to refresh (Overview, App
+  limits, Schedules, Children and a child's detail screen all support it).
 - **Without a backend** any email and password sign in (the name given at
   sign-up is kept per email), and pairing only works on the same phone: create
   a child as the parent, sign out, then choose *Link a child device* and enter
