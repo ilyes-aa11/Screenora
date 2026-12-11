@@ -18,6 +18,9 @@ app.use('/screen_limit', require('./routers/screen_limit'));
 app.use('/scheduled_window', require('./routers/scheduled_window'));
 app.use('/child', require('./routers/child'));
 
+// HEALTH CHECK ROUTE
+app.get('/health-check', (req, res) => res.status(200).send('ok'));
+
 app.listen(port, '0.0.0.0', () => {
     console.log(`Server is running on port ${port}`);
 });
