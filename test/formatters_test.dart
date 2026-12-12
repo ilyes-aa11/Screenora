@@ -14,6 +14,13 @@ void main() {
     expect(Formatters.clockTime(12 * 60 + 5), '12:05 PM');
   });
 
+  test('weekdays count from Sunday', () {
+    expect([for (var day = 0; day < 7; day++) Formatters.weekdayMini(day)],
+        ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']);
+    expect(Formatters.longDate(DateTime(2026, 12, 13)), 'Sunday, Dec 13');
+    expect(Formatters.longDate(DateTime(2026, 12, 12)), 'Saturday, Dec 12');
+  });
+
   test('countdown pads seconds', () => expect(Formatters.countdown(1499), '24:59'));
 
   test('initials takes the first two words', () {

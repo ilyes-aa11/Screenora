@@ -1774,6 +1774,12 @@ abstract class AppLocalizations {
   /// **'This child profile no longer exists.'**
   String get childNoLongerExists;
 
+  /// No description provided for @childTabDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get childTabDevice;
+
   /// No description provided for @childDeviceControls.
   ///
   /// In en, this message translates to:

@@ -471,6 +471,7 @@
   },
   "childRemove": "Remove child",
   "childNoLongerExists": "This child profile no longer exists.",
+  "childTabDevice": "Device",
   "childDeviceControls": "Device controls",
   "childDeviceAlerts": "Device alerts",
   "childDeviceAlertsDetail": "Alert me if {name}’s device connection is lost.",

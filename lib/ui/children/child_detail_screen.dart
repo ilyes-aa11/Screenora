@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/icons/app_icon.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/toast.dart';
 import '../../data/models/child_profile.dart';
 import '../../data/models/tracked_app.dart';
@@ -19,7 +20,8 @@ import 'widgets/pairing_card.dart';
 import '../home/home_refresh.dart';
 import '../widgets/refreshable.dart';
 
-/// Everything a parent manages for one child: pairing, alerts, limits, schedules.
+/// Everything a parent manages for one child, in three tabs that stay in
+/// reach: app limits, schedules, and the device (pairing, alerts, sign-out).
 class ChildDetailScreen extends StatefulWidget {
   const ChildDetailScreen({super.key, required this.childId});
 
@@ -127,98 +129,168 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
       for (final app in source) app.withLimit(child.limits[app.appId])
     ];
     final total = childApps.fold<int>(0, (sum, app) => sum + app.minutesUsed);
-    final deviceName = child.deviceName;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(child.name, style: Theme.of(context).textTheme.titleLarge),
-      ),
-      body: SafeArea(
-        top: false,
-        child: Refreshable(
-          onRefresh: () => _refresh(child),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+    final colors = context.colors;
+    return DefaultTabController(
+      length: 3,
+      // Until a phone is linked, pairing it comes first.
+      initialIndex: child.linked ? 0 : 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title:
+              Text(child.name, style: Theme.of(context).textTheme.titleLarge),
+          bottom: TabBar(
+            labelColor: colors.accent,
+            unselectedLabelColor: colors.muted,
+            indicatorColor: colors.accent,
+            dividerColor: colors.line,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+            labelStyle:
+                const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+            unselectedLabelStyle:
+                const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+            tabs: [
+              _tab(l.tabAppLimits),
+              _tab(l.tabSchedules),
+              _tab(l.childTabDevice),
+            ],
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          child: TabBarView(
             children: [
-              if (!child.linked || child.hasLivePairingCode()) ...[
-                PairingCard(
-                  child: child,
-                  onCreateCode: () =>
-                      _guard(family.regeneratePairingCode(child.id)),
-                ),
-                const SizedBox(height: 16),
-              ],
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SectionHeader(title: l.childDeviceControls),
-                    if (child.linked && deviceName != null) ...[
-                      Footnote(l.childLinkedDevice(deviceName)),
-                      const SizedBox(height: 8),
-                    ],
-                    SwitchRow(
-                      icon: AppIcon.bell,
-                      title: l.childDeviceAlerts,
-                      subtitle: l.childDeviceAlertsDetail(child.name),
-                      value: child.alertsEnabled,
-                      onChanged: (value) =>
-                          _guard(family.setAlertsEnabled(child, value)),
-                    ),
+              _TabPage(
+                onRefresh: () => _refresh(child),
+                children: [
+                  if (known && childApps.isEmpty) ...[
+                    Footnote(l.childAppsPending(child.name)),
                     const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppButton(
-                            label: l.childSignOut,
-                            variant: AppButtonVariant.secondary,
-                            onPressed: () => _signChildOut(child),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: AppButton(
-                            label: l.childRemove,
-                            variant: AppButtonVariant.danger,
-                            onPressed: () => _removeChild(child),
-                          ),
-                        ),
-                      ],
-                    ),
                   ],
-                ),
+                  AppLimitsView(
+                    apps: childApps,
+                    totalMinutes: total,
+                    dailyGoal: child.dailyGoal,
+                    onGoalChanged: (goal) =>
+                        _guard(family.setDailyGoal(child, goal)),
+                    onLimitChanged: (app, limit) async {
+                      try {
+                        await family.setAppLimit(child, app.appId, limit);
+                        Toast.show(limitSavedMessage(app.name, limit));
+                      } catch (_) {
+                        Toast.show(L10n.current.familySaveFailed);
+                      }
+                    },
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              if (known && childApps.isEmpty) ...[
-                Footnote(l.childAppsPending(child.name)),
-                const SizedBox(height: 8),
-              ],
-              AppLimitsView(
-                apps: childApps,
-                totalMinutes: total,
-                dailyGoal: child.dailyGoal,
-                onGoalChanged: (goal) =>
-                    _guard(family.setDailyGoal(child, goal)),
-                onLimitChanged: (app, limit) async {
-                  try {
-                    await family.setAppLimit(child, app.appId, limit);
-                    Toast.show(limitSavedMessage(app.name, limit));
-                  } catch (_) {
-                    Toast.show(L10n.current.familySaveFailed);
-                  }
-                },
+              _TabPage(
+                onRefresh: () => _refresh(child),
+                children: [
+                  SchedulesSection(
+                    title: l.childSchedules(child.name),
+                    schedules: child.schedules,
+                    onChanged: (schedules) =>
+                        _guard(family.saveSchedules(child, schedules)),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              SchedulesSection(
-                title: l.childSchedules(child.name),
-                schedules: child.schedules,
-                onChanged: (schedules) =>
-                    _guard(family.saveSchedules(child, schedules)),
+              _TabPage(
+                onRefresh: () => _refresh(child),
+                children: [
+                  if (!child.linked || child.hasLivePairingCode()) ...[
+                    PairingCard(
+                      child: child,
+                      onCreateCode: () =>
+                          _guard(family.regeneratePairingCode(child.id)),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  _deviceControls(child),
+                ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// A tab that shrinks its label rather than cutting it off.
+  static Widget _tab(String label) =>
+      Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)));
+
+  Widget _deviceControls(ChildProfile child) {
+    final family = context.read<FamilyCubit>();
+    final l = context.l10n;
+    final deviceName = child.deviceName;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(title: l.childDeviceControls),
+          if (child.linked && deviceName != null) ...[
+            Footnote(l.childLinkedDevice(deviceName)),
+            const SizedBox(height: 8),
+          ],
+          SwitchRow(
+            icon: AppIcon.bell,
+            title: l.childDeviceAlerts,
+            subtitle: l.childDeviceAlertsDetail(child.name),
+            value: child.alertsEnabled,
+            onChanged: (value) => _guard(family.setAlertsEnabled(child, value)),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: l.childSignOut,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: () => _signChildOut(child),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AppButton(
+                  label: l.childRemove,
+                  variant: AppButtonVariant.danger,
+                  onPressed: () => _removeChild(child),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One tab: scrolls and refreshes by itself, and keeps its scroll position
+/// and search while another tab is shown.
+class _TabPage extends StatefulWidget {
+  const _TabPage({required this.onRefresh, required this.children});
+
+  final Future<void> Function() onRefresh;
+  final List<Widget> children;
+
+  @override
+  State<_TabPage> createState() => _TabPageState();
+}
+
+class _TabPageState extends State<_TabPage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return Refreshable(
+      onRefresh: widget.onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        children: widget.children,
       ),
     );
   }

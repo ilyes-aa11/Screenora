@@ -12,14 +12,15 @@ void main() {
       name: 'Wind-down',
       startMinutes: 22 * 60,
       endMinutes: 7 * 60,
-      weekdays: [0, 1, 2, 3, 4],
+      weekdays: [1, 2, 3, 4, 5],
     );
 
     test('labels', () {
       expect(schedule.timeLabel, '10:00 PM – 7:00 AM');
       expect(schedule.daysLabel, 'Mon – Fri');
-      expect(schedule.toggleDay(5).toggleDay(6).daysLabel, 'Every day');
-      expect(schedule.copyWith(weekdays: [0, 2]).daysLabel, 'Mon, Wed');
+      expect(schedule.toggleDay(0).toggleDay(6).daysLabel, 'Every day');
+      expect(schedule.copyWith(weekdays: [6, 0]).daysLabel, 'Sat – Sun');
+      expect(schedule.copyWith(weekdays: [3, 0, 1]).daysLabel, 'Sun, Mon, Wed');
     });
 
     test('JSON round trip', () {

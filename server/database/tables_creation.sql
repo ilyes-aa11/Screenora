@@ -96,10 +96,10 @@ CREATE TABLE personal_scheduled_windows (
   label             VARCHAR(100)     NOT NULL, -- name of the scheduled window
   start_time        TIME             NOT NULL,
   end_time          TIME             NOT NULL,
-  -- Mon=1 Tue=2 Wed=4 Thu=8 Fri=16 Sat=32 Sun=64 (weekdays=31, weekends=96, all=127); day the window starts on
+  -- Sun=1 Mon=2 Tue=4 Wed=8 Thu=16 Fri=32 Sat=64 (weekdays=62, weekends=65, all=127); day the window starts on
   -- (an overnight window such as 22:00-07:00 belongs to the day it starts)
   days_of_week      TINYINT UNSIGNED NOT NULL DEFAULT 127
-                    COMMENT 'Bitmask: Mon=1 Tue=2 Wed=4 Thu=8 Fri=16 Sat=32 Sun=64',
+                    COMMENT 'Bitmask: Sun=1 Mon=2 Tue=4 Wed=8 Thu=16 Fri=32 Sat=64',
   enabled           TINYINT(1)       NOT NULL DEFAULT 1,
   created_at        TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at        TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -143,9 +143,9 @@ CREATE TABLE parental_scheduled_windows (
   label         VARCHAR(100)     NOT NULL,
   start_time    TIME             NOT NULL,
   end_time      TIME             NOT NULL,
-  -- Mon=1 Tue=2 Wed=4 Thu=8 Fri=16 Sat=32 Sun=64 (weekdays=31, weekends=96, all=127); day the window starts on
+  -- Sun=1 Mon=2 Tue=4 Wed=8 Thu=16 Fri=32 Sat=64 (weekdays=62, weekends=65, all=127); day the window starts on
   days_of_week  TINYINT UNSIGNED NOT NULL DEFAULT 127
-                COMMENT 'Bitmask: Mon=1 Tue=2 Wed=4 Thu=8 Fri=16 Sat=32 Sun=64',
+                COMMENT 'Bitmask: Sun=1 Mon=2 Tue=4 Wed=8 Thu=16 Fri=32 Sat=64',
   enabled       TINYINT(1)       NOT NULL DEFAULT 1,
   created_at    TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

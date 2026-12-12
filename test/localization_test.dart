@@ -40,7 +40,7 @@ void main() {
       name: 'Evening',
       startMinutes: 22 * 60,
       endMinutes: 7 * 60,
-      weekdays: [0, 2],
+      weekdays: [1, 3],
     );
 
     test('French', () {

@@ -6,7 +6,7 @@ import '../../l10n/l10n.dart';
 /// screen limit is reached.
 ///
 /// Times are stored as minutes since midnight. [weekdays] uses
-/// 0 = Monday … 6 = Sunday. A schedule may run past midnight
+/// 0 = Sunday … 6 = Saturday. A schedule may run past midnight
 /// (start 22:00, end 07:00); its weekdays are the days it starts on.
 class Schedule {
   const Schedule({
@@ -35,8 +35,8 @@ class Schedule {
     final l = L10n.current;
     if (sorted.isEmpty) return l.daysNone;
     if (sorted.length == 7) return l.daysEveryDay;
-    if (_sameDays(sorted, const [0, 1, 2, 3, 4])) return l.daysWeekdays;
-    if (_sameDays(sorted, const [5, 6])) return l.daysWeekend;
+    if (_sameDays(sorted, const [1, 2, 3, 4, 5])) return l.daysWeekdays;
+    if (_sameDays(sorted, const [0, 6])) return l.daysWeekend;
     // Arabic uses its own comma.
     final separator = l.localeName == 'ar' ? '، ' : ', ';
     return sorted.map(Formatters.weekdayShort).join(separator);

@@ -8,10 +8,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScheduleWindowTest {
-    private val mon = 0
-    private val fri = 4
-    private val sat = 5
-    private val sun = 6
+    private val sun = 0
+    private val mon = 1
+    private val tue = 2
+    private val fri = 5
+    private val sat = 6
 
     private fun at(day: Int, hour: Int, minute: Int = 0) = ClockTime(day, hour * 60 + minute)
 
@@ -39,15 +40,15 @@ class ScheduleWindowTest {
     }
 
     @Test
-    fun `overnight window wraps from Sunday to Monday`() {
-        assertEquals(60, window("Night", 22, 7, sun).minutesLeft(at(mon, 6)))
+    fun `overnight window wraps from Saturday to Sunday`() {
+        assertEquals(60, window("Night", 22, 7, sat).minutesLeft(at(sun, 6)))
     }
 
     @Test
     fun `window ending at midnight`() {
         val evening = window("Evening", 20, 0, mon)
         assertEquals(1, evening.minutesLeft(at(mon, 23, 59)))
-        assertNull(evening.minutesLeft(at(1, 0)))
+        assertNull(evening.minutesLeft(at(tue, 0)))
     }
 
     @Test
@@ -75,7 +76,7 @@ class ScheduleWindowTest {
             {"id": "4", "name": "Broken", "start": "soon", "end": "11:00", "weekdays": [0]}]}"""
         val rules = BlockingRules.fromJson(JSONObject(json))
 
-        val night = ScheduleWindow("Night", 22 * 60 + 30, 7 * 60 + 5, setOf(mon, sun))
+        val night = ScheduleWindow("Night", 22 * 60 + 30, 7 * 60 + 5, setOf(sun, sat))
         assertEquals(listOf(night), rules.schedules)
         assertTrue("schedules alone keep the blocker running", !rules.isEmpty)
         assertEquals(listOf(night), ScheduleWindow.listFrom(JSONArray(listOf(night.toJson()))))

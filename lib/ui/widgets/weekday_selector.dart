@@ -4,12 +4,12 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../l10n/l10n.dart';
 
-/// Seven day circles (Mo–Su). Tappable when [onToggle] is set,
+/// Seven day circles (Su–Sa). Tappable when [onToggle] is set,
 /// otherwise a read-only summary.
 class WeekdaySelector extends StatelessWidget {
   const WeekdaySelector({super.key, required this.selected, this.onToggle});
 
-  /// Selected days, 0 = Monday.
+  /// Selected days, 0 = Sunday.
   final List<int> selected;
   final ValueChanged<int>? onToggle;
 

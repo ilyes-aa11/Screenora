@@ -20,7 +20,7 @@ function isMinutes(value) {
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // The app's Schedule JSON: { name, start: 'HH:mm', end: 'HH:mm',
-// weekdays: [0..6] (0 = Monday), enabled }. The phone blocks every app while
+// weekdays: [0..6] (0 = Sunday), enabled }. The phone blocks every app while
 // one is running. Overnight windows (start > end) are allowed; weekdays are
 // the days they start on. Returns an error message, or null when valid.
 function scheduleListError(schedules) {
@@ -43,7 +43,7 @@ function scheduleListError(schedules) {
         if (!Array.isArray(weekdays) || weekdays.length === 0 || weekdays.length > 7
             || !weekdays.every((d) => Number.isInteger(d) && d >= 0 && d <= 6)
             || new Set(weekdays).size !== weekdays.length) {
-            return 'weekdays must list between 1 and 7 different days from 0 (Monday) to 6 (Sunday)';
+            return 'weekdays must list between 1 and 7 different days from 0 (Sunday) to 6 (Saturday)';
         }
         if (enabled !== undefined && typeof enabled !== 'boolean') return 'enabled must be a boolean';
     }

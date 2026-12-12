@@ -75,7 +75,7 @@ lib/
     ├── overview/             Dashboard cards
     ├── app_limits/           Limits list, goal card, limit editor
     ├── schedules/            Schedule list and form
-    ├── children/             Family roster and child detail
+    ├── children/             Family roster and child detail (limits / schedules / device tabs)
     ├── settings/             Preferences and appearance
     ├── account/              Profile screen
     └── widgets/              Shared widgets (cards, buttons, badges, inputs…)
@@ -101,8 +101,7 @@ repository keeps personal rules on the phone (so blocking works offline) and
 backs them up to the account: changes are sent as they're made, ones that
 couldn't be sent are retried at the next sign-in, and a new phone restores the
 account's rules. Usage, permissions, the blocker and weekly activity stay
-on the device. On an existing database, run the files in
-`server/database/migrations/` once each, in order.
+on the device. `server/database/tables_creation.sql` is the full current schema.
 
 **Google sign-in** needs an OAuth Web client ID: set it as `GOOGLE_CLIENT_ID`
 in `server/.env` and pass the same value to the app with
@@ -124,8 +123,8 @@ the parent when a child links or reports its apps. Messages are received
 natively (`PushService.kt`): a child phone fetches and applies the new rules
 itself (`RemoteRules.kt`), even while Screenora is closed, and a running app
 refreshes its screens. Without the key everything still works, and changes
-show up when the app is opened. Existing databases need
-`server/database/migrations/003_push_tokens.sql`.
+show up when the app is opened. The push tokens are stored in
+`account_push_token` and `child_device.fcm_token`.
 
 To move the rest (settings, notifications) to the server,
 write another `Api…Repository` that takes the shared `ApiClient`. It adds the
@@ -154,8 +153,8 @@ in inside the `backendConfigured` branch of `app_dependencies.dart`.
 | `registerPushToken / unregisterPushToken` | `PUT` / `DELETE /account/push-token` `{token}` (adult) · `PUT /child/device/push-token` `{token}` (child device) |
 
 JSON shapes are exactly what each model's `toJson()` produces (see
-`lib/data/models/`). Schedule times are `"HH:mm"`, weekdays are `0` (Monday)
-to `6` (Sunday), and an app limit of `null` means no rule, `0` means blocked.
+`lib/data/models/`). Schedule times are `"HH:mm"`, weekdays are `0` (Sunday)
+to `6` (Saturday), and an app limit of `null` means no rule, `0` means blocked.
 
 ## Notes on behaviour
 

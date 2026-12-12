@@ -926,6 +926,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get childNoLongerExists => 'This child profile no longer exists.';
 
   @override
+  String get childTabDevice => 'Device';
+
+  @override
   String get childDeviceControls => 'Device controls';
 
   @override

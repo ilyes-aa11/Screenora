@@ -582,7 +582,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
             <div class="f">session.dart <span class="d">sealed Session → PersonalSession(name, email, token) | ChildSession(profileId, childName, token)</span></div>
             <div class="f">tracked_app.dart <span class="d">app + minutesUsed + limit (null = no rule, 0 = blocked, &gt;0 = minutes)</span></div>
             <div class="f">child_profile.dart <span class="d">ChildProfile + ChildStatus enum</span></div>
-            <div class="f">schedule.dart <span class="d">time window: start/end minutes, weekdays 0=Mon…6=Sun, enabled</span></div>
+            <div class="f">schedule.dart <span class="d">time window: start/end minutes, weekdays 0=Sun…6=Sat, enabled</span></div>
             <div class="f">child_device.dart <span class="d">Android ID + phone name, sent when pairing</span></div>
             <div class="f">weekly_activity.dart · app_notification.dart</div>
           </details>
@@ -623,7 +623,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
           <div class="f">overview/ <span class="d">screen-time ring, weekly chart (device history), top apps, schedule strip, permissions card</span></div>
           <div class="f">app_limits/ <span class="d">daily goal card, searchable app list, limit editor sheet</span></div>
           <div class="f">schedules/ · settings/</div>
-          <div class="f">children/ <span class="d">parent side: child list, ChildDetailScreen (pairing card + QR, rules, sign child out)</span></div>
+          <div class="f">children/ <span class="d">parent side: child list, ChildDetailScreen (three tabs: app limits, schedules, device with pairing card + QR and sign child out)</span></div>
           <div class="f">account/ <span class="d">Profile: details, password, sign out / delete for adults; a child sees their parent’s email and no actions</span></div>
           <div class="f">widgets/ <span class="d">shared: AppCard, AppButton, SvgIcon (mirrorInRtl), UsageMeter, Refreshable (pull-to-refresh), dialogs…</span></div>
         </details>
@@ -654,7 +654,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <div class="f">app_blocker_service_test.dart · app_fetch_service_test.dart · local_screen_time_repository_test.dart</div>
         <div class="f">api_auth_repository_test.dart · api_family_repository_test.dart · synced_screen_time_repository_test.dart <span class="d">server repos against a fake HTTP client</span></div>
         <div class="f">account_password_test.dart · auth_password_validation_test.dart · child_detail_language_test.dart <span class="d">widget tests</span></div>
-        <div class="f">formatters_test.dart · localization_test.dart · models_test.dart · app_language_smoke_test.dart</div>
+        <div class="f">formatters_test.dart · localization_test.dart · models_test.dart · app_language_smoke_test.dart · schedules_section_test.dart · weekly_activity_card_test.dart</div>
       </details>
     </details>
   </div>
@@ -955,7 +955,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <tr><td><code>paired_child</code> · <code>child_alerts</code></td><td>ApiFamilyRepository</td><td>backend only: the child device's last profile (used offline) · <code>{childId: true}</code> device-alert switches</td></tr>
         <tr><td><code>rules_sync:&lt;user&gt;</code></td><td>SyncedScreenTimeRepository</td><td>backend only: <code>"clean"</code> (matches the server) · <code>"dirty"</code> (changes waiting to be sent) · missing (never synced on this phone)</td></tr>
         <tr><td><code>apps:&lt;user&gt;</code></td><td>LocalScreenTimeRepository</td><td><code>{appId: minutes}</code>, limits only. The app list and usage always come fresh from the device. (Old list format is migrated on read.)</td></tr>
-        <tr><td><code>goal:&lt;user&gt;</code> · <code>schedules:&lt;user&gt;</code></td><td>LocalScreenTimeRepository</td><td>int minutes · list of schedule JSON (<code>"HH:mm"</code> times)</td></tr>
+        <tr><td><code>goal:&lt;user&gt;</code> · <code>schedules:&lt;user&gt;</code></td><td>LocalScreenTimeRepository</td><td>int minutes · list of schedule JSON (<code>"HH:mm"</code> times, weekdays 0=Sun)</td></tr>
         <tr><td><code>read:&lt;user&gt;</code> · <code>dismissed:&lt;user&gt;</code></td><td>LocalNotificationRepository</td><td>notification ids read / deleted (last 200). Ids: <code>schedule:&lt;scheduleId&gt;</code>, <code>limit:&lt;appId&gt;:&lt;y-m-d&gt;</code></td></tr>
         <tr><td><em>native</em> <code>screenora_blocker</code> → <code>rules</code>, <code>language</code></td><td>Kotlin (BlockingRules, NativeStrings)</td><td><code>{limits:{pkg:min}, dailyGoal, schedules:[{name, start, end, weekdays}]}</code> · <code>"en" | "ar" | "fr"</code></td></tr>
       </tbody>
@@ -987,7 +987,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <tr><td><code>/account</code></td><td><code>POST /register</code> · <code>POST /login</code> · <code>POST /google</code> · <code>PUT /update-password</code> · <code>PUT /update-mode</code> · <code>DELETE /delete</code> · <strong>app:</strong> <code>PUT|DELETE /push-token</code> <code>{token}</code> (this phone's FCM token) · <strong>app:</strong> <code>GET /rules</code> → the account's own <code>{dailyGoal, limits, schedules}</code></td><td>login returns JWT <code>{id, mode}</code>; update-mode re-issues it (the app swaps it into the session). <code>/google</code> takes a Google ID token: signs in, links Google to the same email, or creates a password-less account (<code>hasPassword: false</code>); such an account sets a password without the old one and confirms delete with a fresh <code>idToken</code></td></tr>
         <tr><td><code>/app_limit</code></td><td><strong>app:</strong> <code>PUT|DELETE /personal/:packageName</code> <code>{limit}</code> (0 = blocked) · <strong>app:</strong> <code>PUT|DELETE /parental/:profileId/:packageName</code> <code>{limit}</code> (0 = blocked) · older <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental</code></td><td>token; parental routes need <code>mode=parental</code></td></tr>
         <tr><td><code>/screen_limit</code></td><td><strong>app:</strong> <code>PUT /personal</code> <code>{limit}</code> (0 = unlimited) · <strong>app:</strong> <code>PUT /parental/:profileId</code> <code>{limit}</code> (0 = unlimited, removes the row) · older <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental</code></td><td>same</td></tr>
-        <tr><td><code>/scheduled_window</code></td><td><strong>app:</strong> <code>PUT /personal</code> <code>{schedules}</code> (replaces all) · <strong>app:</strong> <code>PUT /parental/:profileId</code> <code>{schedules: [Schedule JSON]}</code> (replaces all; weekdays 0=Mon, overnight allowed) · older <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental/:profileId/:windowId</code></td><td>same + body validation</td></tr>
+        <tr><td><code>/scheduled_window</code></td><td><strong>app:</strong> <code>PUT /personal</code> <code>{schedules}</code> (replaces all) · <strong>app:</strong> <code>PUT /parental/:profileId</code> <code>{schedules: [Schedule JSON]}</code> (replaces all; weekdays 0=Sun, overnight allowed) · older <code>POST /parental</code>, <code>GET /parental/:profileId</code>, <code>DELETE /parental/:profileId/:windowId</code></td><td>same + body validation</td></tr>
         <tr><td><code>/child</code> (parent)</td><td><code>POST /profile</code>, <code>GET /profiles</code> (with each profile's <code>dailyGoal</code>, <code>limits</code>, <code>schedules</code>, device name, last seen), <code>DELETE /profile/:id</code>, <code>GET /profile/:id/packages</code>, <code>POST|DELETE /profile/:id/pairing-code</code>, <code>DELETE /profile/:id/device</code></td><td>token + parental</td></tr>
         <tr><td><code>/child</code> (device)</td><td><code>POST /link</code> · <code>GET /device/me</code> · <code>GET /device/rules</code> · <code>PATCH /device</code> · <code>PUT /device/push-token</code> <code>{token}</code> · <code>PUT /device/packages</code></td><td><code>/link</code> is open (the code is the credential) and rate-limited to 10/hour per IP; the rest use the child device token</td></tr>
       </tbody>
@@ -1008,7 +1008,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
   <div class="grid g3 reveal">
     <div class="card"><h4>Accounts</h4><p class="small"><code>account</code> (email, password_hash (NULL for Google-only accounts), google_sub, display_name, parental_mode_enabled)</p></div>
     <div class="card"><h4>Family</h4><p class="small"><code>child_profile</code> (parent_id, child_name, pairing_code + expiry, child_id) · <code>child_device</code> (UUID, android_id, fcm_token, last_seen_at) · <code>child_packages</code></p></div>
-    <div class="card"><h4>Rules</h4><p class="small"><code>personal_*</code> and <code>parental_*</code> versions of <code>screen_limits</code>, <code>app_limits</code> (package_name, 0–1440 min, 0 = blocked) and <code>scheduled_windows</code> (TIME start/end, weekday bitmask Mon=1 … Sun=64)</p></div>
+    <div class="card"><h4>Rules</h4><p class="small"><code>personal_*</code> and <code>parental_*</code> versions of <code>screen_limits</code>, <code>app_limits</code> (package_name, 0–1440 min, 0 = blocked) and <code>scheduled_windows</code> (TIME start/end, weekday bitmask Sun=1 … Sat=64)</p></div>
   </div>
 
   <h3>How the app and server line up</h3>
@@ -1017,7 +1017,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
       <ul>
         <li><strong>Child identity:</strong> a child is its <code>profile_id</code> (<code>ChildProfile.id</code>, <code>ChildSession.profileId</code>). The pairing code is single-use and expires after 15 minutes, so the app never keys anything on it.</li>
         <li><strong>Limits:</strong> keyed by package name everywhere (personal and child), <code>0</code> = blocked. A parent can only limit apps the linked phone reported (<code>child_packages</code>).</li>
-        <li><strong>Schedules:</strong> the app's <code>Schedule</code> JSON goes over the wire as is (weekdays 0=Mon…6=Sun, <code>"HH:mm"</code>, overnight allowed); the server stores a bitmask with bit <em>n</em> = weekday <em>n</em>. Names must be unique (ignoring case); the form checks it too.</li>
+        <li><strong>Schedules:</strong> the app's <code>Schedule</code> JSON goes over the wire as is (weekdays 0=Sun…6=Sat, <code>"HH:mm"</code>, overnight allowed); the server stores a bitmask with bit <em>n</em> = weekday <em>n</em>. Names must be unique (ignoring case); the form checks it too.</li>
         <li><strong>Family mode</strong> is <code>account.parental_mode_enabled</code>, carried in the JWT. Turning it on in Settings calls <code>PUT /account/update-mode</code> and replaces the token in <code>PersonalSession</code>.</li>
         <li><strong>Pairing codes:</strong> offline codes look like <code>SC-1A2B3C4D</code> and never expire, the server's like <code>K7PM2QXA</code>.</li>
       </ul>
@@ -1151,11 +1151,12 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
         <dt>app_fetch_service</dt><dd>channel parsing, permission errors, icon cache</dd>
         <dt>local_screen_time_repo</dt><dd>limits storage and old-format migration</dd>
         <dt>localization / smoke</dt><dd>locale resolution; every tab rendered in ar &amp; fr without overflow; switching language from Settings; pull-to-refresh reloads each tab</dd>
-        <dt>schedules_section</dt><dd>schedule form: unique names, at least one day, in en, ar &amp; fr</dd>
+        <dt>schedules_section</dt><dd>schedule form: unique names, at least one day, in en, ar &amp; fr; days run Sunday to Saturday</dd>
+        <dt>weekly_activity_card</dt><dd>chart bars (Monday first) labelled with the right day</dd>
         <dt>ScheduleWindowTest (Kotlin)</dt><dd>schedule windows (overnight, weekdays), block order, rules JSON. Run with <code>cd android &amp;&amp; ./gradlew :app:testDebugUnitTest</code></dd>
         <dt>formatters / models</dt><dd>durations, clock formats, JSON round-trips</dd>
         <dt>api_* / synced_*</dt><dd>server repositories against a fake HTTP client: routes, payloads, error messages, first sync vs. offline changes</dd>
-        <dt>account_password / auth_password_validation / child_detail_language</dt><dd>password forms, sign-up policy, child detail in ar &amp; fr</dd>
+        <dt>account_password / auth_password_validation / child_detail_language</dt><dd>password forms, sign-up policy, child detail tabs in ar &amp; fr</dd>
       </dl>
       <p class="small muted">Mock SharedPreferences with <code>SharedPreferences.setMockInitialValues({})</code>. Platform channels can be mocked with <code>TestDefaultBinaryMessengerBinding</code>; otherwise the <code>MissingPluginException</code> fallbacks kick in.</p>
     </div>

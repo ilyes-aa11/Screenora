@@ -4,13 +4,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
 
-/** A moment on the phone's clock: [weekday] 0 = Monday … 6 = Sunday, [minute] since midnight. */
+/** A moment on the phone's clock: [weekday] 0 = Sunday … 6 = Saturday, [minute] since midnight. */
 data class ClockTime(val weekday: Int, val minute: Int) {
     companion object {
         fun now(): ClockTime = Calendar.getInstance().let {
             ClockTime(
                 // Calendar counts from Sunday = 1.
-                weekday = (it.get(Calendar.DAY_OF_WEEK) + 5) % 7,
+                weekday = it.get(Calendar.DAY_OF_WEEK) - 1,
                 minute = it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE),
             )
         }
@@ -22,7 +22,7 @@ data class ClockTime(val weekday: Int, val minute: Int) {
  * screen limit is reached.
  *
  * It covers [startMinute] up to, not including, [endMinute]. With a start
- * later than its end it runs past midnight; [weekdays] (0 = Monday) are the
+ * later than its end it runs past midnight; [weekdays] (0 = Sunday) are the
  * days it *starts* on, so a Friday 22:00–07:00 window ends on Saturday morning.
  */
 data class ScheduleWindow(

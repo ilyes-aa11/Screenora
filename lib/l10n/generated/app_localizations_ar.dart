@@ -926,6 +926,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get childNoLongerExists => 'ملف هذا الطفل لم يعد موجودًا.';
 
   @override
+  String get childTabDevice => 'الجهاز';
+
+  @override
   String get childDeviceControls => 'التحكم في الجهاز';
 
   @override

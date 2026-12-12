@@ -6,45 +6,45 @@ import '../../l10n/l10n.dart';
 abstract final class Formatters {
   static AppLocalizations get _l10n => L10n.current;
 
-  /// Full day name. [day] uses 0 = Monday … 6 = Sunday.
+  /// Full day name. [day] uses 0 = Sunday … 6 = Saturday.
   static String weekdayName(int day) {
     final l = _l10n;
     return [
+      l.weekdaySunday,
       l.weekdayMonday,
       l.weekdayTuesday,
       l.weekdayWednesday,
       l.weekdayThursday,
       l.weekdayFriday,
       l.weekdaySaturday,
-      l.weekdaySunday,
     ][day];
   }
 
-  /// `Mon`, `Tue`… [day] uses 0 = Monday.
+  /// `Sun`, `Mon`… [day] uses 0 = Sunday.
   static String weekdayShort(int day) {
     final l = _l10n;
     return [
+      l.weekdayShortSunday,
       l.weekdayShortMonday,
       l.weekdayShortTuesday,
       l.weekdayShortWednesday,
       l.weekdayShortThursday,
       l.weekdayShortFriday,
       l.weekdayShortSaturday,
-      l.weekdayShortSunday,
     ][day];
   }
 
-  /// `Mo`, `Tu`… for small day circles. [day] uses 0 = Monday.
+  /// `Su`, `Mo`… for small day circles. [day] uses 0 = Sunday.
   static String weekdayMini(int day) {
     final l = _l10n;
     return [
+      l.weekdayMiniSunday,
       l.weekdayMiniMonday,
       l.weekdayMiniTuesday,
       l.weekdayMiniWednesday,
       l.weekdayMiniThursday,
       l.weekdayMiniFriday,
       l.weekdayMiniSaturday,
-      l.weekdayMiniSunday,
     ][day];
   }
 
@@ -103,7 +103,7 @@ abstract final class Formatters {
 
   /// `Friday, Oct 24`.
   static String longDate(DateTime date) {
-    return _l10n.longDate(weekdayName(date.weekday - 1), monthShort(date.month), date.day);
+    return _l10n.longDate(weekdayName(date.weekday % 7), monthShort(date.month), date.day);
   }
 
   /// `Alex Morgan` → `AM`.

@@ -934,6 +934,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get childNoLongerExists => 'Ce profil enfant n’existe plus.';
 
   @override
+  String get childTabDevice => 'Appareil';
+
+  @override
   String get childDeviceControls => 'Contrôles de l’appareil';
 
   @override

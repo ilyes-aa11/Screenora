@@ -97,7 +97,8 @@ class _WeeklyActivityCardState extends State<WeeklyActivityCard> {
                 for (var i = 0; i < 7; i++)
                   Expanded(
                     child: _DayBar(
-                      label: Formatters.weekdayShort(i),
+                      // The chart starts on Monday; weekday 0 is Sunday.
+                      label: Formatters.weekdayShort((i + 1) % 7),
                       fraction: days[i] == null
                           ? null
                           : (days[i]! / _chartMaxMinutes)

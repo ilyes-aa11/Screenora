@@ -279,6 +279,7 @@
   "childRemoveMessage": "Cela supprime le profil de {name} et toutes ses règles.",
   "childRemove": "Retirer l’enfant",
   "childNoLongerExists": "Ce profil enfant n’existe plus.",
+  "childTabDevice": "Appareil",
   "childDeviceControls": "Contrôles de l’appareil",
   "childDeviceAlerts": "Alertes de l’appareil",
   "childDeviceAlertsDetail": "M’alerter si l’appareil de {name} perd la connexion.",

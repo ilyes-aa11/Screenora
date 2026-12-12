@@ -2,19 +2,13 @@ const database = require('./database_connection');
 const { weekdaysToMask } = require('../utils/rule_format');
 
 class ScheduledWindowsManager {
-    // weekdays is Sunday-first; the schema uses Mon=1 through Sun=64.
+    // weekdays is 7 booleans, Sunday first, like the bits of the mask.
     getWeekdaysMask(weekdays) {
-        let mask = 0;
-        for (let i = 0; i < weekdays.length; i++) {
-            if (weekdays[i]) {
-                mask |= i === 0 ? 64 : (1 << (i - 1));
-            }
-        }
-        return mask;
+        return weekdays.reduce((mask, on, day) => (on ? mask | (1 << day) : mask), 0);
     }
 
     // Replaces all of the account's own windows in one transaction. Each item
-    // is the app's Schedule JSON (weekdays 0 = Monday ... 6 = Sunday).
+    // is the app's Schedule JSON (weekdays 0 = Sunday ... 6 = Saturday).
     async replacePersonalScheduledWindows(userId, schedules) {
         let connection;
         try {
@@ -91,7 +85,7 @@ class ScheduledWindowsManager {
     }
 
     // Replaces all of a profile's windows in one transaction. Each item is the
-    // app's Schedule JSON (weekdays 0 = Monday ... 6 = Sunday).
+    // app's Schedule JSON (weekdays 0 = Sunday ... 6 = Saturday).
     async replaceParentalScheduledWindows(parentId, profileId, schedules) {
         let connection;
         try {

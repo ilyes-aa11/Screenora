@@ -11,7 +11,9 @@ import 'package:screenora/l10n/l10n.dart';
 import 'package:screenora/state/family/family_cubit.dart';
 import 'package:screenora/state/screen_time/screen_time_cubit.dart';
 import 'package:screenora/state/session/session_cubit.dart';
+import 'package:screenora/ui/app_limits/widgets/app_limits_view.dart';
 import 'package:screenora/ui/children/child_detail_screen.dart';
+import 'package:screenora/ui/schedules/widgets/schedules_section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The child detail screen in the longest (fr) and RTL (ar) languages, for
@@ -79,6 +81,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         final l = lookupAppLocalizations(Locale(code));
+        // A linked child opens on the limits, one without a phone on pairing.
+        if (id == 'linked') {
+          expect(find.byType(AppLimitsView), findsOneWidget);
+          await tester.tap(find.text(l.childTabDevice));
+          await tester.pumpAndSettle();
+        }
         switch (id) {
           case 'none':
             expect(find.text(l.pairingCreateCode), findsOneWidget);
@@ -89,10 +97,18 @@ void main() {
             expect(find.textContaining('Samsung'), findsOneWidget);
         }
 
-        // Scroll through so every card gets laid out.
-        for (var i = 0; i < 6; i++) {
-          await tester.dragFrom(const Offset(196, 420), const Offset(0, -600));
-          await tester.pump(const Duration(milliseconds: 300));
+        // Scroll through each tab so every card gets laid out.
+        for (final tab in [l.childTabDevice, l.tabAppLimits, l.tabSchedules]) {
+          await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text(tab)));
+          await tester.pumpAndSettle();
+          // One tap, with no scrolling, is enough to reach the schedules.
+          if (tab == l.tabSchedules) {
+            expect(find.byType(SchedulesSection).hitTestable(), findsOneWidget);
+          }
+          for (var i = 0; i < 3; i++) {
+            await tester.dragFrom(const Offset(196, 420), const Offset(0, -600));
+            await tester.pump(const Duration(milliseconds: 300));
+          }
         }
         expect(tester.takeException(), isNull);
       });

@@ -68,6 +68,19 @@ void main() {
     });
   }
 
+  testWidgets('Days run from Sunday to Saturday', (tester) async {
+    final saved = await pumpSection(tester, 'en');
+    final days = find.descendant(of: find.byType(WeekdaySelector), matching: find.byType(InkResponse));
+    expect(
+      tester
+          .widgetList<Text>(find.descendant(of: find.byType(WeekdaySelector), matching: find.byType(Text)))
+          .map((text) => text.data),
+      ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+    );
+    await tester.tap(days.last);
+    expect(saved.single.single.daysLabel, 'Sat – Sun');
+  });
+
   testWidgets('Editing keeps the name; the last day cannot be removed', (tester) async {
     final saved = await pumpSection(tester, 'en');
     final l = lookupAppLocalizations(const Locale('en'));

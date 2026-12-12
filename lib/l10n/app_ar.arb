@@ -279,6 +279,7 @@
   "childRemoveMessage": "سيؤدي هذا إلى حذف ملف {name} وكل قواعده.",
   "childRemove": "إزالة الطفل",
   "childNoLongerExists": "ملف هذا الطفل لم يعد موجودًا.",
+  "childTabDevice": "الجهاز",
   "childDeviceControls": "التحكم في الجهاز",
   "childDeviceAlerts": "تنبيهات الجهاز",
   "childDeviceAlertsDetail": "نبّهني إذا انقطع اتصال جهاز {name}.",
