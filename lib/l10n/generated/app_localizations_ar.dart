@@ -630,7 +630,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get profileSheetPreferences => 'التفضيلات';
+  String get profileSheetPreferences => 'إعدادات';
 
   @override
   String overviewHello(String name) {
@@ -1022,7 +1022,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsEyebrow => 'مساحتك';
 
   @override
-  String get settingsTitle => 'التفضيلات';
+  String get settingsTitle => 'إعدادات';
 
   @override
   String get settingsDescription =>
