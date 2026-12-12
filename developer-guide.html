@@ -625,7 +625,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
           <div class="f">schedules/ · settings/</div>
           <div class="f">children/ <span class="d">parent side: child list, ChildDetailScreen (three tabs: app limits, schedules, device with pairing card + QR and sign child out)</span></div>
           <div class="f">account/ <span class="d">Profile: details, password, sign out / delete for adults; a child sees their parent’s email and no actions</span></div>
-          <div class="f">widgets/ <span class="d">shared: AppCard, AppButton, SvgIcon (mirrorInRtl), UsageMeter, Refreshable (pull-to-refresh), dialogs…</span></div>
+          <div class="f">widgets/ <span class="d">shared: AppCard, AppButton, SvgIcon (mirrorInRtl), UsageMeter, Refreshable (pull-to-refresh), BrandMark (logo from <code>assets/images/</code>, light or dark with the theme), dialogs…</span></div>
         </details>
         <details><summary>l10n/ <span class="d">translations</span></summary>
           <div class="f"><span class="star">★</span> app_en.arb · app_ar.arb · app_fr.arb <span class="d">source strings (en is the template)</span></div>
@@ -639,6 +639,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <div class="f">ScreenTimeHelper.kt <span class="d">installed apps, icons, usage-event parsing</span></div>
         <div class="f">BlockerService.kt · BlockChecker.kt · BlockOverlay.kt · BlockingRules.kt · ScheduleWindow.kt · BootReceiver.kt · NativeStrings.kt</div>
         <div class="f">PushService.kt · RemoteRules.kt <span class="d">FCM receiver; a child phone fetches and applies the parent's rules natively</span></div>
+        <div class="f">res/ <span class="d">adaptive launcher icon (mipmap-*), splash logo (light + night), ic_notification status bar icon</span></div>
       </details>
       <details><summary>server/ <span class="d">Node backend (used when the app is built with API_URL)</span></summary>
         <div class="f">main.js <span class="d">Express app, mounts routers</span></div>

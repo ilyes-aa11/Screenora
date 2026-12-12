@@ -42,6 +42,9 @@ the bundled copies.
 ## Project structure
 
 ```
+assets/images/                In-app logo, light and dark (1x to 4x)
+design/app_icon/              Full-size logos and the Play Store icon
+
 lib/
 ├── main.dart                 Entry point
 ├── app.dart                  MaterialApp, themes, BlocProviders

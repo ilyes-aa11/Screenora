@@ -269,7 +269,7 @@ class BlockerService : Service() {
             Notification.Builder(this)
         }
         val notification = builder
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(strings.notificationTitle)
             .setContentText(strings.notificationText)
             .setContentIntent(openApp)
