@@ -20,8 +20,9 @@ function isMinutes(value) {
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // The app's Schedule JSON: { name, start: 'HH:mm', end: 'HH:mm',
-// weekdays: [0..6] (0 = Monday), enabled }. Overnight windows (start > end)
-// are allowed. Returns an error message, or null when valid.
+// weekdays: [0..6] (0 = Monday), enabled }. The phone blocks every app while
+// one is running. Overnight windows (start > end) are allowed; weekdays are
+// the days they start on. Returns an error message, or null when valid.
 function scheduleListError(schedules) {
     if (!Array.isArray(schedules) || schedules.length > 50) {
         return 'schedules must be an array of at most 50 items';
@@ -33,8 +34,10 @@ function scheduleListError(schedules) {
         if (typeof name !== 'string' || name.trim() === '' || name.trim().length > 100) {
             return 'Each schedule needs a name of at most 100 characters';
         }
-        if (names.has(name.trim())) return 'Schedule names must be unique';
-        names.add(name.trim());
+        // The database compares labels without case.
+        const key = name.trim().toLowerCase();
+        if (names.has(key)) return 'Schedule names must be unique';
+        names.add(key);
         if (!TIME_RE.test(start) || !TIME_RE.test(end)) return "Times must use the 'HH:mm' format";
         if (start === end) return 'A schedule must start and end at different times';
         if (!Array.isArray(weekdays) || weekdays.length === 0 || weekdays.length > 7

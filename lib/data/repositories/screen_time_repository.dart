@@ -25,8 +25,13 @@ abstract interface class ScreenTimeRepository {
   Future<void> openOverlaySettings();
 
   /// Replaces the rules the device enforces: [limits] by app ID (`0` blocks
-  /// the app) and the daily screen limit [dailyGoal] (`0` for none).
-  Future<void> applyBlockingRules(Map<String, int> limits, int dailyGoal);
+  /// the app), the daily screen limit [dailyGoal] (`0` for none) and the
+  /// [schedules] during which every app is blocked.
+  Future<void> applyBlockingRules(
+    Map<String, int> limits,
+    int dailyGoal,
+    List<Schedule> schedules,
+  );
 
   /// Stops enforcing any rules on this device.
   Future<void> stopBlocking();

@@ -10,6 +10,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import org.json.JSONArray
 import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
@@ -44,6 +45,9 @@ class MainActivity : FlutterActivity() {
                         val rules = BlockingRules(
                             limits = limits.mapValues { it.value.toInt() },
                             dailyGoal = call.argument<Number>("dailyGoal")?.toInt() ?: 0,
+                            schedules = ScheduleWindow.listFrom(
+                                JSONArray(call.argument<List<Any>>("schedules").orEmpty()),
+                            ),
                         )
                         rules.save(applicationContext)
                         if (rules.isEmpty) {

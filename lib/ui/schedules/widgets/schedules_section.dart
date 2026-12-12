@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/toast.dart';
 import '../../../data/models/schedule.dart';
-import '../../../data/models/tracked_app.dart';
 import '../../../l10n/l10n.dart';
-import '../../widgets/app_badge.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/common.dart';
@@ -21,13 +20,11 @@ class SchedulesSection extends StatelessWidget {
     super.key,
     required this.title,
     required this.schedules,
-    required this.apps,
     this.onChanged,
   });
 
   final String title;
   final List<Schedule> schedules;
-  final List<TrackedApp> apps;
 
   /// Receives the full updated list. `null` makes the section read-only.
   final ValueChanged<List<Schedule>>? onChanged;
@@ -39,10 +36,25 @@ class SchedulesSection extends StatelessWidget {
         ?.call([for (final s in schedules) s.id == updated.id ? updated : s]);
   }
 
+  /// A schedule needs at least one day; pausing it is what the switch is for.
+  void _toggleDay(Schedule schedule, int day) {
+    final updated = schedule.toggleDay(day);
+    if (updated.weekdays.isEmpty) {
+      Toast.show(L10n.current.scheduleNeedsDay);
+      return;
+    }
+    _replace(updated);
+  }
+
+  Set<String> _namesExcept(Schedule? edited) => {
+        for (final s in schedules)
+          if (s.id != edited?.id) s.name,
+      };
+
   void _add(BuildContext context) {
     ScheduleFormSheet.show(
       context,
-      apps: apps,
+      takenNames: _namesExcept(null),
       onSave: (schedule) => onChanged?.call([...schedules, schedule]),
     );
   }
@@ -50,7 +62,7 @@ class SchedulesSection extends StatelessWidget {
   void _edit(BuildContext context, Schedule schedule) {
     ScheduleFormSheet.show(
       context,
-      apps: apps,
+      takenNames: _namesExcept(schedule),
       schedule: schedule,
       onSave: _replace,
       onRemove: () =>
@@ -60,8 +72,6 @@ class SchedulesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Schedules store app names; look up each one's ID to show its icon.
-    final appIds = {for (final app in apps) app.name: app.appId};
     final l = context.l10n;
     return AppCard(
       child: Column(
@@ -87,19 +97,16 @@ class SchedulesSection extends StatelessWidget {
             if (i > 0) const CardDivider(),
             _ScheduleTile(
               schedule: schedules[i],
-              appIds: appIds,
               onToggle: _editable
                   ? () => _replace(
                       schedules[i].copyWith(enabled: !schedules[i].enabled))
                   : null,
               onToggleDay: _editable
-                  ? (day) => _replace(schedules[i].toggleDay(day))
+                  ? (day) => _toggleDay(schedules[i], day)
                   : null,
               onEdit: _editable ? () => _edit(context, schedules[i]) : null,
             ),
           ],
-          const SizedBox(height: 8),
-          Footnote(l.schedulesFootnote),
         ],
       ),
     );
@@ -109,16 +116,12 @@ class SchedulesSection extends StatelessWidget {
 class _ScheduleTile extends StatelessWidget {
   const _ScheduleTile({
     required this.schedule,
-    required this.appIds,
     required this.onToggle,
     required this.onToggleDay,
     required this.onEdit,
   });
 
   final Schedule schedule;
-
-  /// App name → app ID. Names missing here (e.g. uninstalled apps) get a generic icon.
-  final Map<String, String> appIds;
   final VoidCallback? onToggle;
   final ValueChanged<int>? onToggleDay;
   final VoidCallback? onEdit;
@@ -149,34 +152,20 @@ class _ScheduleTile extends StatelessWidget {
               child: WeekdaySelector(
                   selected: schedule.weekdays, onToggle: onToggleDay),
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final name in schedule.apps)
-                        Tooltip(
-                            message: name,
-                            child: AppBadge(appIds[name], size: 28)),
-                    ],
-                  ),
-                ),
-                if (onEdit != null)
-                  TextButton(onPressed: onEdit, child: Text(l.commonEdit))
-                else
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      schedule.isActive ? l.scheduleActive : l.schedulePaused,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: schedule.isActive ? colors.sage : colors.muted,
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: onEdit != null
+                  ? TextButton(onPressed: onEdit, child: Text(l.commonEdit))
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        schedule.isActive ? l.scheduleActive : l.schedulePaused,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: schedule.isActive ? colors.sage : colors.muted,
+                        ),
                       ),
                     ),
-                  ),
-              ],
             ),
           ],
         ),

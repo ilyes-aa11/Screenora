@@ -84,7 +84,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       if (!mounted) return;
       context
           .read<ScreenTimeCubit>()
-          .syncBlocking(profile.apps, profile.dailyGoal);
+          .syncBlocking(profile.apps, profile.dailyGoal, profile.schedules);
     });
   }
 

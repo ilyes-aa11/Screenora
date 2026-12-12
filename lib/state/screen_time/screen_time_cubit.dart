@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -92,19 +94,31 @@ class ScreenTimeCubit extends Cubit<ScreenTimeState> {
   /// Sends the rules that apply right now to the device's blocker.
   ///
   /// [apps] should be the effective list (for a child, the parent-set limits),
-  /// and [dailyGoal] the daily screen limit. Does nothing if the rules haven't
+  /// [dailyGoal] the daily screen limit and [schedules] the effective
+  /// schedules (paused ones aren't sent). Does nothing if the rules haven't
   /// changed since the last call.
-  Future<void> syncBlocking(List<TrackedApp> apps, int dailyGoal) async {
+  Future<void> syncBlocking(
+    List<TrackedApp> apps,
+    int dailyGoal,
+    List<Schedule> schedules,
+  ) async {
     final limits = {
       for (final app in apps)
         if (app.limit != null) app.appId: app.limit!,
     };
-    final key =
-        '$dailyGoal|${(limits.entries.map((e) => '${e.key}=${e.value}').toList()..sort()).join(',')}';
+    final active = [
+      for (final schedule in schedules)
+        if (schedule.isActive) schedule,
+    ];
+    final key = jsonEncode([
+      dailyGoal,
+      limits.entries.map((e) => '${e.key}=${e.value}').toList()..sort(),
+      [for (final schedule in active) schedule.toJson()],
+    ]);
     if (key == _syncedRules) return;
     _syncedRules = key;
     try {
-      await _repository.applyBlockingRules(limits, dailyGoal);
+      await _repository.applyBlockingRules(limits, dailyGoal, active);
     } catch (error) {
       _syncedRules = null; // try again next time
       debugPrint('Blocking rules sync failed: $error');

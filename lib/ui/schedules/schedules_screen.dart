@@ -34,7 +34,6 @@ class SchedulesScreen extends StatelessWidget {
           SchedulesSection(
             title: l.schedulesYours,
             schedules: profile.schedules,
-            apps: profile.apps,
             onChanged: profile.canEdit ? screenTime.saveSchedules : null,
           ),
         ],

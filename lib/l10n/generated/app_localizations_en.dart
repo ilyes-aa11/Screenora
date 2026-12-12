@@ -662,7 +662,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionsOverlayBody =>
-      '“Display over other apps” lets Screenora cover an app once its limit, or your daily screen limit, is used up.';
+      '“Display over other apps” lets Screenora cover an app once its limit, or your daily screen limit, is used up, or while a schedule is running.';
 
   @override
   String get permissionsAllowOverlay => 'Allow display over apps';
@@ -838,7 +838,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get schedulesDescription =>
-      'Plan time away from your screen around the rhythm of your day.';
+      'All apps are blocked during these times, on the days you choose.';
 
   @override
   String get schedulesYours => 'Your schedules';
@@ -846,6 +846,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scheduleFormError =>
       'Enter a name, two different times, and at least one day.';
+
+  @override
+  String get scheduleNameTaken => 'You already have a schedule with this name.';
+
+  @override
+  String get scheduleNeedsDay =>
+      'Keep at least one day, or turn the schedule off.';
 
   @override
   String get scheduleNew => 'New schedule';
@@ -869,17 +876,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleRepeatOn => 'Repeat on';
 
   @override
-  String get scheduleApps => 'Apps in this schedule';
-
-  @override
   String get scheduleSave => 'Save schedule';
 
   @override
   String get schedulesEmpty => 'No schedules yet.';
-
-  @override
-  String get schedulesFootnote =>
-      'Schedules are saved here. They don’t block apps on your device.';
 
   @override
   String get scheduleActive => 'Active';
@@ -960,10 +960,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get childrenEmptyMessage =>
       'Add a child to set their screen-time rules and get a pairing code.';
-
-  @override
-  String get childrenFootnote =>
-      'Until a backend is connected, family rules stay on this phone. They don’t sync to other devices or block apps.';
 
   @override
   String childrenDailyGoal(String duration) {

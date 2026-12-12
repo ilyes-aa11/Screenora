@@ -29,7 +29,6 @@ void main() {
     startMinutes: 22 * 60,
     endMinutes: 7 * 60,
     weekdays: [0, 1],
-    apps: ['com.game'],
   );
 
   /// A repository whose server answers with [handler].
@@ -63,7 +62,7 @@ void main() {
     requests = [];
   });
 
-  test('a sync replaces local rules with the server ones, keeping schedule apps', () async {
+  test('a sync replaces local rules with the server ones, keeping schedule ids', () async {
     await signIn(adult);
     await local.saveSchedules(user, [night]);
     await local.saveAppLimit(user, 'com.old', 5);
@@ -96,7 +95,6 @@ void main() {
     expect(schedule.startMinutes, 21 * 60);
     expect(schedule.weekdays, [4]);
     expect(schedule.id, 'sch_local');
-    expect(schedule.apps, ['com.game']);
   });
 
   test('a first sync with an empty server uploads the rules on this phone', () async {

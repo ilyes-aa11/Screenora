@@ -57,8 +57,12 @@ class LocalScreenTimeRepository implements ScreenTimeRepository {
   Future<void> openOverlaySettings() => AppBlockerService.openOverlaySettings();
 
   @override
-  Future<void> applyBlockingRules(Map<String, int> limits, int dailyGoal) =>
-      AppBlockerService.setRules(limits, dailyGoal);
+  Future<void> applyBlockingRules(
+    Map<String, int> limits,
+    int dailyGoal,
+    List<Schedule> schedules,
+  ) =>
+      AppBlockerService.setRules(limits, dailyGoal, schedules);
 
   @override
   Future<void> stopBlocking() => AppBlockerService.stop();

@@ -61,12 +61,7 @@ object RemoteRules {
             return false
         }
         val rules = try {
-            val json = JSONObject(response.body)
-            val limits = json.optJSONObject("limits") ?: JSONObject()
-            BlockingRules(
-                limits = limits.keys().asSequence().associateWith { limits.getInt(it) },
-                dailyGoal = json.optInt("dailyGoal", 0),
-            )
+            BlockingRules.fromJson(JSONObject(response.body))
         } catch (e: Exception) {
             Log.w(TAG, "Unreadable rules", e)
             return false

@@ -59,6 +59,21 @@ class NativeStrings private constructor(private val language: String) {
             "${duration(goal)} limit. Apps unlock again tomorrow."
     }
 
+    /** A schedule is open. */
+    val scheduleTitle: String
+        get() = when (language) {
+            "ar" -> "وقت بعيد عن الشاشة"
+            "fr" -> "Temps de pause"
+            else -> "Time away"
+        }
+
+    fun scheduleDetail(name: String, endMinute: Int) = when (language) {
+        "ar" -> "جدول «$name» نشط الآن. جميع التطبيقات محظورة حتى ${clockTime(endMinute)}."
+        "fr" -> "Le planning « $name » est en cours. Toutes les apps sont bloquées jusqu’à " +
+            "${clockTime(endMinute)}."
+        else -> "“$name” is on. All apps are blocked until ${clockTime(endMinute)}."
+    }
+
     val goHome: String
         get() = when (language) {
             "ar" -> "الذهاب إلى الشاشة الرئيسية"
@@ -100,6 +115,19 @@ class NativeStrings private constructor(private val language: String) {
             "fr" -> "Screenora masque les apps quand leur temps est écoulé."
             else -> "Screenora covers apps when their time is up."
         }
+
+    /** `7:00 AM`, or `07:00` in French, like `Formatters.clockTime` in the app. */
+    private fun clockTime(minuteOfDay: Int): String {
+        val hour = minuteOfDay / 60
+        val minute = (minuteOfDay % 60).toString().padStart(2, '0')
+        if (language == "fr") return "${hour.toString().padStart(2, '0')}:$minute"
+        val hour12 = if (hour % 12 == 0) 12 else hour % 12
+        val period = when (language) {
+            "ar" -> if (hour < 12) "ص" else "م"
+            else -> if (hour < 12) "AM" else "PM"
+        }
+        return "$hour12:$minute $period"
+    }
 
     /** `45m`, `2h`, `1h 05m` (in the current language). */
     fun duration(minutes: Int): String {

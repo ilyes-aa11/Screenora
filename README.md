@@ -12,7 +12,7 @@ classes.
 | **Sign in** | Email / password, Google (needs the server; hidden without it), or link a child device by QR scan or pairing code. |
 | **Overview** | Today's screen-time ring vs. daily goal, this week's and last week's daily screen time (read from the phone's usage history), top apps, featured schedule. |
 | **App limits** | Daily goal, search + category filters, per-app limit / block / remove. |
-| **Schedules** | Create, edit, toggle and remove time-away schedules with days and apps. |
+| **Schedules** | Create, edit, toggle and remove time-away schedules (start, end, days). Every app is blocked while one runs. |
 | **Children** | Parent mode: child profiles with QR pairing, device alerts, per-child limits and schedules. |
 | **Settings / Profile** | Light & dark theme, reminders, family mode, password change, sign out, delete account. |
 | **Notifications** | Bell panel built from live data: a reminder for the featured schedule, and an alert for each app that reached its limit today. Swipe left to delete, tap to jump to the related screen. |
@@ -27,6 +27,7 @@ flutter pub get
 flutter run            # debug on a connected Android device / emulator
 flutter build apk      # release APK in build/app/outputs/flutter-apk/
 flutter test           # unit tests
+(cd android && ./gradlew :app:testDebugUnitTest)   # native tests (needs a JDK)
 ```
 
 > If Android build files are ever reported missing (for example `gradlew`),
@@ -176,7 +177,10 @@ to `6` (Sunday), and an app limit of `null` means no rule, `0` means blocked.
   daily totals for this week and last week. Days older than the history
   Android keeps show no data. Off Android (tests, desktop) there are no apps
   and no history.
-- App limits and the daily goal are enforced on the device by the native
-  blocker; schedules are shown inside Screenora only.
+- App limits, the daily goal and schedules are enforced on the device by the
+  native blocker. While a schedule runs every app is blocked, like past the
+  daily goal (the launcher, Phone, Settings and Screenora stay usable).
+  A schedule's days are the ones it starts on: Friday 22:00–07:00 ends on
+  Saturday morning.
 - Brand logos come from [Simple Icons](https://simpleicons.org) (CC0); the
   brands themselves belong to their owners.

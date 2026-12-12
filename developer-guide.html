@@ -509,7 +509,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
   <div class="blob a"></div><div class="blob b"></div>
   <span class="eyebrow">Flutter · flutter_bloc · Kotlin · Node/Express</span>
   <h1>How <span class="grad">Screenora</span> works</h1>
-  <p class="lead">Screenora is an Android digital-wellbeing app for individuals and families: it reads real per-app usage, lets people set daily limits and schedules, and covers an app with a native block screen once its limit is used up. This page explains how the pieces fit together, so you can change the code without breaking it.</p>
+  <p class="lead">Screenora is an Android digital-wellbeing app for individuals and families: it reads real per-app usage, lets people set daily limits and schedules, and covers apps with a native block screen once a limit is used up or while a schedule is running. This page explains how the pieces fit together, so you can change the code without breaking it.</p>
   <div class="hero-stats">
     <div class="stat"><b>3</b><span>runtimes: Dart, Kotlin, Node</span></div>
     <div class="stat"><b>6</b><span>cubits holding all app state</span></div>
@@ -550,7 +550,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
   <div class="grid g3 reveal" style="margin-top:22px">
     <div class="card"><h4>🎯 What the user can do</h4><p class="small">See today’s screen time against a daily goal, set per-app limits or block apps, create time-away schedules, switch theme and language, and get notifications.</p></div>
     <div class="card"><h4>👨‍👧 Family mode</h4><p class="small">A parent turns on “Children” in Settings, creates child profiles with pairing codes/QR, and sets each child’s goal, limits and schedules. A child device that pairs sees those rules read-only and cannot unlink or sign itself out; only the parent can.</p></div>
-    <div class="card"><h4>⛔ Real enforcement</h4><p class="small">Limits and the daily goal are sent to Android, saved natively, and enforced by a foreground service, even after reboot. <strong>Schedules are not enforced natively yet.</strong></p></div>
+    <div class="card"><h4>⛔ Real enforcement</h4><p class="small">Limits, the daily goal and schedules are sent to Android, saved natively, and enforced by a foreground service, even after reboot. While a schedule runs, <strong>every</strong> app is blocked, like past the daily goal.</p></div>
   </div>
 </section>
 
@@ -582,7 +582,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
             <div class="f">session.dart <span class="d">sealed Session → PersonalSession(name, email, token) | ChildSession(profileId, childName, token)</span></div>
             <div class="f">tracked_app.dart <span class="d">app + minutesUsed + limit (null = no rule, 0 = blocked, &gt;0 = minutes)</span></div>
             <div class="f">child_profile.dart <span class="d">ChildProfile + ChildStatus enum</span></div>
-            <div class="f">schedule.dart <span class="d">time window: start/end minutes, weekdays 0=Mon…6=Sun, apps, enabled</span></div>
+            <div class="f">schedule.dart <span class="d">time window: start/end minutes, weekdays 0=Mon…6=Sun, enabled</span></div>
             <div class="f">child_device.dart <span class="d">Android ID + phone name, sent when pairing</span></div>
             <div class="f">weekly_activity.dart · app_notification.dart</div>
           </details>
@@ -625,7 +625,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
           <div class="f">schedules/ · settings/</div>
           <div class="f">children/ <span class="d">parent side: child list, ChildDetailScreen (pairing card + QR, rules, sign child out)</span></div>
           <div class="f">account/ <span class="d">Profile: details, password, sign out / delete for adults; a child sees their parent’s email and no actions</span></div>
-          <div class="f">widgets/ <span class="d">shared: AppCard, AppButton, SvgIcon (mirrorInRtl), UsageMeter, AppPicker, Refreshable (pull-to-refresh), dialogs…</span></div>
+          <div class="f">widgets/ <span class="d">shared: AppCard, AppButton, SvgIcon (mirrorInRtl), UsageMeter, Refreshable (pull-to-refresh), dialogs…</span></div>
         </details>
         <details><summary>l10n/ <span class="d">translations</span></summary>
           <div class="f"><span class="star">★</span> app_en.arb · app_ar.arb · app_fr.arb <span class="d">source strings (en is the template)</span></div>
@@ -637,7 +637,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <div class="f">AndroidManifest.xml <span class="d">usage-stats, overlay, foreground-service, boot, camera permissions; service + receiver</span></div>
         <div class="f">kotlin/com/screenora/app/MainActivity.kt <span class="d">MethodChannel handler</span></div>
         <div class="f">ScreenTimeHelper.kt <span class="d">installed apps, icons, usage-event parsing</span></div>
-        <div class="f">BlockerService.kt · BlockChecker.kt · BlockOverlay.kt · BlockingRules.kt · BootReceiver.kt · NativeStrings.kt</div>
+        <div class="f">BlockerService.kt · BlockChecker.kt · BlockOverlay.kt · BlockingRules.kt · ScheduleWindow.kt · BootReceiver.kt · NativeStrings.kt</div>
         <div class="f">PushService.kt · RemoteRules.kt <span class="d">FCM receiver; a child phone fetches and applies the parent's rules natively</span></div>
       </details>
       <details><summary>server/ <span class="d">Node backend (used when the app is built with API_URL)</span></summary>
@@ -814,7 +814,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <tr><td><code>getTodayUsageByApp</code> · <code>getTodayScreenTime</code></td><td>AppFetchService</td><td>Usage maps / total (permission-guarded)</td></tr>
         <tr><td><code>getAppIcon</code></td><td>AppFetchService</td><td>PNG bytes, cached in Dart memory per app</td></tr>
         <tr><td><code>canDrawOverlays</code> / <code>openOverlaySettings</code></td><td>AppBlockerService</td><td>“Display over other apps” permission</td></tr>
-        <tr><td><code>setBlockingRules</code> <span class="small muted">{limits, dailyGoal}</span></td><td>AppBlockerService</td><td>Saves <code>BlockingRules</code>, starts the service (or stops it if empty)</td></tr>
+        <tr><td><code>setBlockingRules</code> <span class="small muted">{limits, dailyGoal, schedules}</span></td><td>AppBlockerService</td><td>Saves <code>BlockingRules</code>, starts the service (or stops it if empty)</td></tr>
         <tr><td><code>setLanguage</code> <span class="small muted">{language}</span></td><td>AppBlockerService</td><td>Saves language for <code>NativeStrings</code>; restarts a running service so its notification is re-posted</td></tr>
         <tr><td><code>stopBlocking</code></td><td>AppBlockerService</td><td>Clears rules and the remote-rules source, stops the service (sign-out)</td></tr>
         <tr><td><code>getPushToken</code></td><td>PushService</td><td>This phone's FCM token, or <code>null</code> (no Play services, Firebase not set up)</td></tr>
@@ -835,7 +835,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
     <ol class="loop-steps" id="loopSteps">
       <li>1 · Runs only while the screen is on (a screen on/off receiver stops and restarts it); permissions and exempt apps are re-read every 5 s</li>
       <li>2 · On a worker thread, <code>BlockChecker</code>: foreground app from the last few seconds of events (<code>latestForeground</code>); today’s totals from a cached <code>usageSnapshot()</code> (re-read every 30 s, or when a new app comes up and the cache says “allow”)</li>
-      <li>3 · <code>BlockReason.decide(rules, totals, foreground, exempt)</code>; a limit of 0 blocks without reading usage at all</li>
+      <li>3 · <code>BlockReason.decide(rules, totals, foreground, exempt)</code>; a limit of 0 and a running schedule block without reading usage at all</li>
       <li>4 · Back on the main thread: <code>overlay.show(reason)</code> + launch the home screen behind it (the blocked app pauses and goes quiet), keep the overlay over the launcher, or <code>overlay.hide()</code></li>
     </ol>
   </div>
@@ -862,6 +862,11 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
       <div class="field"><label>Minutes used in this app today</label><div class="range-row"><input type="range" id="simUsed" min="0" max="180" value="40"><output id="simUsedO">40 min</output></div></div>
       <div class="field"><label>Total screen time today (all apps)</label><div class="range-row"><input type="range" id="simTotal" min="0" max="480" value="200"><output id="simTotalO">200 min</output></div></div>
       <div class="field"><label>Daily goal (0 = none)</label><div class="range-row"><input type="range" id="simGoal" min="0" max="480" step="15" value="270"><output id="simGoalO">270 min</output></div></div>
+      <div class="field"><label for="simSched">Schedule 22:00–07:00</label>
+        <select id="simSched">
+          <option value="off" selected>Not running (or paused)</option>
+          <option value="on">Running now</option>
+        </select></div>
       <div class="verdict ok" id="simVerdict">null → no overlay</div>
     </div>
     <div class="card" style="display:grid;place-items:center">
@@ -872,10 +877,10 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
       <p class="small muted" style="text-align:center">Overlay text is illustrative. Real strings come from <code>NativeStrings.kt</code> in en/ar/fr.</p>
     </div>
   </div>
-  <div class="callout warn"><span class="ico">⚠️</span><p>Order matters in <code>decide</code>: exempt apps first, then <em>blocked</em> (limit 0), then <em>app limit reached</em>, then <em>daily goal reached</em>. The daily goal blocks <strong>every</strong> non-exempt app once total usage passes it. Exempt: Screenora, System UI, Settings, the launcher and the default dialer.</p></div>
+  <div class="callout warn"><span class="ico">⚠️</span><p>Order matters in <code>decide</code>: exempt apps first, then <em>blocked</em> (limit 0), then <em>schedule running</em>, then <em>app limit reached</em>, then <em>daily goal reached</em>. A running schedule, and the daily goal once total usage passes it, block <strong>every</strong> non-exempt app. A schedule’s weekdays are the days it <em>starts</em> on, so Friday 22:00–07:00 ends on Saturday morning; its overlay goes away by itself when it ends. Exempt: Screenora, System UI, Settings, the launcher and the default dialer.</p></div>
 
   <h3>How rules get from Dart to Kotlin</h3>
-  <p><code>HomeShell.build</code> calls <code>_syncBlocking(profile)</code> after every frame. <code>ScreenTimeCubit.syncBlocking</code> builds a key from <code>dailyGoal</code> + sorted <code>appId=limit</code> pairs and only calls the channel when the key changes. So rebuilding often is cheap, and a child device sends the <em>parent’s</em> rules because it uses <code>ActiveProfile.apps</code>.</p>
+  <p><code>HomeShell.build</code> calls <code>_syncBlocking(profile)</code> after every frame. <code>ScreenTimeCubit.syncBlocking</code> builds a key from <code>dailyGoal</code> + sorted <code>appId=limit</code> pairs + the schedules that are on, and only calls the channel when the key changes. So rebuilding often is cheap, and a child device sends the <em>parent’s</em> rules because it uses <code>ActiveProfile</code>’s apps, goal and schedules.</p>
   <h3>Push: rule changes without polling</h3>
   <p>The server sends Firebase Cloud Messaging <em>data</em> messages (<code>server/utils/push.js</code>, high priority, collapsed per type). They are received natively, so they work while Screenora is closed:</p>
   <ol class="small">
@@ -952,7 +957,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <tr><td><code>apps:&lt;user&gt;</code></td><td>LocalScreenTimeRepository</td><td><code>{appId: minutes}</code>, limits only. The app list and usage always come fresh from the device. (Old list format is migrated on read.)</td></tr>
         <tr><td><code>goal:&lt;user&gt;</code> · <code>schedules:&lt;user&gt;</code></td><td>LocalScreenTimeRepository</td><td>int minutes · list of schedule JSON (<code>"HH:mm"</code> times)</td></tr>
         <tr><td><code>read:&lt;user&gt;</code> · <code>dismissed:&lt;user&gt;</code></td><td>LocalNotificationRepository</td><td>notification ids read / deleted (last 200). Ids: <code>schedule:&lt;scheduleId&gt;</code>, <code>limit:&lt;appId&gt;:&lt;y-m-d&gt;</code></td></tr>
-        <tr><td><em>native</em> <code>screenora_blocker</code> → <code>rules</code>, <code>language</code></td><td>Kotlin (BlockingRules, NativeStrings)</td><td><code>{limits:{pkg:min}, dailyGoal}</code> · <code>"en" | "ar" | "fr"</code></td></tr>
+        <tr><td><em>native</em> <code>screenora_blocker</code> → <code>rules</code>, <code>language</code></td><td>Kotlin (BlockingRules, NativeStrings)</td><td><code>{limits:{pkg:min}, dailyGoal, schedules:[{name, start, end, weekdays}]}</code> · <code>"en" | "ar" | "fr"</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -1012,7 +1017,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
       <ul>
         <li><strong>Child identity:</strong> a child is its <code>profile_id</code> (<code>ChildProfile.id</code>, <code>ChildSession.profileId</code>). The pairing code is single-use and expires after 15 minutes, so the app never keys anything on it.</li>
         <li><strong>Limits:</strong> keyed by package name everywhere (personal and child), <code>0</code> = blocked. A parent can only limit apps the linked phone reported (<code>child_packages</code>).</li>
-        <li><strong>Schedules:</strong> the app's <code>Schedule</code> JSON goes over the wire as is (weekdays 0=Mon…6=Sun, <code>"HH:mm"</code>, overnight allowed); the server stores a bitmask with bit <em>n</em> = weekday <em>n</em>.</li>
+        <li><strong>Schedules:</strong> the app's <code>Schedule</code> JSON goes over the wire as is (weekdays 0=Mon…6=Sun, <code>"HH:mm"</code>, overnight allowed); the server stores a bitmask with bit <em>n</em> = weekday <em>n</em>. Names must be unique (ignoring case); the form checks it too.</li>
         <li><strong>Family mode</strong> is <code>account.parental_mode_enabled</code>, carried in the JWT. Turning it on in Settings calls <code>PUT /account/update-mode</code> and replaces the token in <code>PersonalSession</code>.</li>
         <li><strong>Pairing codes:</strong> offline codes look like <code>SC-1A2B3C4D</code> and never expire, the server's like <code>K7PM2QXA</code>.</li>
       </ul>
@@ -1022,7 +1027,6 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <li>Device alerts (“alert me if the connection is lost”) have no column on the server; <code>ApiFamilyRepository</code> keeps that switch on the parent's phone.</li>
         <li>The rate limiters (<code>/child/link</code>, <code>/account/google</code>) are in memory: per process, reset on restart.</li>
         <li>A child linking a second phone to the same profile doesn't push <code>unlinked</code> to the old phone (its device row is gone); the old phone stops at its next screen-on check (403).</li>
-        <li>Schedules are saved and synced but not enforced natively.</li>
       </ul>
     </div></details>
   </div>
@@ -1098,14 +1102,6 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
         <li>Write its title, detail and time label per kind in <code>notifications_sheet.dart</code>, using ARB strings (all three files).</li>
       </ol>
     </div></details>
-    <details><summary>…make schedules actually block apps?</summary><div class="inner">
-      <p class="small">Not implemented today. Schedules are stored and displayed, and the featured one drives the wind-down reminder, but <code>BlockingRules</code> only carries <code>limits</code> + <code>dailyGoal</code>. You would:</p>
-      <ol>
-        <li>Extend <code>syncBlocking</code> / <code>applyBlockingRules</code> / <code>setBlockingRules</code> to send enabled schedules (start, end, weekdays, app ids). Include them in the dedupe key.</li>
-        <li>Extend <code>BlockingRules</code> save/load and add a <code>BlockReason.Schedule</code> case in <code>decide</code> (handle overnight windows and weekday 0=Mon).</li>
-        <li>Add strings to <code>NativeStrings.kt</code> and a binding in <code>BlockOverlay.bind</code>.</li>
-      </ol>
-    </div></details>
   </div>
 </section>
 
@@ -1155,6 +1151,8 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
         <dt>app_fetch_service</dt><dd>channel parsing, permission errors, icon cache</dd>
         <dt>local_screen_time_repo</dt><dd>limits storage and old-format migration</dd>
         <dt>localization / smoke</dt><dd>locale resolution; every tab rendered in ar &amp; fr without overflow; switching language from Settings; pull-to-refresh reloads each tab</dd>
+        <dt>schedules_section</dt><dd>schedule form: unique names, at least one day, in en, ar &amp; fr</dd>
+        <dt>ScheduleWindowTest (Kotlin)</dt><dd>schedule windows (overnight, weekdays), block order, rules JSON. Run with <code>cd android &amp;&amp; ./gradlew :app:testDebugUnitTest</code></dd>
         <dt>formatters / models</dt><dd>durations, clock formats, JSON round-trips</dd>
         <dt>api_* / synced_*</dt><dd>server repositories against a fake HTTP client: routes, payloads, error messages, first sync vs. offline changes</dd>
         <dt>account_password / auth_password_validation / child_detail_language</dt><dd>password forms, sign-up policy, child detail in ar &amp; fr</dd>
@@ -1249,7 +1247,7 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
     'Tab screens': { band: 0, path: 'lib/ui/{overview,app_limits,schedules,children,settings}/', rel: ['ActiveProfile', 'ScreenTimeCubit', 'FamilyCubit', 'SettingsCubit', 'NavigationCubit'],
       text: 'Feature screens. They read <code>ActiveProfile.watch</code> or select specific fields, and call cubit methods. Editing is disabled when <code>profile.canEdit</code> is false (child device). All but Settings support pull-to-refresh (<code>Refreshable</code> → <code>HomeRefresh.run</code>).' },
     'Shared widgets': { band: 0, path: 'lib/ui/widgets/', rel: [],
-      text: 'Stateless building blocks (AppCard, AppButton, SvgIcon, UsageMeter, AppPicker, DurationInput, WeekdaySelector, Refreshable, dialogs). They take plain values and callbacks, with no cubit access. Keep them that way so they stay reusable.' },
+      text: 'Stateless building blocks (AppCard, AppButton, SvgIcon, UsageMeter, DurationInput, WeekdaySelector, Refreshable, dialogs). They take plain values and callbacks, with no cubit access. Keep them that way so they stay reusable.' },
     // State
     SessionCubit: { band: 1, path: 'lib/state/session/', rel: ['AuthRepository', 'FamilyRepository', 'ScreenTimeRepository', 'NotificationRepository', 'DeviceInfoService', 'AuthGate', 'AuthScreen'],
       text: 'Who is signed in. Owns sign-in/up, pairing, family mode (<code>setParentalMode</code>), password change, sign-out and account deletion. The only cubit that uses several repositories, for clean-up on sign-out and deletion.' },
@@ -1378,7 +1376,7 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
     ScreenTimeCubit: {
       file: 'lib/state/screen_time/',
       state: { apps: 'List<TrackedApp> with minutesUsed + limit', dailyGoal: 'int minutes, 0 = unlimited', schedules: 'List<Schedule>', weeklyActivity: 'WeeklyActivity? (current + previous week)', usageAccessGranted: 'bool', overlayAccessGranted: 'bool' },
-      methods: { 'load(userId)': 'six fetches in parallel; resets the sync key', 'refreshUsage()': 'apps + permissions, plus weekly activity after midnight or when usage access is newly granted; guarded against overlap; ignores failures; checks isClosed', 'syncBlocking(apps, goal)': 'deduped push to native blocker', 'stopBlocking()': 'clears native rules', 'setDailyGoal / setAppLimit / saveSchedules / toggleSchedule': 'emit, then save', 'openUsageAccessSettings / openOverlaySettings': 'system pages' },
+      methods: { 'load(userId)': 'six fetches in parallel; resets the sync key', 'refreshUsage()': 'apps + permissions, plus weekly activity after midnight or when usage access is newly granted; guarded against overlap; ignores failures; checks isClosed', 'syncBlocking(apps, goal, schedules)': 'deduped push to native blocker', 'stopBlocking()': 'clears native rules', 'setDailyGoal / setAppLimit / saveSchedules / toggleSchedule': 'emit, then save', 'openUsageAccessSettings / openOverlaySettings': 'system pages' },
       users: 'HomeShell, Overview cards, AppLimitsScreen, SchedulesScreen, ChildDetailScreen (usage), PermissionsCard, ActiveProfile',
       note: 'Private, non-UI fields (<code>_userId</code>, <code>_refreshing</code>, <code>_syncedRules</code>, <code>_weeklyReadOn</code>) stay in the cubit, not the state, so they never trigger rebuilds.' },
     FamilyCubit: {
@@ -1450,8 +1448,8 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
         [2, 'LocalScreenTimeRepository.saveAppLimit', 'Reads the <code>{appId: minutes}</code> map, updates it…'],
         [3, "SharedPreferences 'apps:<email>'", '…and writes it back as JSON.'],
         [0, 'HomeShell rebuilds', 'ActiveProfile changed → post-frame <code>_syncBlocking(profile)</code>.'],
-        [1, 'ScreenTimeCubit.syncBlocking', 'New key (goal + sorted appId=limit) ≠ last key → send.'],
-        [2, 'AppBlockerService.setRules', "<code>invokeMethod('setBlockingRules', {limits, dailyGoal})</code>"],
+        [1, 'ScreenTimeCubit.syncBlocking', 'New key (goal + sorted appId=limit + schedules that are on) ≠ last key → send.'],
+        [2, 'AppBlockerService.setRules', "<code>invokeMethod('setBlockingRules', {limits, dailyGoal, schedules})</code>"],
         [3, 'MainActivity → BlockerService', 'Saves <code>BlockingRules</code>, starts or refreshes the foreground service. Enforced within a fraction of a second.'],
       ],
       sum: 'The UI changes before storage finishes. The native blocker gets the update through the <em>rebuild</em>, not through the setter, which is why child devices and personal devices share the same sync path.' },
@@ -1576,7 +1574,7 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
   requestAnimationFrame(tick);
 
   /* ─────────── Decision simulator (mirrors BlockReason.decide) ─────────── */
-  const sim = { fg: $('#simFg'), limit: $('#simLimit'), used: $('#simUsed'), total: $('#simTotal'), goal: $('#simGoal') };
+  const sim = { fg: $('#simFg'), limit: $('#simLimit'), used: $('#simUsed'), total: $('#simTotal'), goal: $('#simGoal'), sched: $('#simSched') };
   const exempt = new Set(['launcher', 'com.screenora.app', 'dialer']);
   const fmt = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim() : `${m} min`);
   const decide = () => {
@@ -1590,6 +1588,7 @@ cd server &amp;&amp; npm install &amp;&amp; npm start</code></pre>
     let reason = null; let cls = 'ok'; let text = 'null → no overlay';
     if (exempt.has(fg)) { cls = 'skip'; text = 'exempt package → null (never covered)'; }
     else if (lim === 0) { reason = ['🚫', 'Instagram is blocked', 'Your limit for this app is set to blocked.']; text = 'AppBlocked(com.instagram.android)'; }
+    else if (sim.sched.value === 'on') { reason = ['📅', 'Time away', '“Night” is on. All apps are blocked until 7:00 AM.']; text = 'Scheduled("Night", endMinute=420)'; }
     else if (lim !== null && used >= lim) { reason = ['⏳', 'Time’s up for Instagram', `You used ${fmt(used)} of your ${fmt(lim)} today.`]; text = `AppLimit(used=${used}, limit=${lim})`; }
     else if (goal > 0 && total >= goal) { reason = ['🌙', 'Daily screen limit reached', `${fmt(total)} of ${fmt(goal)} used today.`]; text = `DailyLimit(used=${total}, goal=${goal})`; }
     if (reason) { cls = 'block'; $('.oi', ov).textContent = reason[0]; $('#ovTitle').textContent = reason[1]; $('#ovDetail').textContent = reason[2]; }

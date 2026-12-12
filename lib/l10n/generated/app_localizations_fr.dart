@@ -669,7 +669,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get permissionsOverlayBody =>
-      '« Afficher par-dessus les autres apps » permet à Screenora de masquer une app une fois sa limite, ou votre limite quotidienne, atteinte.';
+      '« Afficher par-dessus les autres apps » permet à Screenora de masquer une app une fois sa limite, ou votre limite quotidienne, atteinte, ou pendant un planning.';
 
   @override
   String get permissionsAllowOverlay => 'Autoriser l’affichage par-dessus';
@@ -846,7 +846,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get schedulesDescription =>
-      'Planifiez du temps loin de l’écran au rythme de votre journée.';
+      'Toutes les apps sont bloquées pendant ces horaires, les jours de votre choix.';
 
   @override
   String get schedulesYours => 'Vos plannings';
@@ -854,6 +854,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get scheduleFormError =>
       'Saisissez un nom, deux heures différentes et au moins un jour.';
+
+  @override
+  String get scheduleNameTaken => 'Un planning porte déjà ce nom.';
+
+  @override
+  String get scheduleNeedsDay =>
+      'Gardez au moins un jour, ou désactivez le planning.';
 
   @override
   String get scheduleNew => 'Nouveau planning';
@@ -877,17 +884,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scheduleRepeatOn => 'Répéter le';
 
   @override
-  String get scheduleApps => 'Apps de ce planning';
-
-  @override
   String get scheduleSave => 'Enregistrer le planning';
 
   @override
   String get schedulesEmpty => 'Aucun planning pour l’instant.';
-
-  @override
-  String get schedulesFootnote =>
-      'Les plannings sont enregistrés ici. Ils ne bloquent pas les apps sur votre appareil.';
 
   @override
   String get scheduleActive => 'Actif';
@@ -968,10 +968,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get childrenEmptyMessage =>
       'Ajoutez un enfant pour définir ses règles de temps d’écran et obtenir un code d’association.';
-
-  @override
-  String get childrenFootnote =>
-      'Tant qu’aucun serveur n’est connecté, les règles familiales restent sur ce téléphone. Elles ne se synchronisent pas avec d’autres appareils et ne bloquent pas d’apps.';
 
   @override
   String childrenDailyGoal(String duration) {

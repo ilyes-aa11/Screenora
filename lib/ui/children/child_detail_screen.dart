@@ -213,7 +213,6 @@ class _ChildDetailScreenState extends State<ChildDetailScreen> {
               SchedulesSection(
                 title: l.childSchedules(child.name),
                 schedules: child.schedules,
-                apps: source,
                 onChanged: (schedules) =>
                     _guard(family.saveSchedules(child, schedules)),
               ),

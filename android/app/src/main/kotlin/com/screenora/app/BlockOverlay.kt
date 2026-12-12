@@ -64,6 +64,9 @@ class BlockOverlay(private val context: Context) {
 
     val isShowing: Boolean get() = attached
 
+    /** Whether it's up because of a schedule. */
+    val isShowingSchedule: Boolean get() = attached && shown is BlockReason.Scheduled
+
     /** Shows the overlay for [reason], or updates the text if it's already up. */
     fun show(reason: BlockReason) {
         val strings = NativeStrings.load(context)
@@ -130,6 +133,10 @@ class BlockOverlay(private val context: Context) {
             is BlockReason.AppLimit -> {
                 title.text = strings.limitTitle(appName)
                 detail.text = strings.limitDetail(reason.usedMinutes, reason.limitMinutes)
+            }
+            is BlockReason.Scheduled -> {
+                title.text = strings.scheduleTitle
+                detail.text = strings.scheduleDetail(reason.scheduleName, reason.endMinute)
             }
             is BlockReason.DailyLimit -> {
                 title.text = strings.dailyTitle

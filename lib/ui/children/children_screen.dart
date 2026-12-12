@@ -87,8 +87,6 @@ class ChildrenScreen extends StatelessWidget {
                       onTap: () => _openChild(context, children[i].id),
                     ),
                   ],
-                const SizedBox(height: 10),
-                Footnote(l.childrenFootnote),
               ],
             ),
           ),

@@ -1321,7 +1321,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionsOverlayBody.
   ///
   /// In en, this message translates to:
-  /// **'“Display over other apps” lets Screenora cover an app once its limit, or your daily screen limit, is used up.'**
+  /// **'“Display over other apps” lets Screenora cover an app once its limit, or your daily screen limit, is used up, or while a schedule is running.'**
   String get permissionsOverlayBody;
 
   /// No description provided for @permissionsAllowOverlay.
@@ -1627,7 +1627,7 @@ abstract class AppLocalizations {
   /// No description provided for @schedulesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Plan time away from your screen around the rhythm of your day.'**
+  /// **'All apps are blocked during these times, on the days you choose.'**
   String get schedulesDescription;
 
   /// No description provided for @schedulesYours.
@@ -1641,6 +1641,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a name, two different times, and at least one day.'**
   String get scheduleFormError;
+
+  /// No description provided for @scheduleNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a schedule with this name.'**
+  String get scheduleNameTaken;
+
+  /// No description provided for @scheduleNeedsDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one day, or turn the schedule off.'**
+  String get scheduleNeedsDay;
 
   /// No description provided for @scheduleNew.
   ///
@@ -1684,12 +1696,6 @@ abstract class AppLocalizations {
   /// **'Repeat on'**
   String get scheduleRepeatOn;
 
-  /// No description provided for @scheduleApps.
-  ///
-  /// In en, this message translates to:
-  /// **'Apps in this schedule'**
-  String get scheduleApps;
-
   /// No description provided for @scheduleSave.
   ///
   /// In en, this message translates to:
@@ -1701,12 +1707,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No schedules yet.'**
   String get schedulesEmpty;
-
-  /// No description provided for @schedulesFootnote.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedules are saved here. They don’t block apps on your device.'**
-  String get schedulesFootnote;
 
   /// No description provided for @scheduleActive.
   ///
@@ -1833,12 +1833,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a child to set their screen-time rules and get a pairing code.'**
   String get childrenEmptyMessage;
-
-  /// No description provided for @childrenFootnote.
-  ///
-  /// In en, this message translates to:
-  /// **'Until a backend is connected, family rules stay on this phone. They don’t sync to other devices or block apps.'**
-  String get childrenFootnote;
 
   /// No description provided for @childrenDailyGoal.
   ///

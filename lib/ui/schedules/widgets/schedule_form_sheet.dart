@@ -4,25 +4,25 @@ import '../../../core/icons/app_icon.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/schedule.dart';
-import '../../../data/models/tracked_app.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/app_button.dart';
-import '../../widgets/app_picker.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/svg_icon.dart';
 import '../../widgets/weekday_selector.dart';
 
-/// Create or edit a schedule: name, start/end time, days and apps.
+/// Create or edit a schedule: name, start/end time and days. Every app
+/// is blocked while it runs, so there are no apps to pick.
 class ScheduleFormSheet extends StatefulWidget {
   const ScheduleFormSheet({
     super.key,
-    required this.apps,
+    required this.takenNames,
     required this.onSave,
     this.schedule,
     this.onRemove,
   });
 
-  final List<TrackedApp> apps;
+  /// Names of the other schedules: each needs its own.
+  final Set<String> takenNames;
   final ValueChanged<Schedule> onSave;
 
   /// The schedule being edited, or `null` to create a new one.
@@ -31,7 +31,7 @@ class ScheduleFormSheet extends StatefulWidget {
 
   static Future<void> show(
     BuildContext context, {
-    required List<TrackedApp> apps,
+    required Set<String> takenNames,
     required ValueChanged<Schedule> onSave,
     Schedule? schedule,
     VoidCallback? onRemove,
@@ -39,7 +39,7 @@ class ScheduleFormSheet extends StatefulWidget {
     return showAppSheet<void>(
       context,
       builder: (_) => ScheduleFormSheet(
-        apps: apps,
+        takenNames: takenNames,
         onSave: onSave,
         schedule: schedule,
         onRemove: onRemove,
@@ -58,7 +58,6 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
   late final List<int> _days = [
     ...widget.schedule?.weekdays ?? const [0, 1, 2, 3, 4, 5, 6]
   ];
-  late Set<String> _apps = {...widget.schedule?.apps ?? const <String>[]};
   String? _error;
 
   bool get _isNew => widget.schedule == null;
@@ -98,6 +97,11 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
       setState(() => _error = context.l10n.scheduleFormError);
       return;
     }
+    // The server rejects the whole list when two schedules share a name.
+    if (widget.takenNames.any((taken) => taken.toLowerCase() == name.toLowerCase())) {
+      setState(() => _error = context.l10n.scheduleNameTaken);
+      return;
+    }
     final base = widget.schedule;
     final schedule = Schedule(
       id: base?.id ?? Schedule.newId(),
@@ -105,7 +109,6 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
       startMinutes: _start,
       endMinutes: _end,
       weekdays: [..._days]..sort(),
-      apps: _apps.toList(),
       enabled: base?.enabled ?? true,
     );
     Navigator.of(context).pop();
@@ -165,14 +168,6 @@ class _ScheduleFormSheetState extends State<ScheduleFormSheet> {
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
           child: WeekdaySelector(selected: _days, onToggle: _toggleDay),
-        ),
-        const SizedBox(height: 16),
-        Text(l.scheduleApps, style: textTheme.titleSmall),
-        const SizedBox(height: 8),
-        AppPicker(
-          apps: widget.apps,
-          selected: _apps,
-          onChanged: (apps) => setState(() => _apps = apps),
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),

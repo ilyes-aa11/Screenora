@@ -664,7 +664,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get permissionsOverlayBody =>
-      'يتيح «الظهور فوق التطبيقات الأخرى» لـ Screenora تغطية التطبيق عند انتهاء حده أو حدك اليومي لوقت الشاشة.';
+      'يتيح «الظهور فوق التطبيقات الأخرى» لـ Screenora تغطية التطبيق عند انتهاء حده أو حدك اليومي لوقت الشاشة، أو أثناء جدول نشط.';
 
   @override
   String get permissionsAllowOverlay => 'السماح بالظهور فوق التطبيقات';
@@ -840,7 +840,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get schedulesDescription =>
-      'خطّط لوقت بعيد عن شاشتك بما يناسب إيقاع يومك.';
+      'تُحظر جميع التطبيقات خلال هذه الأوقات في الأيام التي تختارها.';
 
   @override
   String get schedulesYours => 'جداولك';
@@ -848,6 +848,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get scheduleFormError =>
       'أدخل اسمًا ووقتين مختلفين ويومًا واحدًا على الأقل.';
+
+  @override
+  String get scheduleNameTaken => 'يوجد جدول بهذا الاسم بالفعل.';
+
+  @override
+  String get scheduleNeedsDay => 'أبقِ يومًا واحدًا على الأقل، أو أوقف الجدول.';
 
   @override
   String get scheduleNew => 'جدول جديد';
@@ -871,17 +877,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scheduleRepeatOn => 'التكرار في';
 
   @override
-  String get scheduleApps => 'التطبيقات في هذا الجدول';
-
-  @override
   String get scheduleSave => 'حفظ الجدول';
 
   @override
   String get schedulesEmpty => 'لا توجد جداول بعد.';
-
-  @override
-  String get schedulesFootnote =>
-      'تُحفظ الجداول هنا. لا تحظر التطبيقات على جهازك.';
 
   @override
   String get scheduleActive => 'نشط';
@@ -961,10 +960,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get childrenEmptyMessage =>
       'أضف طفلًا لتحديد قواعد وقت الشاشة والحصول على رمز ربط.';
-
-  @override
-  String get childrenFootnote =>
-      'إلى أن يتم ربط خادم، تبقى قواعد العائلة على هذا الهاتف. لا تتم مزامنتها مع أجهزة أخرى ولا تحظر التطبيقات.';
 
   @override
   String childrenDailyGoal(String duration) {

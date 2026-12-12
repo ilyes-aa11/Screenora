@@ -31,8 +31,9 @@ function ValidateScheduledWindowBody(req, res, next) {
         return res.status(400).json({ message: "Invalid time format. Use 'HH:mm' format." });
     }
 
-    if(startTime >= endTime) {
-        return res.status(400).json({ message: "Invalid time range. 'startTime' must be less than 'endTime'." });
+    // startTime > endTime is an overnight window.
+    if (startTime === endTime) {
+        return res.status(400).json({ message: "Invalid time range. 'startTime' and 'endTime' must be different." });
     }
 
     if (!Array.isArray(weekdays) || weekdays.length !== 7 || !weekdays.every(day => typeof day === 'boolean')) {

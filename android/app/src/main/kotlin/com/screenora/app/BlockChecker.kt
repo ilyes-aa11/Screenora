@@ -53,19 +53,19 @@ class BlockChecker(private val helper: ScreenTimeHelper) {
 
         val fg = foreground
         if (fg == null || fg in exempt) return Result(fg, null)
-        val limit = rules.limits[fg]
-        if (limit == 0) return Result(fg, BlockReason.AppBlocked(fg)) // no usage needed
-        if (limit == null && rules.dailyGoal <= 0) return Result(fg, null) // no rule applies
+        val time = ClockTime.now()
+        BlockReason.withoutUsage(rules, fg, time)?.let { return Result(fg, it) }
+        if (rules.limits[fg] == null && rules.dailyGoal <= 0) return Result(fg, null) // no rule applies
 
         if (!refreshed && isStale(now)) {
             refreshSnapshot(now)
             refreshed = true
         }
-        var reason = BlockReason.decide(rules, estimatedTotals(fg, now), fg, exempt)
+        var reason = BlockReason.decide(rules, estimatedTotals(fg, now), fg, exempt, time)
         if (reason == null && fg != previous && !refreshed) {
             // A different app came up and the cache says it's fine: make sure.
             refreshSnapshot(now)
-            reason = BlockReason.decide(rules, estimatedTotals(fg, now), fg, exempt)
+            reason = BlockReason.decide(rules, estimatedTotals(fg, now), fg, exempt, time)
         }
         return Result(fg, reason)
     }

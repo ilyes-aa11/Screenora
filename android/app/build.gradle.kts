@@ -49,4 +49,8 @@ dependencies {
     // phone applies new rules even while the Flutter app is closed.
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation("com.google.firebase:firebase-messaging")
+
+    testImplementation("junit:junit:4.13.2")
+    // The real org.json: the one in android.jar is only stubs in unit tests.
+    testImplementation("org.json:json:20240303")
 }

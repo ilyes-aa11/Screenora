@@ -2,10 +2,12 @@ import '../../core/utils/formatters.dart';
 import '../../l10n/l10n.dart';
 
 /// A recurring block of time away from the screen (e.g. "Evening wind-down").
+/// While it runs, the native blocker covers every app, like when the daily
+/// screen limit is reached.
 ///
 /// Times are stored as minutes since midnight. [weekdays] uses
 /// 0 = Monday … 6 = Sunday. A schedule may run past midnight
-/// (start 22:00, end 07:00).
+/// (start 22:00, end 07:00); its weekdays are the days it starts on.
 class Schedule {
   const Schedule({
     required this.id,
@@ -13,7 +15,6 @@ class Schedule {
     required this.startMinutes,
     required this.endMinutes,
     required this.weekdays,
-    this.apps = const [],
     this.enabled = true,
   });
 
@@ -22,7 +23,6 @@ class Schedule {
   final int startMinutes;
   final int endMinutes;
   final List<int> weekdays;
-  final List<String> apps;
   final bool enabled;
 
   /// `10:00 PM – 7:00 AM`
@@ -49,7 +49,6 @@ class Schedule {
     int? startMinutes,
     int? endMinutes,
     List<int>? weekdays,
-    List<String>? apps,
     bool? enabled,
   }) {
     return Schedule(
@@ -58,7 +57,6 @@ class Schedule {
       startMinutes: startMinutes ?? this.startMinutes,
       endMinutes: endMinutes ?? this.endMinutes,
       weekdays: weekdays ?? this.weekdays,
-      apps: apps ?? this.apps,
       enabled: enabled ?? this.enabled,
     );
   }
@@ -78,7 +76,6 @@ class Schedule {
       startMinutes: _parseTime(json['start'] as String),
       endMinutes: _parseTime(json['end'] as String),
       weekdays: (json['weekdays'] as List<dynamic>).map((e) => (e as num).toInt()).toList(),
-      apps: (json['apps'] as List<dynamic>? ?? const []).cast<String>(),
       enabled: json['enabled'] as bool? ?? true,
     );
   }
@@ -89,7 +86,6 @@ class Schedule {
         'start': _formatTime(startMinutes),
         'end': _formatTime(endMinutes),
         'weekdays': weekdays,
-        'apps': apps,
         'enabled': enabled,
       };
 

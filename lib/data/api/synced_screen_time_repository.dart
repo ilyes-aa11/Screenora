@@ -54,8 +54,12 @@ class SyncedScreenTimeRepository implements ScreenTimeRepository {
   Future<void> openOverlaySettings() => _local.openOverlaySettings();
 
   @override
-  Future<void> applyBlockingRules(Map<String, int> limits, int dailyGoal) =>
-      _local.applyBlockingRules(limits, dailyGoal);
+  Future<void> applyBlockingRules(
+    Map<String, int> limits,
+    int dailyGoal,
+    List<Schedule> schedules,
+  ) =>
+      _local.applyBlockingRules(limits, dailyGoal, schedules);
 
   @override
   Future<void> stopBlocking() => _local.stopBlocking();
@@ -197,8 +201,8 @@ class SyncedScreenTimeRepository implements ScreenTimeRepository {
   ) async {
     await _local.saveDailyGoal(userId, goal);
     await _local.writeLimits(userId, limits);
-    // The server doesn't keep a schedule's app list or the app's id; keep
-    // them from the local schedule with the same name.
+    // The server gives schedules its own ids; keep the local id of the
+    // schedule with the same name.
     final localByName = {
       for (final schedule in await _local.fetchSchedules(userId)) schedule.name: schedule,
     };
@@ -216,7 +220,6 @@ class SyncedScreenTimeRepository implements ScreenTimeRepository {
       startMinutes: remote.startMinutes,
       endMinutes: remote.endMinutes,
       weekdays: remote.weekdays,
-      apps: local.apps,
       enabled: remote.enabled,
     );
   }

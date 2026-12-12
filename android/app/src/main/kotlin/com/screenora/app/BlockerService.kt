@@ -21,7 +21,8 @@ import android.util.Log
 import java.util.concurrent.Executors
 
 /**
- * Keeps app limits and the daily screen limit enforced while Screenora is closed.
+ * Keeps app limits, the daily screen limit and schedules enforced while
+ * Screenora is closed.
  *
  * While the screen is on, every [TICK_MS] it asks [BlockChecker] whether the
  * app on screen must be covered. When it must, the [BlockOverlay] goes up at
@@ -198,7 +199,12 @@ class BlockerService : Service() {
                     overlay.show(outcome.reason)
                     sendAway(outcome.reason.packageName)
                 }
-                Outcome.Keep -> Unit
+                // Over the home screen it stays until dismissed, except that a
+                // schedule's goes away once the schedule ends or is turned off.
+                Outcome.Keep ->
+                    if (overlay.isShowingSchedule && rules.openSchedule(ClockTime.now()) == null) {
+                        overlay.hide()
+                    }
                 Outcome.Hide, null -> overlay.hide()
             }
         } catch (e: Exception) {
@@ -227,7 +233,7 @@ class BlockerService : Service() {
         }
     }
 
-    /** Apps that are never covered, even when the daily limit is reached. */
+    /** Apps that are never covered, even during a schedule or past the daily limit. */
     private fun exemptPackages(launcher: String?): Set<String> = buildSet {
         add(packageName)
         add(SYSTEM_UI)
